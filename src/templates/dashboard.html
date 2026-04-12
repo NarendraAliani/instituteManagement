@@ -1,0 +1,226 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Dashboard | EduSuite IMS{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Stat Cards -->
+    <div class="col-12 col-sm-6 col-xxl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary text-white" style="background-color: var(--primary-color) !important;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Active Students</h5>
+                <h2>1,248</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xxl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success text-white">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Today's Admissions</h5>
+                <h2>24</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xxl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning text-white">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Active Batches</h5>
+                <h2>42</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xxl-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info text-white">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Monthly Revenue</h5>
+                <h2>₹8.4L</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Admissions Chart -->
+    <div class="col-12 col-xl-8">
+        <div class="card h-100">
+            <div class="card-header">
+                Admission Trends (Last 7 Days)
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        This Week
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">This Week</a></li>
+                        <li><a class="dropdown-item" href="#">This Month</a></li>
+                        <li><a class="dropdown-item" href="#">This Year</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="admissionsChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fees Progress -->
+    <div class="col-12 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header">
+                Fees Collection Overview
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <canvas id="feesChart" height="200"></canvas>
+                <div class="mt-4 w-100">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Collected</span>
+                        <span class="fw-bold text-success">₹8,40,000</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Pending Dues</span>
+                        <span class="fw-bold text-danger">₹2,10,000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Today's Batches Schedule -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                Today's Schedule
+                <a href="batches.html" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Time</th>
+                                <th>Batch Name</th>
+                                <th>Course</th>
+                                <th>Faculty</th>
+                                <th>Room/Link</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>09:00 AM - 11:00 AM</td>
+                                <td class="fw-medium">Python M-W-F Morning</td>
+                                <td>Full Stack Python</td>
+                                <td>John Doe</td>
+                                <td>Room 101</td>
+                                <td><span class="badge bg-success">In Progress</span></td>
+                            </tr>
+                            <tr>
+                                <td>11:30 AM - 01:30 PM</td>
+                                <td class="fw-medium">React Masterclass</td>
+                                <td>Frontend ReactJS</td>
+                                <td>Jane Smith</td>
+                                <td>Online (Zoom)</td>
+                                <td><span class="badge bg-warning text-dark">Upcoming</span></td>
+                            </tr>
+                            <tr>
+                                <td>02:00 PM - 04:00 PM</td>
+                                <td class="fw-medium">Data Structures in C++</td>
+                                <td>DSA Foundation</td>
+                                <td>Robert Fox</td>
+                                <td>Room 102</td>
+                                <td><span class="badge bg-warning text-dark">Upcoming</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Admissions Line Chart
+    const ctxAdmissions = document.getElementById('admissionsChart').getContext('2d');
+    const gradient = ctxAdmissions.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(79, 70, 229, 0.5)');   
+    gradient.addColorStop(1, 'rgba(79, 70, 229, 0.05)');
+
+    new Chart(ctxAdmissions, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Admissions',
+                data: [12, 19, 15, 25, 22, 30, 24],
+                borderColor: '#4f46e5',
+                backgroundColor: gradient,
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#4f46e5',
+                pointBorderWidth: 2,
+                pointHoverRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // Fees Doughnut Chart
+    const ctxFees = document.getElementById('feesChart').getContext('2d');
+    new Chart(ctxFees, {
+        type: 'doughnut',
+        data: {
+            labels: ['Collected', 'Pending'],
+            datasets: [{
+                data: [80, 20],
+                backgroundColor: ['#10b981', '#ef4444'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

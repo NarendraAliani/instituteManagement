@@ -1,0 +1,157 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Students | EduSuite IMS{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+{% block nav_students %}active{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Student Directory</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+            <i class="fas fa-plus me-1"></i> Register Student
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="studentsTable" class="table table-hover w-100">
+                <thead class="table-light">
+                    <tr>
+                        <th>Enrollment No.</th>
+                        <th>Student Details</th>
+                        <th>Contact</th>
+                        <th>Join Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>EDU-2026-001</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="https://ui-avatars.com/api/?name=Michael+Scott&background=0284c7&color=fff" width="40" class="rounded-circle me-3" alt="photo">
+                                <div>
+                                    <div class="fw-medium">Michael Scott</div>
+                                    <small class="text-muted">DOB: 12-May-2005</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div><i class="fas fa-phone-alt text-muted me-1"></i> +1 555-0100</div>
+                            <small class="text-muted"><i class="fas fa-envelope me-1"></i> michael@example.com</small>
+                        </td>
+                        <td>01-Jan-2026</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" title="View Profile"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>EDU-2026-002</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="https://ui-avatars.com/api/?name=Pam+Beesly&background=db2777&color=fff" width="40" class="rounded-circle me-3" alt="photo">
+                                <div>
+                                    <div class="fw-medium">Pam Beesly</div>
+                                    <small class="text-muted">DOB: 24-Aug-2004</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div><i class="fas fa-phone-alt text-muted me-1"></i> +1 555-0101</div>
+                            <small class="text-muted"><i class="fas fa-envelope me-1"></i> pam@example.com</small>
+                        </td>
+                        <td>15-Jan-2026</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" title="View Profile"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Student Registration</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <h6 class="mb-3 text-primary border-bottom pb-2">Personal Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select">
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="tel" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3 text-primary border-bottom pb-2">Documents & Media</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Student Photo</label>
+                            <input class="form-control" type="file" accept="image/*">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ID Proof (Aadhar/Passport)</label>
+                            <input class="form-control" type="file" accept=".pdf,.jpg,.png">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Previous Qualification Certificate</label>
+                            <input class="form-control" type="file" accept=".pdf">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="Swal.fire('Registered!', 'Student has been added successfully.', 'success')">Register</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#studentsTable').DataTable({ responsive: true });
+    });
+</script>
+{% endblock %}

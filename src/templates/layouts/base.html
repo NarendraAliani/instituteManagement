@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IMS Dashboard{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.2/dist/sweetalert2.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../static/css/style.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap me-2"></i>
+            <span>EduSuite IMS</span>
+        </div>
+        <div class="sidebar-nav">
+            <nav class="nav flex-column">
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_dashboard %}{% endblock %}" href="dashboard.html">
+                        <i class="fas fa-home"></i> <span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_institutes %}{% endblock %}" href="institutes.html">
+                        <i class="fas fa-building"></i> <span>Institutes</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_users %}{% endblock %}" href="users.html">
+                        <i class="fas fa-users-cog"></i> <span>Users & Roles</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_students %}{% endblock %}" href="students.html">
+                        <i class="fas fa-user-graduate"></i> <span>Students</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_faculty %}{% endblock %}" href="faculty.html">
+                        <i class="fas fa-chalkboard-teacher"></i> <span>Faculty</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_courses %}{% endblock %}" href="courses.html">
+                        <i class="fas fa-book"></i> <span>Courses</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_batches %}{% endblock %}" href="batches.html">
+                        <i class="fas fa-layer-group"></i> <span>Batches</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_enrollments %}{% endblock %}" href="enrollments.html">
+                        <i class="fas fa-user-plus"></i> <span>Enrollments</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_fees %}{% endblock %}" href="fees.html">
+                        <i class="fas fa-rupee-sign"></i> <span>Fees System</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_receipts %}{% endblock %}" href="receipts.html">
+                        <i class="fas fa-file-invoice-dollar"></i> <span>Receipts</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_attendance %}{% endblock %}" href="attendance.html">
+                        <i class="fas fa-calendar-check"></i> <span>Attendance</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_idcards %}{% endblock %}" href="idcards.html">
+                        <i class="fas fa-id-card"></i> <span>ID Cards</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_certificates %}{% endblock %}" href="certificates.html">
+                        <i class="fas fa-certificate"></i> <span>Certificates</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_notifications %}{% endblock %}" href="notifications.html">
+                        <i class="fas fa-bell"></i> <span>Notifications</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a class="nav-link {% block nav_audit_logs %}{% endblock %}" href="audit_logs.html">
+                        <i class="fas fa-history"></i> <span>Audit Logs</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="toggle-sidebar" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="d-none d-md-block">
+                    <span class="text-muted fw-medium">{% block page_title %}Dashboard{% endblock %}</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="theme-switch" id="themeSwitch">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=4f46e5&color=fff" alt="User" width="32" height="32" class="rounded-circle">
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownUser">
+                        <li><h6 class="dropdown-header">SuperAdmin</h6></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-user-circle me-2"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt me-2"></i> Sign out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-auto py-3 text-center text-muted" style="border-top: 1px solid var(--border-color);">
+            <small>&copy; 2026 EduSuite IMS. All rights reserved.</small>
+        </footer>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.2/dist/sweetalert2.all.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="../static/js/main.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

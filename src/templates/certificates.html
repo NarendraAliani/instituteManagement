@@ -1,0 +1,105 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Certificates | EduSuite IMS{% endblock %}
+{% block page_title %}Certificate System{% endblock %}
+{% block nav_certificates %}active{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Issue Certificates</h5>
+    </div>
+    <div class="card-body">
+        <form class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Batch</label>
+                <select class="form-select">
+                    <option>B-RE-02B (ReactJS Masterclass)</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Student</label>
+                <select class="form-select">
+                    <option>Pam Beesly (EDU-002) - Completed</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Certificate Type</label>
+                <select class="form-select">
+                    <option>Course Completion</option>
+                    <option>Excellence / Merit</option>
+                    <option>Participation</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-primary w-100" onclick="Swal.fire('Processing', 'Certificate generated successfully.', 'success')">Generate</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header border-bottom-0 pb-0">
+        <ul class="nav nav-tabs border-bottom-0" id="certTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="issued-tab" data-bs-toggle="tab" data-bs-target="#issued" type="button">Issued Certificates</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button">Certificate Templates</button>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body">
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="issued">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Cert ID</th>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Issue Date</th>
+                                <th>Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CERT-2026-1051</td>
+                                <td>Pam Beesly (EDU-002)</td>
+                                <td>ReactJS Masterclass</td>
+                                <td>01-Jun-2026</td>
+                                <td><span class="badge bg-success">Completion</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger" title="Download PDF"><i class="fas fa-file-pdf"></i></button>
+                                    <button class="btn btn-sm btn-outline-info" title="Share Email/Telegram"><i class="fas fa-share-alt"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="templates">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="border p-3 text-center position-relative">
+                            <span class="badge bg-primary position-absolute top-0 end-0 m-2">Default</span>
+                            <i class="fas fa-certificate text-muted" style="font-size: 4rem;"></i>
+                            <h6 class="mt-3">Standard Modern</h6>
+                            <button class="btn btn-outline-primary btn-sm mt-2">Preview</button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border p-3 text-center">
+                            <i class="fas fa-award text-muted" style="font-size: 4rem;"></i>
+                            <h6 class="mt-3">Classic Premium</h6>
+                            <button class="btn btn-outline-primary btn-sm mt-2">Preview</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

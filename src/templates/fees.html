@@ -1,0 +1,152 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Fees Management | EduSuite IMS{% endblock %}
+{% block page_title %}Fees Management System{% endblock %}
+{% block nav_fees %}active{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white h-100 border-0" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Expected</small>
+                <h2 class="mb-0">₹12,50,000</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white h-100 border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Collected</h6>
+                <h2 class="mb-0">₹8,40,000</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white h-100 border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Pending Dues</h6>
+                <h2 class="mb-0">₹4,10,000</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Fee Registers & Installments</h5>
+        <div>
+            <button class="btn btn-outline-secondary btn-sm me-2"><i class="fas fa-file-export me-1"></i> Export Data</button>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#collectFeeModal">
+                <i class="fas fa-rupee-sign me-1"></i> Collect Fee
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="feesTable" class="table table-hover w-100">
+                <thead class="table-light">
+                    <tr>
+                        <th>Enrollment No.</th>
+                        <th>Student</th>
+                        <th>Total Fee</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Next Installment Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ENR-1001</td>
+                        <td>Michael Scott</td>
+                        <td>₹45,000</td>
+                        <td class="text-success">₹20,000</td>
+                        <td class="text-danger fw-bold">₹25,000</td>
+                        <td>10-Mar-2026</td>
+                        <td><span class="badge bg-warning text-dark">Partially Paid</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#collectFeeModal">Pay</button>
+                            <button class="btn btn-sm btn-outline-info" title="View History"><i class="fas fa-history"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>ENR-1002</td>
+                        <td>Pam Beesly</td>
+                        <td>₹25,000</td>
+                        <td class="text-success">₹25,000</td>
+                        <td class="text-muted">₹0</td>
+                        <td>-</td>
+                        <td><span class="badge bg-success">Fully Paid</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" title="View History"><i class="fas fa-history"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Collect Fee Modal -->
+<div class="modal fade" id="collectFeeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Collect Fee Payment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label">Search Enrollment</label>
+                        <select class="form-select">
+                            <option>ENR-1001 - Michael Scott (Pending: ₹25,000)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" class="form-control" value="10000" max="25000">
+                        </div>
+                        <div class="form-text">Remaining Dues after payment will be: ₹15,000</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Mode</label>
+                        <select class="form-select">
+                            <option>Cash</option>
+                            <option>UPI</option>
+                            <option>Credit Card</option>
+                            <option>Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Transaction ID / Reference (Optional)</label>
+                        <input type="text" class="form-control" placeholder="UPI Ref / Cheque No">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="sendReceiptCheck" checked>
+                        <label class="form-check-label" for="sendReceiptCheck">
+                            Auto Generate & Send Receipt via Email/Telegram
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="Swal.fire('Payment Successful!', 'Receipt generated.', 'success')">Submit Payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#feesTable').DataTable({ responsive: true });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Attendance | EduSuite IMS{% endblock %}
+{% block page_title %}Batch Attendance Tracker{% endblock %}
+{% block nav_attendance %}active{% endblock %}
+
+{% block content %}
+<div class="row mb-4 g-3">
+    <div class="col-md-4">
+        <label class="form-label fw-bold">Select Date</label>
+        <input type="date" class="form-control" value="2026-04-12">
+    </div>
+    <div class="col-md-5">
+        <label class="form-label fw-bold">Select Batch</label>
+        <select class="form-select">
+            <option>B-PY-01A (Full Stack Python)</option>
+            <option>B-RE-02B (ReactJS Masterclass)</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Fetch Roster</button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Attendance Roster: <span class="text-primary">B-PY-01A</span></h5>
+        <div>
+            <span class="badge bg-success me-2">Present: 16</span>
+            <span class="badge bg-danger">Absent: 2</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Student ID</th>
+                        <th>Student Name</th>
+                        <th>Overall %</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="ps-4">EDU-001</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="https://ui-avatars.com/api/?name=Michael+Scott&background=0284c7&color=fff" width="32" class="rounded-circle me-3" alt="photo">
+                                Michael Scott
+                            </div>
+                        </td>
+                        <td><span class="text-success"><i class="fas fa-arrow-up me-1"></i> 85%</span></td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <input type="radio" class="btn-check" name="status_1" id="p1" autocomplete="off" checked>
+                                <label class="btn btn-outline-success btn-sm px-3" for="p1">P</label>
+
+                                <input type="radio" class="btn-check" name="status_1" id="a1" autocomplete="off">
+                                <label class="btn btn-outline-danger btn-sm px-3" for="a1">A</label>
+                                
+                                <input type="radio" class="btn-check" name="status_1" id="l1" autocomplete="off">
+                                <label class="btn btn-outline-warning btn-sm px-3" for="l1">L</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="ps-4">EDU-002</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="https://ui-avatars.com/api/?name=Pam+Beesly&background=db2777&color=fff" width="32" class="rounded-circle me-3" alt="photo">
+                                Pam Beesly
+                            </div>
+                        </td>
+                        <td><span class="text-danger"><i class="fas fa-arrow-down me-1"></i> 64%</span></td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <input type="radio" class="btn-check" name="status_2" id="p2" autocomplete="off">
+                                <label class="btn btn-outline-success btn-sm px-3" for="p2">P</label>
+
+                                <input type="radio" class="btn-check" name="status_2" id="a2" autocomplete="off" checked>
+                                <label class="btn btn-outline-danger btn-sm px-3" for="a2">A</label>
+                                
+                                <input type="radio" class="btn-check" name="status_2" id="l2" autocomplete="off">
+                                <label class="btn btn-outline-warning btn-sm px-3" for="l2">L</label>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-light p-3 text-end">
+        <button class="btn btn-primary px-4" onclick="Swal.fire('Saved!', 'Attendance saved successfully.', 'success')">Save Attendance</button>
+    </div>
+</div>
+{% endblock %}

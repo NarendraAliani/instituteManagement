@@ -1,0 +1,121 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Enrollments | EduSuite IMS{% endblock %}
+{% block page_title %}Student Course Enrollments{% endblock %}
+{% block nav_enrollments %}active{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Enrollments</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEnrollmentModal">
+            <i class="fas fa-plus me-1"></i> New Enrollment
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="enrollmentsTable" class="table table-hover w-100">
+                <thead class="table-light">
+                    <tr>
+                        <th>Enrollment ID</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Batch</th>
+                        <th>Enrolled On</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ENR-1001</td>
+                        <td>Michael Scott (EDU-001)</td>
+                        <td>Full Stack Python</td>
+                        <td>B-PY-01A</td>
+                        <td>01-Jan-2026</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" title="Manage"><i class="fas fa-cog"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>ENR-1002</td>
+                        <td>Pam Beesly (EDU-002)</td>
+                        <td>ReactJS Masterclass</td>
+                        <td>B-RE-02B</td>
+                        <td>15-Jan-2026</td>
+                        <td><span class="badge bg-primary">Completed</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info" title="Manage"><i class="fas fa-cog"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Enrollment Modal -->
+<div class="modal fade" id="addEnrollmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New Student Enrollment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Select Student</label>
+                            <select class="form-select">
+                                <option>-- Search Student --</option>
+                                <option>Michael Scott (EDU-001)</option>
+                                <option>Jim Halpert (EDU-003)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Course</label>
+                            <select class="form-select">
+                                <option>-- Select Course --</option>
+                                <option>Full Stack Python</option>
+                                <option>ReactJS Masterclass</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Batch</label>
+                            <select class="form-select">
+                                <option>-- Select Batch --</option>
+                                <option>B-PY-01A (M-W-F, 09:00 AM)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Base Fee Amount</label>
+                            <input type="text" class="form-control" value="45000" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Discount / Scholarship (₹)</label>
+                            <input type="number" class="form-control" value="0">
+                        </div>
+                        <div class="col-12 mt-4 text-end">
+                            <h5>Final Net Fee: <span class="text-success">₹45,000</span></h5>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="Swal.fire('Enrolled', 'Student enrolled successfully.', 'success')">Confirm Enrollment</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#enrollmentsTable').DataTable({ responsive: true });
+    });
+</script>
+{% endblock %}

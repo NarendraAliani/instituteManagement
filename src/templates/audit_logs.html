@@ -1,0 +1,69 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Audit Logs | EduSuite IMS{% endblock %}
+{% block page_title %}System Audit Logs{% endblock %}
+{% block nav_audit_logs %}active{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Activity History</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table id="auditTable" class="table table-hover w-100">
+                <thead class="table-light">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Module</th>
+                        <th>Action</th>
+                        <th>Details / IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>12-Apr-2026 10:15 AM</td>
+                        <td>Admin User <span class="badge bg-danger ms-1">SuperAdmin</span></td>
+                        <td>Fees</td>
+                        <td><span class="text-success fw-medium">Collect</span></td>
+                        <td>Collected ₹20,000 for ENR-1001 via UPI (192.168.1.5)</td>
+                    </tr>
+                    <tr>
+                        <td>12-Apr-2026 09:30 AM</td>
+                        <td>Admin User <span class="badge bg-danger ms-1">SuperAdmin</span></td>
+                        <td>Attendance</td>
+                        <td><span class="text-primary fw-medium">Update</span></td>
+                        <td>Marked Student Attendance for B-PY-01A (192.168.1.5)</td>
+                    </tr>
+                    <tr>
+                        <td>11-Apr-2026 04:20 PM</td>
+                        <td>John Doe <span class="badge bg-warning text-dark ms-1">InstAdmin</span></td>
+                        <td>Enrollment</td>
+                        <td><span class="text-success fw-medium">Create</span></td>
+                        <td>Enrolled Pam Beesly in ReactJS Masterclass (10.0.0.12)</td>
+                    </tr>
+                    <tr>
+                        <td>11-Apr-2026 02:00 PM</td>
+                        <td>Admin User <span class="badge bg-danger ms-1">SuperAdmin</span></td>
+                        <td>Settings</td>
+                        <td><span class="text-info fw-medium">Modify</span></td>
+                        <td>Updated Telegram Bot API Token (192.168.1.5)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#auditTable').DataTable({ 
+            order: [[0, 'desc']],
+            responsive: true 
+        });
+    });
+</script>
+{% endblock %}
