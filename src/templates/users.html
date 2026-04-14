@@ -117,7 +117,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="Swal.fire('Success', 'User created successfully.', 'success')">Save User</button>
+                <button type="button" class="btn btn-primary" onclick="Swal.fire('Success', 'User created successfully.', 'success').then(() => { window.location.href='users.html'; })">Save User</button>
             </div>
         </div>
     </div>

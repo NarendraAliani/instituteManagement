@@ -14,7 +14,7 @@
             </div>
             <div class="stat-info">
                 <h5>Active Students</h5>
-                <h2>1,248</h2>
+                <h2>{{ active_students_count }}</h2>
             </div>
         </div>
     </div>
@@ -25,7 +25,7 @@
             </div>
             <div class="stat-info">
                 <h5>Today's Admissions</h5>
-                <h2>24</h2>
+                <h2>{{ admissions_today }}</h2>
             </div>
         </div>
     </div>
@@ -36,7 +36,7 @@
             </div>
             <div class="stat-info">
                 <h5>Active Batches</h5>
-                <h2>42</h2>
+                <h2>{{ active_batches }}</h2>
             </div>
         </div>
     </div>
@@ -47,7 +47,7 @@
             </div>
             <div class="stat-info">
                 <h5>Monthly Revenue</h5>
-                <h2>₹8.4L</h2>
+                <h2>₹{{ monthly_revenue }}</h2>
             </div>
         </div>
     </div>
@@ -71,7 +71,9 @@
                 </div>
             </div>
             <div class="card-body">
-                <canvas id="admissionsChart" height="100"></canvas>
+                <div style="height: 320px; width: 100%;">
+                    <canvas id="admissionsChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -83,7 +85,9 @@
                 Fees Collection Overview
             </div>
             <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                <canvas id="feesChart" height="200"></canvas>
+                <div style="height: 250px; width: 100%; position: relative;">
+                    <canvas id="feesChart"></canvas>
+                </div>
                 <div class="mt-4 w-100">
                     <div class="d-flex justify-content-between mb-1">
                         <span class="text-muted">Collected</span>

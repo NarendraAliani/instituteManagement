@@ -86,55 +86,191 @@
             </div>
             <div class="modal-body">
                 <form>
-                    <h6 class="mb-3 text-primary border-bottom pb-2">Personal Information</h6>
+                    <h6 class="mb-3 text-primary border-bottom pb-2">Registration Form Details</h6>
                     <div class="row g-3 mb-4">
+                        <!-- Names -->
+                        <div class="col-md-6">
+                            <label class="form-label">Student Name</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Firstname" required>
+                                <input type="text" class="form-control" placeholder="Middlename">
+                                <input type="text" class="form-control" placeholder="Surname" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Father's Name</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Firstname" required>
+                                <input type="text" class="form-control" placeholder="Middlename">
+                                <input type="text" class="form-control" placeholder="Surname" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Info -->
                         <div class="col-md-4">
-                            <label class="form-label">First Name</label>
-                            <input type="text" class="form-control" required>
+                            <label class="form-label">E-mail ID</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-envelope text-muted"></i></span>
+                                <input type="email" class="form-control" required>
+                            </div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Last Name</label>
-                            <input type="text" class="form-control" required>
+                            <label class="form-label">Mobile Number (WhatsApp)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fab fa-whatsapp text-success"></i></span>
+                                <input type="tel" class="form-control" required>
+                            </div>
                         </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Telegram Contact Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fab fa-telegram text-info"></i></span>
+                                <input type="tel" class="form-control" placeholder="To auto-connect Telegram">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <label class="form-label">Resi. Address</label>
+                            <textarea class="form-control" rows="2" required></textarea>
+                        </div>
+                        
                         <div class="col-md-4">
                             <label class="form-label">Date of Birth</label>
                             <input type="date" class="form-control" required>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Gender</label>
+                            <div class="mt-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="gM" value="M">
+                                    <label class="form-check-label" for="gM">M</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="gF" value="F">
+                                    <label class="form-check-label" for="gF">F</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Qualification</label>
+                            <input type="text" class="form-control">
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label class="form-label">Occupation</label>
                             <select class="form-select">
-                                <option>Male</option>
-                                <option>Female</option>
-                                <option>Other</option>
+                                <option>Student</option>
+                                <option>Professional</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">If Student, School/College Name</label>
+                            <input type="text" class="form-control">
+                        </div>
+                        
+                        <div class="col-12 mt-2">
+                            <h6 class="text-secondary border-bottom pb-2">Course & Batch Allocation</h6>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Course Opted</label>
+                            <select class="form-select">
+                                <option>Select Course...</option>
+                                <option>Full Stack Python</option>
+                                <option>ReactJS Masterclass</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Mobile Number</label>
-                            <input type="tel" class="form-control" required>
+                            <label class="form-label">Assign Batch</label>
+                            <select class="form-select">
+                                <option>Select Batch...</option>
+                                <option>B-PY-01A (Morning)</option>
+                                <option>B-RE-02B (Evening)</option>
+                            </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Email Address</label>
-                            <input type="email" class="form-control">
+                            <label class="form-label">Course Fees</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control">
+                            </div>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label">Address</label>
-                            <textarea class="form-control" rows="2"></textarea>
+                        <div class="col-md-5">
+                            <label class="form-label">Time Slot</label>
+                            <div class="d-flex gap-2">
+                                <input type="time" class="form-control">
+                                <span class="align-self-center">to</span>
+                                <input type="time" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label d-block text-muted mb-1">Days Setup</label>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdMon" value="Mon">
+                                    <label class="form-check-label" for="sdMon">Mon</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdTue" value="Tue">
+                                    <label class="form-check-label" for="sdTue">Tue</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdWed" value="Wed">
+                                    <label class="form-check-label" for="sdWed">Wed</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdThu" value="Thu">
+                                    <label class="form-check-label" for="sdThu">Thu</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdFri" value="Fri">
+                                    <label class="form-check-label" for="sdFri">Fri</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdSat" value="Sat">
+                                    <label class="form-check-label" for="sdSat">Sat</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="sdSun" value="Sun">
+                                    <label class="form-check-label" for="sdSun">Sun</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mt-3">
+                            <label class="form-label d-block text-muted">How do you know about our classes:</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="k1">
+                                <label class="form-check-label text-danger" for="k1">Social Media</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="k2">
+                                <label class="form-check-label text-danger" for="k2">Pamphlet</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="k3">
+                                <label class="form-check-label text-danger" for="k3">Outdoor Advt.</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="k4">
+                                <label class="form-check-label text-danger" for="k4">Reference</label>
+                            </div>
+                            <div class="form-check form-check-inline d-inline-flex align-items-center gap-2">
+                                <input class="form-check-input" type="checkbox" id="k5">
+                                <label class="form-check-label text-danger text-nowrap" for="k5">Other, please specify:</label>
+                                <input type="text" class="form-control form-control-sm border-0 border-bottom rounded-0 px-1 py-0 text-danger" style="min-width: 150px; background:transparent;">
+                            </div>
                         </div>
                     </div>
 
                     <h6 class="mb-3 text-primary border-bottom pb-2">Documents & Media</h6>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Student Photo</label>
-                            <input class="form-control" type="file" accept="image/*">
+                            <label class="form-label bg-info text-dark px-2 rounded-1 d-inline-block">Affix passport size latest colour photograph</label>
+                            <input class="form-control mt-1" type="file" accept="image/*">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">ID Proof (Aadhar/Passport)</label>
-                            <input class="form-control" type="file" accept=".pdf,.jpg,.png">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Previous Qualification Certificate</label>
-                            <input class="form-control" type="file" accept=".pdf">
+                            <label class="form-label">ID Proof / Documentation</label>
+                            <input class="form-control mt-1" type="file" accept=".pdf,.jpg,.png">
                         </div>
                     </div>
                 </form>

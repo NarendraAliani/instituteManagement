@@ -42,11 +42,20 @@ erDiagram
         uuid id PK
         uuid institute_id FK
         string enrollment_no
-        string first_name
-        string last_name
+        string student_name "Full name"
+        string father_name "Full name"
         date dob
+        string gender "M/F/O"
         string email
-        string phone
+        string whatsapp_number
+        string telegram_number
+        string address
+        string qualification
+        string occupation "Student/Professional"
+        string college_name "Nullable"
+        string source_medium "Social Media, Pamphlet, etc."
+        string photo_path
+        string id_proof_path
         string status "Active, Alumni"
     }
 
