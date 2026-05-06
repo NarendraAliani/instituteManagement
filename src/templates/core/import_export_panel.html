@@ -1,0 +1,91 @@
+{% comment %}
+  Reusable Import / Export Panel
+  Usage: {% include 'core/import_export_panel.html' with template_url=... upload_url=... module_name=... %}
+  Params:
+    template_url  – {% url 'student_template' %}
+    upload_url    – {% url 'student_import' %}
+    module_name   – "Student Directory"
+{% endcomment %}
+<div class="import-export-bar d-flex align-items-center gap-2 flex-wrap">
+    {# ── Download Template ── #}
+    <a href="{{ template_url }}"
+       class="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
+       title="Download CSV template for {{ module_name }}">
+        <i class="fas fa-file-csv"></i>
+        <span class="d-none d-md-inline">Download Template</span>
+    </a>
+
+    {# ── Export All ── #}
+    {% if export_url %}
+    <a href="{{ export_url }}"
+       class="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+       title="Export all {{ module_name }} to CSV">
+        <i class="fas fa-file-export"></i>
+        <span class="d-none d-md-inline">Export All</span>
+    </a>
+    {% endif %}
+
+    {# ── Upload Button (triggers hidden modal) ── #}
+    <button type="button"
+            class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+            data-bs-toggle="modal"
+            data-bs-target="#importModal_{{ modal_id }}">
+        <i class="fas fa-upload"></i>
+        <span class="d-none d-md-inline">Import CSV</span>
+    </button>
+</div>
+
+{# ── Import Modal ── #}
+<div class="modal fade" id="importModal_{{ modal_id }}" tabindex="-1" aria-labelledby="importModalLabel_{{ modal_id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="importModalLabel_{{ modal_id }}">
+                    <i class="fas fa-file-import me-2"></i>Import {{ module_name }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ upload_url }}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {# Info section #}
+                    <div class="alert alert-info py-2 mb-3">
+                        <small>
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Steps:</strong>
+                            <ol class="mb-0 ps-3 mt-1">
+                                <li>Download the CSV template using the button above.</li>
+                                <li>Fill in your data (do <strong>not</strong> change column headers).</li>
+                                <li>Upload the completed CSV file here.</li>
+                            </ol>
+                        </small>
+                    </div>
+
+                    {% comment %} Accepted fields hint {% endcomment %}
+                    {% if field_hints %}
+                    <div class="mb-3">
+                        <small class="text-muted fw-semibold">Required columns:</small>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                        <span class="badge   border" style="font-size:.72rem;">{{ field_hints }}</span>
+                    </div>
+                    </div>
+                    {% endif %}
+
+                    <label class="form-label fw-semibold">Select CSV File <span class="text-danger">*</span></label>
+                    <input type="file"
+                           name="csv_file"
+                           class="form-control"
+                           accept=".csv,text/csv"
+                           required>
+                    <div class="form-text text-muted">Only .csv files are accepted (UTF-8 encoding recommended).</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload me-1"></i> Import
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

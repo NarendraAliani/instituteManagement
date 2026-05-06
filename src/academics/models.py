@@ -47,6 +47,8 @@ class Batch(BaseTenantModel):
     # Store selected days as comma separated string e.g. "Mon,Wed,Fri"
     days_pattern = models.CharField(max_length=100)
     
+    telegram_group_id = models.CharField(max_length=100, null=True, blank=True, help_text="Telegram Group ID for batch-wise notifications")
+    
     start_time = models.TimeField()
     end_time = models.TimeField()
     

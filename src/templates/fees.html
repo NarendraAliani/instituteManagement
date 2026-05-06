@@ -7,10 +7,10 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-md-4">
-        <div class="card bg-primary text-white h-100 border-0" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);">
+        <div class="card bg-primary text-white h-100 border-0" >
             <div class="card-body">
                 <h6 class="card-title text-white-50">Total Expected</small>
-                <h2 class="mb-0">₹12,50,000</h2>
+                <h2 class="mb-0">₹<span class="sensitive-value" data-value="{{ total_expected|default:'0' }}">{{ total_expected|default:"0" }}</span></h2>
             </div>
         </div>
     </div>
@@ -18,7 +18,7 @@
         <div class="card bg-success text-white h-100 border-0">
             <div class="card-body">
                 <h6 class="card-title text-white-50">Total Collected</h6>
-                <h2 class="mb-0">₹8,40,000</h2>
+                <h2 class="mb-0">₹<span class="sensitive-value" data-value="{{ total_collected|default:'0' }}">{{ total_collected|default:"0" }}</span></h2>
             </div>
         </div>
     </div>
@@ -26,17 +26,17 @@
         <div class="card bg-danger text-white h-100 border-0">
             <div class="card-body">
                 <h6 class="card-title text-white-50">Total Pending Dues</h6>
-                <h2 class="mb-0">₹4,10,000</h2>
+                <h2 class="mb-0">₹<span class="sensitive-value" data-value="{{ total_pending|default:'0' }}">{{ total_pending|default:"0" }}</span></h2>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card">
+<div class="card border-0 shadow-sm mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Fee Registers & Installments</h5>
-        <div>
-            <button class="btn btn-outline-secondary btn-sm me-2"><i class="fas fa-file-export me-1"></i> Export Data</button>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% include 'core/import_export_panel.html' with template_url='/import/fees/template/' upload_url='/import/fees/upload/' export_url='/export/fees/' module_name='Fees' modal_id='fees' field_hints='enrollment_no,amount,payment_mode,reference' %}
             <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#collectFeeModal">
                 <i class="fas fa-rupee-sign me-1"></i> Collect Fee
             </button>
@@ -44,8 +44,8 @@
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table id="feesTable" class="table table-hover w-100">
-                <thead class="table-light">
+            <table id="feesTable" class="table table-dark-header table-hover w-100">
+                <thead>
                     <tr>
                         <th>Enrollment No.</th>
                         <th>Student</th>
@@ -58,31 +58,30 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for enr in enrollments %}
                     <tr>
-                        <td>ENR-1001</td>
-                        <td>Michael Scott</td>
-                        <td>₹45,000</td>
-                        <td class="text-success">₹20,000</td>
-                        <td class="text-danger fw-bold">₹25,000</td>
-                        <td>10-Mar-2026</td>
-                        <td><span class="badge bg-warning text-dark">Partially Paid</span></td>
+                        <td>{{ enr.id|stringformat:"s"|slice:":8"|upper }}</td>
+                        <td>{{ enr.student.get_full_name }}</td>
+                        <td>₹<span class="sensitive-value" data-value="{{ enr.net_fee }}">{{ enr.net_fee }}</span></td>
+                        <td class="text-success">₹<span class="sensitive-value" data-value="{{ enr.total_paid }}">{{ enr.total_paid }}</span></td>
+                        <td class="text-danger fw-bold">₹<span class="sensitive-value" data-value="{{ enr.pending_fee }}">{{ enr.pending_fee }}</span></td>
+                        <td>{{ enr.next_installment_date|date:"d-M-Y"|default:"-" }}</td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#collectFeeModal">Pay</button>
-                            <button class="btn btn-sm btn-outline-info" title="View History"><i class="fas fa-history"></i></button>
+                            {% if enr.payment_status == 'Fully Paid' %}
+                                <span class="badge bg-success">Fully Paid</span>
+                            {% else %}
+                                <span class="badge bg-warning ">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#collectFeeModal" title="Pay Now"><i class="fas fa-hand-holding-usd"></i></button>
+                                <a href="{% url 'generic_edit' 'students' 'enrollment' enr.id %}" class="btn btn-sm btn-outline-info" title="Manage / Edit"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'generic_delete' 'students' 'enrollment' enr.id %}" class="btn btn-sm btn-outline-danger" title="Delete record"><i class="fas fa-trash"></i></a>
+                            </div>
                         </td>
                     </tr>
-                    <tr>
-                        <td>ENR-1002</td>
-                        <td>Pam Beesly</td>
-                        <td>₹25,000</td>
-                        <td class="text-success">₹25,000</td>
-                        <td class="text-muted">₹0</td>
-                        <td>-</td>
-                        <td><span class="badge bg-success">Fully Paid</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-info" title="View History"><i class="fas fa-history"></i></button>
-                        </td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
@@ -98,45 +97,54 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form>
+                <form method="POST" action="{% url 'fees' %}" id="payFeeForm">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h6 class="mb-0 text-primary">Payment Details</h6>
+                        <span class="badge bg-primary-subtle text-primary border border-primary fs-5">Next Receipt: {{ next_receipt_no }}</span>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Search Enrollment</label>
-                        <select class="form-select">
-                            <option>ENR-1001 - Michael Scott (Pending: ₹25,000)</option>
+                        <select name="enrollment_id" class="form-select" required>
+                            {% for enr in enrollments %}
+                            <option value="{{ enr.id }}">{{ enr.student.get_full_name }} (Fee: ₹{{ enr.net_fee }})</option>
+                            {% endfor %}
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Payment Amount</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
-                            <input type="number" class="form-control" value="10000" max="25000">
+                            <input type="number" name="amount" class="form-control" required>
                         </div>
-                        <div class="form-text">Remaining Dues after payment will be: ₹15,000</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Payment Mode</label>
-                        <select class="form-select">
-                            <option>Cash</option>
-                            <option>UPI</option>
-                            <option>Credit Card</option>
-                            <option>Bank Transfer</option>
+                        <select name="payment_mode" class="form-select">
+                            <option value="CASH">Cash</option>
+                            <option value="UPI">UPI</option>
+                            <option value="CARD">Credit/Debit Card</option>
+                            <option value="BANK">Bank Transfer</option>
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Transaction ID / Reference (Optional)</label>
-                        <input type="text" class="form-control" placeholder="UPI Ref / Cheque No">
+                        <label class="form-label">Payment Date</label>
+                        <input type="date" name="date" id="receipt_date" class="form-control" required>
                     </div>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="sendReceiptCheck" checked>
-                        <label class="form-check-label" for="sendReceiptCheck">
-                            Auto Generate & Send Receipt via Email/Telegram
-                        </label>
+                    <div class="mb-3" id="nextInstallmentWrapper">
+                        <label class="form-label text-primary fw-bold">Next Installment Date</label>
+                        <input type="date" name="next_installment_date" id="next_installment_date" class="form-control">
+                        <small class="text-muted">Optional: Set the date for the next payment.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Transaction ID / Reference (Optional)</label>
+                        <input type="text" name="reference" class="form-control" placeholder="UPI Ref / Cheque No">
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="Swal.fire('Payment Successful!', 'Receipt generated.', 'success')">Submit Payment</button>
+                <button type="submit" form="payFeeForm" class="btn btn-primary">Submit Payment</button>
             </div>
         </div>
     </div>
@@ -147,6 +155,15 @@
 <script>
     $(document).ready(function() {
         $('#feesTable').DataTable({ responsive: true });
+        
+        // Set default date to today
+        const today = new Date();
+        document.getElementById('receipt_date').value = today.toISOString().split('T')[0];
+        
+        // Set default next installment to today + 1 month
+        const nextMonth = new Date();
+        nextMonth.setMonth(today.getMonth() + 1);
+        document.getElementById('next_installment_date').value = nextMonth.toISOString().split('T')[0];
     });
 </script>
 {% endblock %}

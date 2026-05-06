@@ -5,17 +5,20 @@
 {% block nav_batches %}active{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h5 class="mb-0">Runing & Upcoming Batches</h5>
-        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addBatchModal">
-            <i class="fas fa-plus me-1"></i> Create Batch
-        </button>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Running & Upcoming Batches</h5>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% include 'core/import_export_panel.html' with template_url='/import/batches/template/' upload_url='/import/batches/upload/' export_url='/export/batches/' module_name='Batches' modal_id='batches' field_hints='batch_name,course_code,start_date,start_time,end_time' %}
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addBatchModal">
+                <i class="fas fa-plus me-1"></i> Create Batch
+            </button>
+        </div>
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table id="batchesTable" class="table table-hover w-100">
-                <thead class="table-light">
+            <table id="batchesTable" class="table table-dark-header table-hover w-100">
+                <thead>
                     <tr>
                         <th>Batch ID</th>
                         <th>Course</th>
@@ -27,40 +30,26 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for batch in batches %}
                     <tr>
-                        <td class="fw-medium">B-PY-01A</td>
-                        <td>Full Stack Python</td>
-                        <td>John Doe</td>
+                        <td class="fw-medium">{{ batch.batch_name }}</td>
+                        <td>{{ batch.course.name }}</td>
+                        <td>{{ batch.faculty.name|default:"Not Assigned" }}</td>
                         <td>
-                            <div>M-W-F</div>
-                            <small class="text-muted">09:00 AM - 11:00 AM</small>
+                            <div>{{ batch.days_pattern }}</div>
+                            <small class="text-muted">{{ batch.start_time|time:"g:i A" }} - {{ batch.end_time|time:"g:i A" }}</small>
                         </td>
                         <td>
-                            <div>Start: 01-Jan-2026</div>
-                            <small class="text-muted">End: 30-Jun-2026</small>
+                            <div>Start: {{ batch.start_date|date:"j-M-Y" }}</div>
+                            <small class="text-muted">End: {{ batch.expected_end_date|date:"j-M-Y"|default:"-" }}</small>
                         </td>
-                        <td><span class="badge bg-primary rounded-pill">18/25</span></td>
+                        <td><span class="badge bg-primary rounded-pill">{{ batch.enrollments.count }}/{{ batch.max_students }}</span></td>
                         <td>
-                            <button class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></button>
+                            <a href="{% url 'generic_edit' 'academics' 'batch' batch.id %}" class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'generic_delete' 'academics' 'batch' batch.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
                         </td>
                     </tr>
-                    <tr>
-                        <td class="fw-medium">B-RE-02B</td>
-                        <td>ReactJS Masterclass</td>
-                        <td>Jane Smith</td>
-                        <td>
-                            <div>T-T-S</div>
-                            <small class="text-muted">05:00 PM - 07:00 PM</small>
-                        </td>
-                        <td>
-                            <div>Start: 15-Feb-2026</div>
-                            <small class="text-muted">End: 15-May-2026</small>
-                        </td>
-                        <td><span class="badge bg-primary rounded-pill">22/30</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
@@ -76,24 +65,32 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form>
+                <form method="POST" action="{% url 'batches' %}" id="addBatchForm">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h6 class="mb-0 text-primary">Batch Details</h6>
+                        <span class="badge bg-primary-subtle text-primary border border-primary fs-5">Next ID: {{ next_batch_no }}</span>
+                    </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Batch Name / ID</label>
-                            <input type="text" class="form-control" required>
+                            <input type="text" name="batch_name" class="form-control" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Course</label>
-                            <select class="form-select">
-                                <option>Full Stack Python</option>
-                                <option>ReactJS Masterclass</option>
+                            <select name="course_id" class="form-select" required>
+                                {% for course in courses %}
+                                <option value="{{ course.id }}">{{ course.name }}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Faculty Assigned</label>
-                            <select class="form-select">
-                                <option>John Doe</option>
-                                <option>Jane Smith</option>
+                            <select name="faculty_id" class="form-select">
+                                <option value="">-- None --</option>
+                                {% for fac in faculty %}
+                                <option value="{{ fac.id }}">{{ fac.name }}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -106,51 +103,26 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Start Date</label>
-                            <input type="date" class="form-control">
+                            <input type="date" name="start_date" class="form-control" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Expected End Date</label>
-                            <input type="date" class="form-control">
+                            <input type="date" name="end_date" class="form-control">
                         </div>
-                        <div class="col-md-12">
-                            <label class="form-label d-block text-muted mb-1">Days Selection</label>
-                            <div class="d-flex flex-wrap gap-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dMon" value="Mon">
-                                    <label class="form-check-label" for="dMon">Mon</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dTue" value="Tue">
-                                    <label class="form-check-label" for="dTue">Tue</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dWed" value="Wed">
-                                    <label class="form-check-label" for="dWed">Wed</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dThu" value="Thu">
-                                    <label class="form-check-label" for="dThu">Thu</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dFri" value="Fri">
-                                    <label class="form-check-label" for="dFri">Fri</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dSat" value="Sat">
-                                    <label class="form-check-label" for="dSat">Sat</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="dSun" value="Sun">
-                                    <label class="form-check-label" for="dSun">Sun</label>
-                                </div>
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label d-block text-muted mb-1">Days Pattern (Ex: M-W-F)</label>
+                            <input type="text" name="days_pattern" class="form-control" placeholder="M-W-F" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label d-block text-muted mb-1">Telegram Group ID (Optional)</label>
+                            <input type="text" name="telegram_group_id" class="form-control" placeholder="e.g. @pythonbatch">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Time Slot</label>
                             <div class="d-flex gap-2">
-                                <input type="time" class="form-control">
+                                <input type="time" name="start_time" class="form-control" required>
                                 <span class="align-self-center">to</span>
-                                <input type="time" class="form-control">
+                                <input type="time" name="end_time" class="form-control" required>
                             </div>
                         </div>
                     </div>
@@ -158,7 +130,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="Swal.fire('Created', 'Batch Scheduled.', 'success')">Create Batch</button>
+                <button type="submit" form="addBatchForm" class="btn btn-primary">Create Batch</button>
             </div>
         </div>
     </div>

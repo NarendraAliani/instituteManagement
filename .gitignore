@@ -1,0 +1,69 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# EduSuite IMS — Git Ignore Rules
+# ═══════════════════════════════════════════════════════════════════════════
+
+# ─── Environment & Secrets (CRITICAL — never commit) ────────────────────────
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# ─── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# ─── Virtual Environment ────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ─── Django ─────────────────────────────────────────────────────────────────
+src/db.sqlite3
+src/staticfiles/
+src/media/
+src/logs/
+
+# ─── IDE & Editor ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cursor/
+.agents/
+
+# ─── OS Files ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ─── Docker ─────────────────────────────────────────────────────────────────
+# Docker volumes and local overrides
+docker-compose.override.yml
+
+# ─── Jetro / MCP (Agent tooling) ────────────────────────────────────────────
+.jetro/
+.mcp.json
+projects/
+
+# ─── Logs ───────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── Compiled assets ────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+
+# ─── Backup files ───────────────────────────────────────────────────────────
+*.bak
+*.sql
+*.dump

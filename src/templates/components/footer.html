@@ -1,0 +1,44 @@
+{% load static %}
+<footer class="footer-section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <a class="navbar-brand text-white mb-4 d-block" href="{% url 'public:home' %}">
+                    <i class="fa-solid fa-graduation-cap me-2"></i>EduSuite IMS
+                </a>
+                <p class="text-muted small">Simple, reliable software built to make institute management easy for everyone.</p>
+            </div>
+            <div class="col-lg-2 offset-lg-2">
+                <h6 class="footer-title">Platform</h6>
+                <a href="{% url 'public:home' %}#features" class="footer-link">Features</a>
+                <a href="{% url 'public:faq' %}" class="footer-link">FAQ</a>
+                <a href="{% url 'public:home' %}#testimonials" class="footer-link">Testimonials</a>
+            </div>
+            <div class="col-lg-2">
+                <h6 class="footer-title">Legal</h6>
+                <a href="{% url 'public:privacy' %}" class="footer-link">Privacy Policy</a>
+                <a href="{% url 'public:terms' %}" class="footer-link">Terms of Service</a>
+                <a href="{% url 'public:cookies' %}" class="footer-link">Cookie Policy</a>
+            </div>
+            <div class="col-lg-2">
+                <h6 class="footer-title">Support</h6>
+                <a href="#contact" class="footer-link">Contact Us</a>
+                <a href="#" class="footer-link">Documentation</a>
+                <a href="#" class="footer-link">Help Center</a>
+            </div>
+        </div>
+        <hr class="my-5 opacity-25">
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="text-muted small mb-0">&copy; 2026 EduSuite IMS. Designed by Pragati Computers.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <div class="d-flex gap-3 justify-content-center justify-content-md-end mt-3 mt-md-0">
+                    <a href="#" class="text-white opacity-50 hover-opacity-100 transition-all"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-white opacity-50 hover-opacity-100 transition-all"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="text-white opacity-50 hover-opacity-100 transition-all"><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

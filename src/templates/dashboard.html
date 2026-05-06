@@ -1,101 +1,79 @@
 {% extends 'layouts/base.html' %}
 
 {% block title %}Dashboard | EduSuite IMS{% endblock %}
-{% block page_title %}Overview{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 {% block nav_dashboard %}active{% endblock %}
 
 {% block content %}
-<div class="row g-4 mb-4">
-    <!-- Stat Cards -->
-    <div class="col-12 col-sm-6 col-xxl-3">
-        <div class="stat-card">
-            <div class="stat-icon bg-primary text-white" style="background-color: var(--primary-color) !important;">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="stat-info">
-                <h5>Active Students</h5>
-                <h2>{{ active_students_count }}</h2>
-            </div>
-        </div>
+{% if request.user.is_superadmin %}
+<!-- Super Admin SaaS Overview -->
+
+<!-- Page Header with Filter -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Platform Analytics</h4>
+        <p class="text-muted small mb-0">Real-time overview of the EduSuite IMS ecosystem</p>
     </div>
-    <div class="col-12 col-sm-6 col-xxl-3">
-        <div class="stat-card">
-            <div class="stat-icon bg-success text-white">
-                <i class="fas fa-user-check"></i>
-            </div>
-            <div class="stat-info">
-                <h5>Today's Admissions</h5>
-                <h2>{{ admissions_today }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-sm-6 col-xxl-3">
-        <div class="stat-card">
-            <div class="stat-icon bg-warning text-white">
-                <i class="fas fa-chalkboard-teacher"></i>
-            </div>
-            <div class="stat-info">
-                <h5>Active Batches</h5>
-                <h2>{{ active_batches }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-sm-6 col-xxl-3">
-        <div class="stat-card">
-            <div class="stat-icon bg-info text-white">
-                <i class="fas fa-rupee-sign"></i>
-            </div>
-            <div class="stat-info">
-                <h5>Monthly Revenue</h5>
-                <h2>₹{{ monthly_revenue }}</h2>
-            </div>
-        </div>
-    </div>
+    <form method="GET" class="d-flex gap-2">
+        <select name="period" class="form-select form-select-sm border-0 shadow-sm" onchange="this.form.submit()" style="width: 150px; border-radius: 8px;">
+            <option value="today" {% if current_period == 'Today' %}selected{% endif %}>Today</option>
+            <option value="week" {% if current_period == 'Week' %}selected{% endif %}>This Week</option>
+            <option value="month" {% if current_period == 'Month' %}selected{% endif %}>This Month</option>
+            <option value="year" {% if current_period == 'Year' %}selected{% endif %}>This Year</option>
+        </select>
+    </form>
 </div>
 
+<!-- Top Row: Growth Chart (8) and System Health (4) -->
 <div class="row g-4 mb-4">
-    <!-- Admissions Chart -->
     <div class="col-12 col-xl-8">
-        <div class="card h-100">
-            <div class="card-header">
-                Admission Trends (Last 7 Days)
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        This Week
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#">This Week</a></li>
-                        <li><a class="dropdown-item" href="#">This Month</a></li>
-                        <li><a class="dropdown-item" href="#">This Year</a></li>
-                    </ul>
+        <div class="card border-0 h-100 shadow-sm">
+            <div class="card-body p-4 d-flex flex-column flex-md-row">
+                <div class="chart-stats me-4 mb-4 mb-md-0" style="min-width: 180px;">
+                    <p class="text-muted mb-1 fw-medium" style="font-size: 0.85rem;">Platform Revenue</p>
+                    <h2 class="fw-bold mb-0">₹<span class="sensitive-value" data-value="{{ total_revenue_global|floatformat:0 }}">{{ total_revenue_global|floatformat:0 }}</span></h2>
+                    <p class="mb-4 small {% if rev_growth >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+                        <i class="fas fa-caret-{% if rev_growth >= 0 %}up{% else %}down{% endif %}"></i> {{ rev_growth }}% vs prev
+                    </p>
+                    
+                    <p class="text-muted mb-1 fw-medium" style="font-size: 0.85rem;">Total Students</p>
+                    <h4 class="fw-bold mb-0">{{ total_students_global }}</h4>
+                    <p class="mb-4 small {% if stud_growth >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">
+                        <i class="fas fa-caret-{% if stud_growth >= 0 %}up{% else %}down{% endif %}"></i> {{ stud_growth }}% vs prev
+                    </p>
+                    
+                    <a href="{% url 'institutes' %}" class="btn btn-sm text-white w-100" style="background: #4f46e5; border-radius: 8px; padding: 8px; font-weight: 500;">View All Institutes</a>
                 </div>
-            </div>
-            <div class="card-body">
-                <div style="height: 320px; width: 100%;">
-                    <canvas id="admissionsChart"></canvas>
+                <div class="chart-container flex-grow-1" style="height: 300px; position: relative; width: 100%;">
+                    <canvas id="superadminGrowthChart"></canvas>
                 </div>
             </div>
         </div>
     </div>
     
-    <!-- Fees Progress -->
     <div class="col-12 col-xl-4">
-        <div class="card h-100">
-            <div class="card-header">
-                Fees Collection Overview
-            </div>
-            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                <div style="height: 250px; width: 100%; position: relative;">
-                    <canvas id="feesChart"></canvas>
-                </div>
-                <div class="mt-4 w-100">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="text-muted">Collected</span>
-                        <span class="fw-bold text-success">₹8,40,000</span>
+        <div class="card border-0 h-100 shadow-sm">
+            <div class="card-body p-4 text-center d-flex flex-column">
+                <h6 class="text-start fw-bold mb-4" style="color: #4a5568;">System Health</h6>
+                <div class="d-flex justify-content-center align-items-center mb-4 flex-grow-1" style="min-height: 200px; position: relative;">
+                    <canvas id="healthDoughnutChart"></canvas>
+                    <div class="position-absolute text-center">
+                        <div class="fs-4 fw-bold text-success">{{ system_health.uptime }}</div>
+                        <small class="text-muted">Uptime</small>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Pending Dues</span>
-                        <span class="fw-bold text-danger">₹2,10,000</span>
+                </div>
+                <div class="d-flex justify-content-around mt-auto border-top pt-3">
+                    <div class="text-center">
+                        <div class="small fw-bold">{{ system_health.db_latency }}ms</div>
+                        <small class="text-muted smaller">DB Latency</small>
+                    </div>
+                    <div class="text-center border-start ps-3 border-end pe-3">
+                        <div class="small fw-bold text-{% if system_health.redis_ok %}success{% else %}danger{% endif %}">{{ system_health.redis_status }}</div>
+                        <small class="text-muted smaller">Redis Cache</small>
+                    </div>
+                    <div class="text-center">
+                        <div class="small fw-bold text-success">Healthy</div>
+                        <small class="text-muted smaller">Workers</small>
                     </div>
                 </div>
             </div>
@@ -103,52 +81,167 @@
     </div>
 </div>
 
+<!-- Middle Row: 4 Actionable KPI Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-6 col-xxl-3">
+        <a href="{% url 'institutes' %}" class="text-decoration-none">
+            <div class="card gradient-card bg-gradient-pink h-100 shadow-sm border-0">
+                <h5>Active Institutes</h5>
+                <h2>{{ total_institutes }}</h2>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-white-50">View List <i class="fas fa-arrow-right ms-1"></i></small>
+                    <i class="fas fa-building opacity-25 fs-1"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-xxl-3">
+        <div class="card gradient-card bg-gradient-purple h-100 shadow-sm border-0">
+            <h5>Global Students</h5>
+            <h2>{{ total_students_global }}</h2>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-white-50">Trend Analysis</small>
+                <i class="fas fa-user-graduate opacity-25 fs-1"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xxl-3">
+        <a href="{% url 'public:enquiries' %}" class="text-decoration-none">
+            <div class="card gradient-card bg-gradient-blue h-100 shadow-sm border-0">
+                <h5>Online Leads</h5>
+                <h2>{{ online_enquiries_count }}</h2>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-white-50">New Submissions</small>
+                    <i class="fas fa-paper-plane opacity-25 fs-1"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-xxl-3">
+        <div class="card gradient-card bg-gradient-orange h-100 shadow-sm border-0">
+            <h5>Platform Health</h5>
+            <h2>OK</h2>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-white-50">Real-time Status</small>
+                <i class="fas fa-heartbeat opacity-25 fs-1"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Row: Activities, Alerts & Table -->
 <div class="row g-4">
-    <!-- Today's Batches Schedule -->
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                Today's Schedule
-                <a href="batches.html" class="btn btn-sm btn-primary">View All</a>
+    <!-- System Alerts & Activities -->
+    <div class="col-12 col-xl-4">
+        <!-- Alerts Panel (New) -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3 text-dark">System Alerts</h6>
+                <div class="d-flex flex-column gap-2">
+                    {% for alert in system_alerts %}
+                    <div class="alert alert-{{ alert.level }} py-2 px-3 mb-0 small border-0 shadow-sm d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span>{{ alert.msg }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-3 text-muted smaller">
+                        <i class="fas fa-check-circle text-success fs-3 mb-2 d-block"></i>
+                        No critical alerts at the moment.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="card border-0 shadow-sm p-4">
+            <h6 class="fw-bold mb-4 text-dark">Recent Activities</h6>
+            <ul class="timeline m-0 p-0">
+                {% for event in recent_security_events %}
+                <li class="timeline-item">
+                    <div class="timeline-icon bg-{% if event.action == 'DELETE' %}danger{% elif event.action == 'LOGIN_FAILED' %}warning{% else %}primary{% endif %} shadow-sm">
+                        <i class="fas fa-{% if event.action == 'DELETE' %}trash{% elif event.action == 'LOGIN_FAILED' %}user-slash{% else %}shield-alt{% endif %}"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h6 class="mb-1 fw-bold">{{ event.action|title }}</h6>
+                        <p class="text-muted smaller mb-1">{{ event.description }}</p>
+                        <span class="timeline-time text-primary fw-medium">{{ event.created_at|date:"d M, H:i" }}</span>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="timeline-item">
+                    <div class="timeline-icon bg-success shadow-sm"><i class="fas fa-check"></i></div>
+                    <div class="timeline-content">
+                        <h6>System Clear</h6>
+                        <p class="smaller text-muted">No security events tracked.</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Institute Performance -->
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <div class="card-header bg-white py-4 border-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="fw-bold mb-1 text-dark">Institute Performance</h6>
+                    <small class="text-muted">High-level overview of active tenants</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'institutes' %}" class="btn btn-sm btn-outline-primary border-0 fw-bold">View Detailed Report</a>
+                </div>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
                             <tr>
-                                <th>Time</th>
-                                <th>Batch Name</th>
-                                <th>Course</th>
-                                <th>Faculty</th>
-                                <th>Room/Link</th>
-                                <th>Status</th>
+                                <th class="ps-4">Institute Name</th>
+                                <th class="text-center">Students</th>
+                                <th class="text-center">Revenue</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center pe-4">Risk Level</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {% for inst in institutes_summary %}
                             <tr>
-                                <td>09:00 AM - 11:00 AM</td>
-                                <td class="fw-medium">Python M-W-F Morning</td>
-                                <td>Full Stack Python</td>
-                                <td>John Doe</td>
-                                <td>Room 101</td>
-                                <td><span class="badge bg-success">In Progress</span></td>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ inst.name }}</div>
+                                    <small class="text-muted">ID: #{{ inst.id|stringformat:".8" }}</small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-bold">{{ inst.students }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="fw-bold text-primary">₹<span class="sensitive-value" data-value="{{ inst.revenue|floatformat:0 }}">{{ inst.revenue|floatformat:0 }}</span></div>
+                                </td>
+                                <td class="text-center">
+                                    {% if inst.is_active %}
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3">Suspended</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center pe-4">
+                                    {% if inst.risk_level == 'Critical' %}
+                                        <span class="text-danger fw-bold smaller"><i class="fas fa-exclamation-circle me-1"></i> Critical</span>
+                                    {% elif inst.risk_level == 'Medium' %}
+                                        <span class="text-warning fw-bold smaller"><i class="fas fa-clock me-1"></i> Expiring Soon</span>
+                                    {% else %}
+                                        <span class="text-success fw-bold smaller"><i class="fas fa-check-circle me-1"></i> Safe</span>
+                                    {% endif %}
+                                </td>
                             </tr>
+                            {% empty %}
                             <tr>
-                                <td>11:30 AM - 01:30 PM</td>
-                                <td class="fw-medium">React Masterclass</td>
-                                <td>Frontend ReactJS</td>
-                                <td>Jane Smith</td>
-                                <td>Online (Zoom)</td>
-                                <td><span class="badge bg-warning text-dark">Upcoming</span></td>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    No active institutes found.
+                                </td>
                             </tr>
-                            <tr>
-                                <td>02:00 PM - 04:00 PM</td>
-                                <td class="fw-medium">Data Structures in C++</td>
-                                <td>DSA Foundation</td>
-                                <td>Robert Fox</td>
-                                <td>Room 102</td>
-                                <td><span class="badge bg-warning text-dark">Upcoming</span></td>
-                            </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -156,75 +249,437 @@
         </div>
     </div>
 </div>
+
+{% else %}
+<!-- Institute Admin / Staff View -->
+<!-- (Structure matched to SuperAdmin for consistency) -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column flex-md-row">
+                <div class="chart-stats me-4 mb-4 mb-md-0" style="min-width: 180px;">
+                    <p class="text-muted mb-1 fw-medium" style="font-size: 0.85rem;">Monthly Revenue</p>
+                    <h2 class="fw-bold text-dark mb-4">₹<span class="sensitive-value" data-value="{{ monthly_revenue|default:'0' }}">{{ monthly_revenue|default:'0' }}</span></h2>
+                    
+                    <p class="text-muted mb-1 fw-medium" style="font-size: 0.85rem;">Active Students</p>
+                    <h4 class="fw-bold text-dark mb-4">{{ active_students_count }}</h4>
+                    
+                    <button class="btn btn-sm text-white" style="background: #ec4899; border-radius: 20px; padding: 6px 20px; font-weight: 500;">Last Month Summary</button>
+                    
+                    <div class="mt-4 pt-3 border-top d-flex gap-3">
+                        <div class="text-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white mb-1" style="width: 32px; height: 32px; background: #ec4899; font-size: 12px;"><i class="fas fa-wallet"></i></div>
+                        </div>
+                        <div class="text-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white mb-1" style="width: 32px; height: 32px; background: #8b5cf6; font-size: 12px;"><i class="fas fa-users"></i></div>
+                        </div>
+                        <div class="text-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white mb-1" style="width: 32px; height: 32px; background: #3b82f6; font-size: 12px;"><i class="fas fa-chart-bar"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container flex-grow-1" style="height: 300px; position: relative; width: 100%;">
+                    <canvas id="admissionsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12 col-xl-4">
+        <div class="card border-0 h-100">
+            <div class="card-body p-4 text-center d-flex flex-column justify-content-center">
+                <h6 class="text-start fw-bold mb-4" style="color: #4a5568;">Traffic Overview</h6>
+                <div class="d-flex justify-content-center align-items-center mb-4 flex-grow-1" style="min-height: 200px; position: relative;">
+                    <canvas id="feesChart"></canvas>
+                </div>
+                <div class="d-flex justify-content-around mt-2">
+                    <div class="text-center">
+                        <h4 class="fw-bold mb-0 text-dark">60%</h4>
+                        <small class="text-muted"><i class="fas fa-circle me-1" style="color: #ec4899; font-size: 8px;"></i> Online</small>
+                    </div>
+                    <div class="text-center">
+                        <h4 class="fw-bold mb-0 text-dark">40%</h4>
+                        <small class="text-muted"><i class="fas fa-circle me-1" style="color: #8b5cf6; font-size: 8px;"></i> Offline</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-6 col-xxl-3">
+        <div class="card gradient-card bg-gradient-pink h-100">
+            <h5>New Enquiries</h5>
+            <h2><span class="sensitive-value" data-value="{{ new_enquiries }}">{{ new_enquiries }}</span></h2>
+            <div class="mini-chart-container"><canvas id="miniChart1"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xxl-3">
+        <div class="card gradient-card bg-gradient-purple h-100">
+            <h5>Monthly Expenses</h5>
+            <h2>₹<span class="sensitive-value" data-value="{{ monthly_expense }}">{{ monthly_expense }}</span></h2>
+            <div class="mini-chart-container"><canvas id="miniChart2"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xxl-3">
+        <div class="card gradient-card bg-gradient-blue h-100">
+            <h5>Fees Collected</h5>
+            <h2>₹<span class="sensitive-value" data-value="{{ fees_collected }}">{{ fees_collected }}</span></h2>
+            <div class="mini-chart-container"><canvas id="miniChart3"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xxl-3">
+        <div class="card gradient-card bg-gradient-orange h-100">
+            <h5>Pending Dues</h5>
+            <h2>₹<span class="sensitive-value" data-value="{{ fees_pending }}">{{ fees_pending }}</span></h2>
+            <div class="mini-chart-container"><canvas id="miniChart4"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-4">
+        <div class="card border-0 h-100 p-4">
+            <h6 class="fw-bold mb-4" style="color: #4a5568;">Recent Activities</h6>
+            <ul class="timeline m-0 p-0">
+                <li class="timeline-item">
+                    <div class="timeline-icon bg-pink shadow-sm" style="background: #ec4899;"><i class="fas fa-tasks"></i></div>
+                    <div class="timeline-content">
+                        <h6>Task Updated</h6>
+                        <p>Nikolai updated a task</p>
+                        <span class="timeline-time">42 Mins Ago</span>
+                    </div>
+                </li>
+                <li class="timeline-item">
+                    <div class="timeline-icon bg-purple shadow-sm" style="background: #8b5cf6;"><i class="fas fa-bolt"></i></div>
+                    <div class="timeline-content">
+                        <h6>Deal Added</h6>
+                        <p>Panshi updated a task</p>
+                        <span class="timeline-time">1 Day Ago</span>
+                    </div>
+                </li>
+                <li class="timeline-item">
+                    <div class="timeline-icon bg-blue shadow-sm" style="background: #3b82f6;"><i class="fas fa-file-alt"></i></div>
+                    <div class="timeline-content">
+                        <h6>Published Article</h6>
+                        <p>Rasel published an article</p>
+                        <span class="timeline-time">42 Mins Ago</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 h-100 overflow-hidden">
+            <div class="card-header bg-white py-4 border-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="fw-bold mb-1" style="color: #4a5568;">Today's Schedule</h6>
+                    <small class="text-muted">Overview of Latest Month</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'batches' %}" class="btn btn-sm text-white" style="background: #ec4899; border-radius: 4px;"><i class="fas fa-plus me-1"></i> Add</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark-header table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Time</th>
+                                <th>Batch Name</th>
+                                <th>Course</th>
+                                <th class="text-center pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for batch in todays_schedule %}
+                            <tr>
+                                <td class="ps-4 text-muted">{{ batch.start_time|time:"h:i A" }}</td>
+                                <td>
+                                    <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ batch.batch_name }}</div>
+                                </td>
+                                <td class="text-muted" style="font-size: 0.9rem;">{{ batch.course.name }}</td>
+                                <td class="text-center pe-4">
+                                    <span class="badge" style="background: #8b5cf6; font-weight: 500; padding: 6px 12px; border-radius: 4px;">Active</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">No classes scheduled for today.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if show_welcome_modal %}
+<!-- Welcome Onboarding Modal -->
+<div class="modal fade" id="welcomeModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <div class="col-md-5 d-none d-md-block" style="background: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);">
+                        <div class="h-100 d-flex flex-column justify-content-center p-5 text-white">
+                            <i class="fas fa-rocket mb-4" style="font-size: 4rem;"></i>
+                            <h3 class="fw-bold mb-3">Welcome to EduSuite!</h3>
+                            <p class="opacity-75">We're excited to help you transform your institute's management workflow.</p>
+                            <div class="mt-4">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="rounded-circle bg-white bg-opacity-25 p-2 me-3"><i class="fas fa-check"></i></div>
+                                    <small>Automated Fees & Receipts</small>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="rounded-circle bg-white bg-opacity-25 p-2 me-3"><i class="fas fa-check"></i></div>
+                                    <small>Digital Certificates & ID Cards</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-white bg-opacity-25 p-2 me-3"><i class="fas fa-check"></i></div>
+                                    <small>Smart Attendance Tracking</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 p-5">
+                        <div class="text-end mb-4">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-4">Let's Get Started</h4>
+                        
+                        {% if request.is_demo %}
+                        <div class="alert alert-info border-0 shadow-sm mb-4">
+                            <small class="fw-bold"><i class="fas fa-vial me-2"></i> Sandbox Environment</small>
+                            <p class="mb-0 smaller">You are exploring with pre-loaded data. Feel free to navigate around and see how it works!</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="list-group list-group-flush mb-4">
+                            <div class="list-group-item border-0 px-0 mb-3 d-flex align-items-start">
+                                <div class="bg-primary-subtle text-primary rounded-3 p-3 me-3">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Manage Students</h6>
+                                    <p class="text-muted smaller mb-0">Register students, manage enrollments, and track progress.</p>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0 mb-3 d-flex align-items-start">
+                                <div class="bg-success-subtle text-success rounded-3 p-3 me-3">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Track Finances</h6>
+                                    <p class="text-muted smaller mb-0">Automate fee collection, generate receipts, and monitor expenses.</p>
+                                </div>
+                            </div>
+                            <div class="list-group-item border-0 px-0 d-flex align-items-start">
+                                <div class="bg-warning-subtle text-warning rounded-3 p-3 me-3">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Stay Notified</h6>
+                                    <p class="text-muted smaller mb-0">Send automated alerts via Email and Telegram.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="button" class="btn btn-primary-custom py-3" data-bs-dismiss="modal">
+                                Explore Dashboard <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Admissions Line Chart
-    const ctxAdmissions = document.getElementById('admissionsChart').getContext('2d');
-    const gradient = ctxAdmissions.createLinearGradient(0, 0, 0, 400);
-    gradient.addColorStop(0, 'rgba(79, 70, 229, 0.5)');   
-    gradient.addColorStop(1, 'rgba(79, 70, 229, 0.05)');
-
-    new Chart(ctxAdmissions, {
+// Helper to draw mini sparkline charts inside gradient cards
+function createMiniChart(id, colorStr) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const ctx = el.getContext('2d');
+    
+    // Random dummy data for the sparkline
+    const data = Array.from({length: 10}, () => Math.floor(Math.random() * 50) + 10);
+    
+    new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            labels: data.map((_, i) => i),
             datasets: [{
-                label: 'Admissions',
-                data: [12, 19, 15, 25, 22, 30, 24],
-                borderColor: '#4f46e5',
-                backgroundColor: gradient,
+                data: data,
+                borderColor: 'white',
                 borderWidth: 2,
                 tension: 0.4,
-                fill: true,
-                pointBackgroundColor: '#ffffff',
-                pointBorderColor: '#4f46e5',
-                pointBorderWidth: 2,
-                pointHoverRadius: 5
+                pointRadius: 0
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: { x: { display: false }, y: { display: false, min: 0 } }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Render Mini Charts
+    createMiniChart('miniChart1');
+    createMiniChart('miniChart2');
+    createMiniChart('miniChart3');
+    createMiniChart('miniChart4');
+
+    {% if request.user.is_superadmin %}
+    // --- SUPER ADMIN CHARTS ---
+    
+    // 1. Growth Chart (Smooth Multi-color Gradients)
+    const growthEl = document.getElementById('superadminGrowthChart');
+    if (growthEl) {
+        const ctx = growthEl.getContext('2d');
+        let rawData = {{ growth_trends|safe|default:"[]" }};
+        const labels = rawData.map(d => d.date);
+        const students = rawData.map(d => d.total_students);
+        const revenue = rawData.map(d => parseFloat(d.total_revenue));
+
+        // Gradient for Line 1 (Pink)
+        let grad1 = ctx.createLinearGradient(0, 0, 0, 300);
+        grad1.addColorStop(0, 'rgba(79, 70, 229, 0.2)');
+        grad1.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+        // Gradient for Line 2 (Purple)
+        let grad2 = ctx.createLinearGradient(0, 0, 0, 300);
+        grad2.addColorStop(0, 'rgba(139, 92, 246, 0.2)');
+        grad2.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    { 
+                        label: 'Revenue', data: revenue, borderColor: '#4f46e5', backgroundColor: grad1, 
+                        borderWidth: 3, tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: '#4f46e5', pointBorderWidth: 2
+                    },
+                    { 
+                        label: 'Students', data: students, borderColor: '#8b5cf6', backgroundColor: grad2, 
+                        borderWidth: 3, tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: '#8b5cf6', pointBorderWidth: 2
+                    }
+                ]
             },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: { color: 'rgba(0,0,0,0.05)' }
-                },
-                x: {
-                    grid: { display: false }
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#a0aec0', font: { size: 10 } } },
+                    y: { grid: { color: '#f1f5f9', drawBorder: false }, ticks: { color: '#a0aec0', font: { size: 10 } } }
                 }
             }
-        }
-    });
+        });
+    }
 
-    // Fees Doughnut Chart
-    const ctxFees = document.getElementById('feesChart').getContext('2d');
-    new Chart(ctxFees, {
-        type: 'doughnut',
-        data: {
-            labels: ['Collected', 'Pending'],
-            datasets: [{
-                data: [80, 20],
-                backgroundColor: ['#10b981', '#ef4444'],
-                borderWidth: 0,
-                hoverOffset: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '75%',
-            plugins: {
-                legend: { display: false }
+    // 2. System Health Doughnut Chart
+    const healthEl = document.getElementById('healthDoughnutChart');
+    if (healthEl) {
+        new Chart(healthEl.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Healthy', 'System'],
+                datasets: [{
+                    data: [95, 5],
+                    backgroundColor: ['#10b981', '#f1f5f9'],
+                    borderWidth: 0,
+                    hoverOffset: 0
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                cutout: '85%',
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
             }
-        }
-    });
+        });
+    }
+    
+    {% else %}
+    // --- INSTITUTE ADMIN CHARTS ---
+    
+    // 1. Admissions Chart (Smooth Gradient)
+    const admissionsEl = document.getElementById('admissionsChart');
+    if (admissionsEl) {
+        const ctxAdmissions = admissionsEl.getContext('2d');
+        const gradient = ctxAdmissions.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(236, 72, 153, 0.4)');   
+        gradient.addColorStop(1, 'rgba(236, 72, 153, 0.0)');
+
+        new Chart(ctxAdmissions, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels|safe|default:"['Mon','Tue','Wed']" }},
+                datasets: [{
+                    label: 'Admissions',
+                    data: {{ chart_data|safe|default:"[5,10,15]" }},
+                    borderColor: '#ec4899',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#ec4899',
+                    pointBorderWidth: 2,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#f1f5f9', drawBorder: false }, ticks: { stepSize: 1, color: '#a0aec0' } },
+                    x: { grid: { display: false }, ticks: { color: '#a0aec0' } }
+                }
+            }
+        });
+    }
+
+    // 2. Traffic Doughnut Chart
+    const feesEl = document.getElementById('feesChart');
+    if (feesEl) {
+        new Chart(feesEl.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Online', 'Offline'],
+                datasets: [{
+                    data: [60, 40],
+                    backgroundColor: ['#ec4899', '#8b5cf6'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+    {% endif %}
+
+    {% if show_welcome_modal %}
+    const welcomeModal = new bootstrap.Modal(document.getElementById('welcomeModal'));
+    welcomeModal.show();
+    {% endif %}
 });
 </script>
 {% endblock %}

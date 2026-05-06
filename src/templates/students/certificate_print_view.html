@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Certificate_{{ cert.certificate_no }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #555;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            font-family: 'Times New Roman', serif;
+            min-height: 100vh;
+        }
+
+        /* Print action bar */
+        .print-bar {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .print-bar h6 { margin: 0; color: #333; font-family: sans-serif; }
+        .btn-print {
+            background: #4f46e5; color: white; border: none; border-radius: 6px;
+            padding: 10px 28px; font-size: 15px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; gap: 8px; transition: background .2s;
+        }
+        .btn-print:hover { background: #3730a3; }
+        .hint { color: #888; font-family: sans-serif; font-size: 13px; }
+
+        /* Certificate container */
+        .certificate-wrapper {
+            width: 297mm;
+            height: 210mm;
+            position: relative;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Background image layer */
+        .cert-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+        .cert-bg-img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        /* Content area */
+        .cert-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 50px 70px;
+        }
+
+        /* Signature row */
+        .cert-footer {
+            position: absolute;
+            bottom: 35px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 0 70px;
+            z-index: 2;
+        }
+        .sign-block { text-align: center; }
+        .sign-image { max-height: 60px; max-width: 180px; display: block; margin: 0 auto 6px; }
+        .sign-line {
+            border-top: 1px solid #888;
+            padding-top: 5px;
+            font-size: 13px;
+            color: #555;
+            font-family: sans-serif;
+            min-width: 160px;
+        }
+        .cert-no {
+            position: absolute;
+            bottom: 12px;
+            right: 24px;
+            font-size: 11px;
+            color: #aaa;
+            font-family: sans-serif;
+            z-index: 3;
+        }
+
+        @media print {
+            .print-bar { display: none !important; }
+            body { background: white; padding: 0; display: block; }
+            .certificate-wrapper {
+                width: 100%;
+                height: 100vh;
+                box-shadow: none;
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-bar no-print">
+        <button class="btn-print" onclick="window.print()">
+            🖨️ Print / Save as PDF
+        </button>
+        <div>
+            <h6>{{ cert.certificate_no }}</h6>
+            <div class="hint">Set orientation to <strong>Landscape</strong> when printing.</div>
+        </div>
+    </div>
+
+    <div class="certificate-wrapper">
+
+        <!-- Background Layer -->
+        {% if cert.template and cert.template.bg_image %}
+            {% if cert.template.background_mode == 'CSS' %}
+            <div class="cert-bg" style="background-image: url('{{ cert.template.bg_image.url }}');"></div>
+            {% else %}
+            <img src="{{ cert.template.bg_image.url }}" class="cert-bg-img" alt="">
+            {% endif %}
+        {% endif %}
+
+        <!-- Dynamic HTML Content from Template -->
+        <div class="cert-content">
+            {% if cert.template %}
+                {{ cert.rendered_html|safe }}
+            {% else %}
+            <!-- Default fallback layout -->
+            <div style="font-size:48px;font-weight:bold;color:#4f46e5;margin-bottom:8px;">CERTIFICATE</div>
+            <div style="font-size:20px;font-style:italic;color:#555;margin-bottom:20px;">of Completion</div>
+            <div style="font-size:16px;color:#444;margin-bottom:10px;">This is to certify that</div>
+            <div style="font-size:34px;font-weight:bold;text-decoration:underline;color:#1a1a2e;margin-bottom:14px;">{{ cert.student.get_full_name }}</div>
+            <div style="font-size:16px;color:#444;margin-bottom:18px;">has successfully completed the course in</div>
+            <div style="font-size:26px;font-weight:bold;color:#4f46e5;margin-bottom:8px;">{{ cert.enrollment.course.name }}</div>
+            <div style="font-size:14px;color:#666;">Batch: {{ cert.enrollment.batch.batch_name|default:"—" }}</div>
+            <div style="font-size:14px;color:#888;margin-top:6px;">{{ cert.issue_date|date:"F j, Y" }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Footer: Signature -->
+        <div class="cert-footer">
+            <div class="sign-block">
+                {% if cert.template and cert.template.signature_image %}
+                <img src="{{ cert.template.signature_image.url }}" class="sign-image" alt="Signature">
+                {% elif cert.student.institute.signature %}
+                <img src="{{ cert.student.institute.signature.url }}" class="sign-image" alt="Signature">
+                {% endif %}
+                <div class="sign-line">Authorised Signatory</div>
+                <div style="font-size:12px;color:#666;font-family:sans-serif;">{{ cert.student.institute.name }}</div>
+            </div>
+            <div class="sign-block">
+                <div class="sign-line">Issue Date</div>
+                <div style="font-size:13px;color:#555;font-family:sans-serif;">{{ cert.issue_date|date:"d F Y" }}</div>
+            </div>
+        </div>
+
+        <!-- Certificate Number -->
+        <div class="cert-no">Cert No: {{ cert.certificate_no }}</div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 600);
+        };
+    </script>
+</body>
+</html>

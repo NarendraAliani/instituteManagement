@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IDCard_{{ student.enrollment_no }}</title>
+    <style>
+        body { font-family: 'Helvetica', sans-serif; margin: 0; padding: 20px; background-color: #f3f4f6; display: flex; flex-direction: column; align-items: center; }
+        .id-card { width: 54mm; height: 86mm; background: white; position: relative; overflow: hidden; border: 1px solid #ccc; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .header { background: #4f46e5; color: white; padding: 15px 5px; text-align: center; }
+        .photo-container { text-align: center; margin-top: -30px; }
+        .photo { width: 70px; height: 70px; border-radius: 5px; border: 3px solid white; }
+        .info { padding: 10px; text-align: center; }
+        .name { font-weight: bold; font-size: 14px; margin-bottom: 2px; }
+        .course { font-size: 10px; color: #666; margin-bottom: 10px; }
+        .details { text-align: left; font-size: 9px; padding: 0 10px; line-height: 1.4; }
+        .footer-line { background: #4f46e5; color: white; position: absolute; bottom: 0; width: 100%; height: 5px; }
+        
+        @media print {
+            .no-print { display: none; }
+            body { background: white; padding: 0; margin: 0; display: block; }
+            .id-card { border: none; box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" >
+        <button onclick="window.print()" style="padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+            PRINT ID CARD
+        </button>
+        <p style="font-size: 12px; color: #666; margin-top: 5px;">(Tip: Set scale to 100% and margins to None in Print Settings)</p>
+    </div>
+
+    <div class="id-card">
+        <div class="header">
+            <div style="font-weight: bold; font-size: 10px;">{{ student.institute.name }}</div>
+            <div style="font-size: 7px; opacity: 0.8;">Student ID Card</div>
+        </div>
+        <div class="photo-container">
+            {% if student.photo %}
+            <img src="{{ student.photo.url }}" class="photo">
+            {% else %}
+            <img src="https://ui-avatars.com/api/?name={{ student.get_full_name|urlencode }}&background=4f46e5&color=fff" class="photo">
+            {% endif %}
+        </div>
+        <div class="info">
+            <div class="name">{{ student.get_full_name|upper }}</div>
+            <div class="course">{{ student.enrollments.first.course.name|default:"General Student" }}</div>
+            
+            <div class="details">
+                <div><strong>ID:</strong> {{ student.enrollment_no }}</div>
+                <div><strong>DOB:</strong> {{ student.dob|date:"d-M-Y"|default:"-" }}</div>
+                <div><strong>WhatsApp:</strong> {{ student.whatsapp_number }}</div>
+            </div>
+        </div>
+        <div class="footer-line"></div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

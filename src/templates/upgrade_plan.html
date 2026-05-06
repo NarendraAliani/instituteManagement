@@ -1,0 +1,272 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Upgrade Plan | EduSuite IMS{% endblock %}
+{% block page_title %}Upgrade Plan{% endblock %}
+{% block nav_subscription %}active{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header py-3 border-0">
+            <h5 class="mb-0">Choose Your Plan</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'upgrade_plan' %}" id="upgradePlanForm">
+                {% csrf_token %}
+                <div class="row g-4 mb-4">
+                    {% for plan, info in plan_config.items %}
+                    <div class="col-md-4">
+                        <label class="w-100 plan-card-label" style="cursor: pointer;">
+                            <input type="radio" name="plan_name" value="{{ plan }}" class="d-none plan-radio"
+                                   {% if current_subscription and current_subscription.plan_name == plan %}checked{% elif forloop.first %}checked{% endif %}>
+                            <div class="card border h-100 plan-card position-relative overflow-hidden transition-all">
+                                {% if current_subscription and current_subscription.plan_name == plan %}
+                                <span class="position-absolute top-0 end-0 badge bg-success rounded-0 rounded-bottom-start px-3 py-2" style="font-size: 0.7rem;">
+                                    <i class="fas fa-check me-1"></i>Current
+                                </span>
+                                {% endif %}
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="mb-0 fw-bold">{{ plan }}</h6>
+                                        <span class="badge bg-light text-dark border">Rs. {{ info.monthly_price }}/mo</span>
+                                    </div>
+                                    <div class="small text-muted mb-2">Limits</div>
+                                    <div class="small mb-3">Students: {{ info.limits.students }} | Users: {{ info.limits.users }}</div>
+                                    <ul class="small ps-3 mb-0">
+                                        {% for feature in info.features %}
+                                        <li>{{ feature }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Payment Method Selection -->
+                <div class="card border mb-4">
+                    <div class="card-header bg-light py-2">
+                        <h6 class="mb-0"><i class="fas fa-credit-card me-2 text-primary"></i>Payment Method</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <div class="d-flex gap-3 flex-wrap">
+                                    {% if razorpay_key_id %}
+                                    <label class="flex-fill">
+                                        <input type="radio" name="payment_method" value="razorpay" class="d-none payment-method-radio" checked>
+                                        <div class="card border h-100 payment-method-card p-3 text-center" style="cursor: pointer;">
+                                            <i class="fas fa-bolt fa-2x mb-2 text-primary"></i>
+                                            <div class="fw-medium">Pay Online</div>
+                                            <div class="text-muted small">Razorpay (UPI, Cards, Netbanking)</div>
+                                        </div>
+                                    </label>
+                                    {% endif %}
+                                    <label class="flex-fill">
+                                        <input type="radio" name="payment_method" value="manual" class="d-none payment-method-radio"
+                                               {% if not razorpay_key_id %}checked{% endif %}>
+                                        <div class="card border h-100 payment-method-card p-3 text-center" style="cursor: pointer;">
+                                            <i class="fas fa-file-invoice fa-2x mb-2 text-success"></i>
+                                            <div class="fw-medium">Manual / Offline</div>
+                                            <div class="text-muted small">Bank Transfer, Cheque, Cash</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Manual Payment Fields (shown when manual is selected) -->
+                        <div id="manualPaymentFields" class="row g-3 mt-2" style="display: none;">
+                            <div class="col-md-4">
+                                <label class="form-label">Payment Gateway / Mode</label>
+                                <select name="payment_gateway" class="form-select">
+                                    <option value="bank_transfer">Bank Transfer (NEFT/IMPS)</option>
+                                    <option value="upi_manual">UPI (Manual)</option>
+                                    <option value="cheque">Cheque / DD</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Transaction Reference / Receipt No.</label>
+                                <input type="text" name="payment_reference" class="form-control" 
+                                       placeholder="e.g. UTR number, Cheque No., Receipt ID"
+                                       id="manualRefInput">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="card border bg-light mb-4">
+                    <div class="card-body py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-medium">Selected Plan:</span>
+                                <span id="selectedPlanDisplay" class="badge bg-primary ms-2">—</span>
+                            </div>
+                            <div>
+                                <span class="text-muted">Amount:</span>
+                                <span class="fw-bold fs-5 ms-2" id="selectedAmountDisplay">Rs. 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary px-4" id="proceedPaymentBtn">
+                        <i class="fas fa-lock me-2"></i>Proceed to Payment
+                    </button>
+                    <a href="{% url 'subscription' %}" class="btn btn-outline-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .plan-card { transition: all 0.2s ease; }
+    .plan-radio:checked + .plan-card {
+        border-color: #4f46e5 !important;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
+        background: linear-gradient(135deg, #f0f0ff 0%, #fff 100%);
+    }
+    .payment-method-card { transition: all 0.2s ease; }
+    .payment-method-radio:checked + .payment-method-card {
+        border-color: #4f46e5 !important;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
+        background: #f8f7ff;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const planPrices = {
+    {% for plan, info in plan_config.items %}
+    "{{ plan }}": {{ info.monthly_price }},
+    {% endfor %}
+};
+
+const razorpayKeyId = "{{ razorpay_key_id|default:'' }}";
+
+function updateSummary() {
+    const selected = document.querySelector('input[name="plan_name"]:checked');
+    if (selected) {
+        const planName = selected.value;
+        const price = planPrices[planName] || 0;
+        document.getElementById('selectedPlanDisplay').textContent = planName;
+        document.getElementById('selectedAmountDisplay').textContent = 'Rs. ' + price.toLocaleString('en-IN');
+    }
+}
+
+function updatePaymentFields() {
+    const method = document.querySelector('input[name="payment_method"]:checked')?.value;
+    const manualFields = document.getElementById('manualPaymentFields');
+    if (method === 'manual') {
+        manualFields.style.display = 'flex';
+    } else {
+        manualFields.style.display = 'none';
+    }
+}
+
+document.querySelectorAll('.plan-radio').forEach(r => r.addEventListener('change', updateSummary));
+document.querySelectorAll('.payment-method-radio').forEach(r => r.addEventListener('change', updatePaymentFields));
+
+updateSummary();
+updatePaymentFields();
+
+document.getElementById('proceedPaymentBtn').addEventListener('click', async function() {
+    const btn = this;
+    const form = document.getElementById('upgradePlanForm');
+    const plan = document.querySelector('input[name="plan_name"]:checked')?.value;
+    const method = document.querySelector('input[name="payment_method"]:checked')?.value;
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+    if (!plan) {
+        alert('Please select a plan before proceeding.');
+        return;
+    }
+
+    if (method === 'razorpay' && razorpayKeyId) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Initializing...';
+
+        try {
+            const response = await fetch('/api/v1/payment/create-order/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                body: JSON.stringify({ plan_name: plan }),
+            });
+            const data = await response.json();
+
+            if (!response.ok || data.status !== 'ok') {
+                alert(data.message || 'Unable to initialize payment.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-lock me-2"></i>Proceed to Payment';
+                return;
+            }
+
+            const options = {
+                key: razorpayKeyId,
+                amount: data.amount,
+                currency: data.currency || "INR",
+                name: "EduSuite IMS",
+                description: "Subscription: " + plan + " Plan",
+                order_id: data.order_id,
+                handler: function(paymentResponse) {
+                    let refInput = form.querySelector('input[name="payment_reference"]');
+                    if (!refInput) {
+                        refInput = document.createElement('input');
+                        refInput.type = 'hidden';
+                        refInput.name = 'payment_reference';
+                        form.appendChild(refInput);
+                    }
+                    refInput.value = paymentResponse.razorpay_payment_id || paymentResponse.razorpay_order_id;
+
+                    let gwInput = form.querySelector('select[name="payment_gateway"]');
+                    if (!gwInput) {
+                        gwInput = document.createElement('input');
+                        gwInput.type = 'hidden';
+                        gwInput.name = 'payment_gateway';
+                        form.appendChild(gwInput);
+                    }
+                    gwInput.value = 'razorpay';
+                    form.submit();
+                },
+                modal: {
+                    ondismiss: function() {
+                        alert('Payment cancelled. No changes were made.');
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-lock me-2"></i>Proceed to Payment';
+                    }
+                },
+                prefill: {},
+                theme: { color: "#4f46e5" }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.open();
+        } catch (err) {
+            alert('Payment initialization failed. Please try again.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-lock me-2"></i>Proceed to Payment';
+        }
+
+    } else {
+        const refInput = document.getElementById('manualRefInput');
+        const ref = refInput ? refInput.value.trim() : '';
+        const price = (planPrices[plan] || 0).toLocaleString('en-IN');
+        const msg = ref
+            ? "Activate " + plan + " plan at Rs. " + price + "/mo?\n\nReference: " + ref
+            : "Activate " + plan + " plan at Rs. " + price + "/mo?\n\nNo payment reference provided. Admin can verify later.";
+
+        if (confirm(msg)) {
+            form.submit();
+        }
+    }
+});
+</script>
+{% endblock %}

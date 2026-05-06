@@ -1,5 +1,11 @@
 #!/usr/bin/env python
-"""Django's command-line utility for administrative tasks."""
+"""
+Django's command-line utility for administrative tasks.
+
+Settings Resolution:
+  - If DJANGO_SETTINGS_MODULE is set in the environment, it is used.
+  - Otherwise, defaults to 'config.settings' which loads dev.py via __init__.py.
+"""
 import os
 import sys
 

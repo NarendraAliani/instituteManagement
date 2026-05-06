@@ -5,17 +5,20 @@
 {% block nav_students %}active{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Student Directory</h5>
-        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStudentModal">
-            <i class="fas fa-plus me-1"></i> Register Student
-        </button>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% include 'core/import_export_panel.html' with template_url='/import/students/template/' upload_url='/import/students/upload/' export_url='/export/students/' module_name='Students' modal_id='students' field_hints='first_name,last_name,whatsapp_number,dob,gender' %}
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                <i class="fas fa-plus me-1"></i> Register Student
+            </button>
+        </div>
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table id="studentsTable" class="table table-hover w-100">
-                <thead class="table-light">
+            <table id="studentsTable" class="table table-dark-header table-hover w-100">
+                <thead>
                     <tr>
                         <th>Enrollment No.</th>
                         <th>Student Details</th>
@@ -26,50 +29,37 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for student in students %}
                     <tr>
-                        <td>EDU-2026-001</td>
+                        <td>{{ student.enrollment_no }}</td>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="https://ui-avatars.com/api/?name=Michael+Scott&background=0284c7&color=fff" width="40" class="rounded-circle me-3" alt="photo">
+                                {% if student.photo %}
+                                <img src="{{ student.photo.url }}" width="40" height="40" style="object-fit:cover;" class="rounded-circle me-3" alt="photo">
+                                {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ student.first_name|urlencode }}+{{ student.last_name|urlencode }}&background=0284c7&color=fff" width="40" class="rounded-circle me-3" alt="photo">
+                                {% endif %}
                                 <div>
-                                    <div class="fw-medium">Michael Scott</div>
-                                    <small class="text-muted">DOB: 12-May-2005</small>
+                                    <div class="fw-medium">{{ student.get_full_name }}</div>
+                                    <small class="text-muted">DOB: {{ student.dob|date:"d-M-Y" }}</small>
                                 </div>
                             </div>
                         </td>
                         <td>
-                            <div><i class="fas fa-phone-alt text-muted me-1"></i> +1 555-0100</div>
-                            <small class="text-muted"><i class="fas fa-envelope me-1"></i> michael@example.com</small>
+                            <div><i class="fas fa-phone-alt text-muted me-1"></i> {{ student.whatsapp_number }}</div>
+                            <small class="text-muted"><i class="fas fa-envelope me-1"></i> {{ student.email }}</small>
                         </td>
-                        <td>01-Jan-2026</td>
-                        <td><span class="badge bg-success">Active</span></td>
+                        <td>{{ student.created_at|date:"d-M-Y" }}</td>
+                        <td><span class="badge bg-success">{{ student.status }}</span></td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary" title="View Profile"><i class="fas fa-eye"></i></button>
-                            <button class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>EDU-2026-002</td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <img src="https://ui-avatars.com/api/?name=Pam+Beesly&background=db2777&color=fff" width="40" class="rounded-circle me-3" alt="photo">
-                                <div>
-                                    <div class="fw-medium">Pam Beesly</div>
-                                    <small class="text-muted">DOB: 24-Aug-2004</small>
-                                </div>
+                            <div class="btn-group">
+                                <a href="{% url 'idcard_pdf' student.id %}" target="_blank" class="btn btn-sm btn-outline-primary" title="ID Card"><i class="fas fa-id-card"></i></a>
+                                <a href="{% url 'generic_edit' 'students' 'student' student.id %}" class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'generic_delete' 'students' 'student' student.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
                             </div>
                         </td>
-                        <td>
-                            <div><i class="fas fa-phone-alt text-muted me-1"></i> +1 555-0101</div>
-                            <small class="text-muted"><i class="fas fa-envelope me-1"></i> pam@example.com</small>
-                        </td>
-                        <td>15-Jan-2026</td>
-                        <td><span class="badge bg-success">Active</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary" title="View Profile"><i class="fas fa-eye"></i></button>
-                            <button class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></button>
-                        </td>
                     </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
@@ -85,24 +75,28 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form>
-                    <h6 class="mb-3 text-primary border-bottom pb-2">Registration Form Details</h6>
+                <form method="POST" action="{% url 'students' %}" enctype="multipart/form-data" id="addStudentForm">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h6 class="mb-0 text-primary">Registration Form Details</h6>
+                        <span class="badge bg-primary-subtle text-danger border border-primary fs-5">New ID: {{ next_enrollment_no }}</span>
+                    </div>
                     <div class="row g-3 mb-4">
                         <!-- Names -->
                         <div class="col-md-6">
-                            <label class="form-label">Student Name</label>
+                            <label class="form-label">Student Name *</label>
                             <div class="input-group">
-                                <input type="text" class="form-control" placeholder="Firstname" required>
-                                <input type="text" class="form-control" placeholder="Middlename">
-                                <input type="text" class="form-control" placeholder="Surname" required>
+                                <input type="text" name="first_name" class="form-control" placeholder="Firstname" required>
+                                <input type="text" name="middle_name" class="form-control" placeholder="Middlename">
+                                <input type="text" name="last_name" class="form-control" placeholder="Surname">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Father's Name</label>
                             <div class="input-group">
-                                <input type="text" class="form-control" placeholder="Firstname" required>
-                                <input type="text" class="form-control" placeholder="Middlename">
-                                <input type="text" class="form-control" placeholder="Surname" required>
+                                <input type="text" name="father_first_name" class="form-control" placeholder="Firstname">
+                                <input type="text" name="father_middle_name" class="form-control" placeholder="Middlename">
+                                <input type="text" name="father_last_name" class="form-control" placeholder="Surname">
                             </div>
                         </div>
                         
@@ -111,173 +105,89 @@
                             <label class="form-label">E-mail ID</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-envelope text-muted"></i></span>
-                                <input type="email" class="form-control" required>
+                                <input type="email" name="email" class="form-control">
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Mobile Number (WhatsApp)</label>
+                            <label class="form-label">Mobile (WhatsApp) *</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fab fa-whatsapp text-success"></i></span>
-                                <input type="tel" class="form-control" required>
+                                <input type="tel" name="whatsapp_number" class="form-control" required>
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Telegram Contact Number</label>
+                            <label class="form-label">Telegram Number</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fab fa-telegram text-info"></i></span>
-                                <input type="tel" class="form-control" placeholder="To auto-connect Telegram">
+                                <input type="tel" name="telegram_number" class="form-control">
                             </div>
                         </div>
                         
                         <div class="col-md-12">
                             <label class="form-label">Resi. Address</label>
-                            <textarea class="form-control" rows="2" required></textarea>
+                            <textarea name="address" class="form-control" rows="2"></textarea>
                         </div>
                         
                         <div class="col-md-4">
                             <label class="form-label">Date of Birth</label>
-                            <input type="date" class="form-control" required>
+                            <input type="date" name="dob" class="form-control">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Gender</label>
                             <div class="mt-2">
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="gender" id="gM" value="M">
+                                    <input class="form-check-input" type="radio" name="gender" id="gM" value="M" checked>
                                     <label class="form-check-label" for="gM">M</label>
                                 </div>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="gender" id="gF" value="F">
                                     <label class="form-check-label" for="gF">F</label>
                                 </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="gO" value="O">
+                                    <label class="form-check-label" for="gO">Other</label>
+                                </div>
                             </div>
+                        </div>
+
+                        <!-- Additional Details -->
+                        <div class="col-md-4">
+                            <label class="form-label">Occupation</label>
+                            <select name="occupation" class="form-select">
+                                <option value="Student">Student</option>
+                                <option value="Professional">Professional</option>
+                            </select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Qualification</label>
-                            <input type="text" class="form-control">
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <label class="form-label">Occupation</label>
-                            <select class="form-select">
-                                <option>Student</option>
-                                <option>Professional</option>
-                            </select>
-                        </div>
-                        <div class="col-md-8">
-                            <label class="form-label">If Student, School/College Name</label>
-                            <input type="text" class="form-control">
-                        </div>
-                        
-                        <div class="col-12 mt-2">
-                            <h6 class="text-secondary border-bottom pb-2">Course & Batch Allocation</h6>
+                            <input type="text" name="qualification" class="form-control">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Course Opted</label>
-                            <select class="form-select">
-                                <option>Select Course...</option>
-                                <option>Full Stack Python</option>
-                                <option>ReactJS Masterclass</option>
-                            </select>
+                            <label class="form-label">College/Company Name</label>
+                            <input type="text" name="college_name" class="form-control">
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Assign Batch</label>
-                            <select class="form-select">
-                                <option>Select Batch...</option>
-                                <option>B-PY-01A (Morning)</option>
-                                <option>B-RE-02B (Evening)</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Course Fees</label>
-                            <div class="input-group">
-                                <span class="input-group-text">₹</span>
-                                <input type="number" class="form-control">
-                            </div>
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label">Time Slot</label>
-                            <div class="d-flex gap-2">
-                                <input type="time" class="form-control">
-                                <span class="align-self-center">to</span>
-                                <input type="time" class="form-control">
-                            </div>
-                        </div>
-                        <div class="col-md-7">
-                            <label class="form-label d-block text-muted mb-1">Days Setup</label>
-                            <div class="d-flex flex-wrap gap-2 mt-1">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdMon" value="Mon">
-                                    <label class="form-check-label" for="sdMon">Mon</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdTue" value="Tue">
-                                    <label class="form-check-label" for="sdTue">Tue</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdWed" value="Wed">
-                                    <label class="form-check-label" for="sdWed">Wed</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdThu" value="Thu">
-                                    <label class="form-check-label" for="sdThu">Thu</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdFri" value="Fri">
-                                    <label class="form-check-label" for="sdFri">Fri</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdSat" value="Sat">
-                                    <label class="form-check-label" for="sdSat">Sat</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="sdSun" value="Sun">
-                                    <label class="form-check-label" for="sdSun">Sun</label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="col-12 mt-3">
-                            <label class="form-label d-block text-muted">How do you know about our classes:</label>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="k1">
-                                <label class="form-check-label text-danger" for="k1">Social Media</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="k2">
-                                <label class="form-check-label text-danger" for="k2">Pamphlet</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="k3">
-                                <label class="form-check-label text-danger" for="k3">Outdoor Advt.</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="k4">
-                                <label class="form-check-label text-danger" for="k4">Reference</label>
-                            </div>
-                            <div class="form-check form-check-inline d-inline-flex align-items-center gap-2">
-                                <input class="form-check-input" type="checkbox" id="k5">
-                                <label class="form-check-label text-danger text-nowrap" for="k5">Other, please specify:</label>
-                                <input type="text" class="form-control form-control-sm border-0 border-bottom rounded-0 px-1 py-0 text-danger" style="min-width: 150px; background:transparent;">
-                            </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Source/Medium</label>
+                            <input type="text" name="source_medium" class="form-control">
                         </div>
                     </div>
 
                     <h6 class="mb-3 text-primary border-bottom pb-2">Documents & Media</h6>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label bg-info text-dark px-2 rounded-1 d-inline-block">Affix passport size latest colour photograph</label>
-                            <input class="form-control mt-1" type="file" accept="image/*">
+                            <label class="form-label bg-info  px-2 rounded-1 d-inline-block">Affix passport size latest colour photograph</label>
+                            <input class="form-control mt-1" name="photo" type="file" accept="image/*">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">ID Proof / Documentation</label>
-                            <input class="form-control mt-1" type="file" accept=".pdf,.jpg,.png">
+                            <label class="form-label bg-secondary text-white px-2 rounded-1 d-inline-block">ID Proof Document</label>
+                            <input class="form-control mt-1" name="id_proof" type="file" accept="image/*,.pdf">
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="Swal.fire('Registered!', 'Student has been added successfully.', 'success')">Register</button>
+                <button type="submit" form="addStudentForm" class="btn btn-primary">Register</button>
             </div>
         </div>
     </div>

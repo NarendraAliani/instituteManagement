@@ -1,0 +1,97 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Data Management | EduSuite IMS{% endblock %}
+{% block page_title %}Data Management & Settings{% endblock %}
+{% block nav_data_management %}active{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Backup Section -->
+    <div class="col-md-6">
+        <div class="card h-100 border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-download me-2"></i>Backup Data</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Generate and download a complete JSON backup of all transactional records associated with your institute (Students, Fees, Courses, Enquiries, etc.).</p>
+                <form method="POST" action="{% url 'data_management' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="backup">
+                    <button type="submit" class="btn btn-outline-info w-100 mt-3">
+                        <i class="fas fa-file-export me-2"></i>Download Full Backup
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restore Section -->
+    <div class="col-md-6">
+        <div class="card h-100 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Restore Data</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Upload a previously generated JSON backup file to restore your records. <strong>Warning: Restoring will overwrite and replace all current transactional data.</strong></p>
+                <form method="POST" action="{% url 'data_management' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="restore">
+                    <div class="input-group mt-3">
+                        <input type="file" class="form-control" name="backup_file" accept=".json" required>
+                        <button type="submit" class="btn btn-outline-primary" onclick="return confirm('WARNING: This will overwrite all existing transactional data. Are you absolutely sure?')">
+                            <i class="fas fa-sync me-2"></i>Restore
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wipe Section (Danger Zone) -->
+    <div class="col-md-12">
+        <div class="card border-danger mt-3">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Danger Zone: Wipe All Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-9">
+                        <h6 class="text-danger fw-bold">Delete all transactional records</h6>
+                        <p class="text-muted mb-0">This action will irreversibly delete all Students, Fees, Receipts, Courses, Enquiries, and Attendance records. Your Institute profile and Admin settings will be preserved.</p>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <form method="POST" action="{% url 'data_management' %}" id="wipeForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="wipe">
+                            <button type="button" class="btn btn-danger" onclick="confirmWipe()">
+                                <i class="fas fa-trash-alt me-2"></i>Wipe Data
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmWipe() {
+    Swal.fire({
+        title: 'Are you absolutely sure?',
+        text: "This will permanently delete ALL transactional data (Students, Fees, etc.). You cannot undo this action!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, WIPE ALL DATA',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById('wipeForm').submit();
+        }
+    })
+}
+</script>
+{% endblock %}

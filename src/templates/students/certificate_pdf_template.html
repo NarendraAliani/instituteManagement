@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page { size: A4 landscape; margin: 0; }
+        body { margin: 0; padding: 0; font-family: 'Times New Roman', serif; }
+        .border-outer { border: 15px solid #4f46e5; height: 209mm; margin: 0; }
+        .border-inner { border: 2px solid #edaf26; height: 189mm; margin: 10px; padding: 50px; text-align: center; background-color: #fffaf0; }
+        .title { font-size: 50px; font-weight: bold; color: #4f46e5; margin-bottom: 20px; }
+        .subtitle { font-size: 24px; font-style: italic; margin-bottom: 30px; }
+        .content { font-size: 22px; line-height: 1.6; margin-bottom: 40px; }
+        .student-name { font-size: 35px; text-decoration: underline; font-weight: bold; }
+        .footer { margin-top: 60px; display: table; width: 100%; }
+        .sign { display: table-cell; vertical-align: bottom; }
+        .sign-line { border-top: 1px solid #777; width: 200px; margin: 0 auto; padding-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="border-outer">
+        <div class="border-inner">
+            <div class="title">Certificate of Completion</div>
+            <div class="subtitle">This is to certify that</div>
+            
+            <div class="content">
+                <span class="student-name">{{ cert.student.get_full_name }}</span><br>
+                has successfully completed the course in<br>
+                <strong style="font-size: 28px;">{{ cert.enrollment.course.name }}</strong><br>
+                with excellent performance and dedication.
+            </div>
+
+            <div class="footer">
+                <div class="sign">
+                    <div class="sign-line">Director</div>
+                    <div>{{ cert.institute.name }}</div>
+                </div>
+                <div class="sign">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" width="60">
+                    <div style="font-size: 14px; margin-top: 5px;">Verify Certificate</div>
+                </div>
+                <div class="sign">
+                    <div class="sign-line">Issue Date</div>
+                    <div>{{ cert.issue_date|date:"F j, Y" }}</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; font-size: 14px; color: #777;">
+                Cert No: {{ cert.certificate_no }}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

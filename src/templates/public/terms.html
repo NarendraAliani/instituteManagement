@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Terms of Service | EduSuite IMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .terms-section {
+        padding: 120px 0 80px;
+        background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.03), transparent),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.03), transparent);
+    }
+    .terms-card {
+        background: white;
+        padding: 60px;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .terms-card h1 {
+        font-weight: 800;
+        color: var(--dark-bg);
+        margin-bottom: 0.5rem;
+    }
+    .terms-card h2 {
+        font-weight: 700;
+        color: var(--dark-bg);
+        margin-top: 40px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+    .terms-card h2::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 24px;
+        background: var(--primary-gradient);
+        margin-right: 15px;
+        border-radius: 2px;
+    }
+    .terms-card h3 {
+        font-weight: 600;
+        color: var(--text-main);
+        margin-top: 25px;
+        font-size: 1.15rem;
+    }
+    .terms-card p, .terms-card li {
+        color: var(--text-muted);
+        line-height: 1.8;
+    }
+    .terms-card ul {
+        padding-left: 20px;
+    }
+    .terms-card li {
+        margin-bottom: 10px;
+    }
+    .last-updated {
+        color: var(--primary-color);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .contact-box {
+        background: var(--light-bg);
+        padding: 35px;
+        border-radius: 16px;
+        margin-top: 50px;
+        border-left: 5px solid var(--secondary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="terms-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="terms-card">
+                    <span class="last-updated">Last Updated: May 01, 2026</span>
+                    <h1 class="mt-2">Terms of Service</h1>
+                    <p class="lead text-muted mb-5">By using EduSuite IMS, you agree to these rules. Please read them carefully.</p>
+
+                    <section>
+                        <h2>1. Acceptance of Terms</h2>
+                        <p>By accessing or using <strong>EduSuite IMS</strong> (the "Service"), provided by <strong>Pragati Computers (India)</strong> ("we," "us," or "our"), you agree to be bound by these Terms of Service. If you do not agree to these terms, you may not use the Service.</p>
+                    </section>
+
+                    <section>
+                        <h2>2. User Accounts</h2>
+                        <p>To use the Service, you must register for an account. You agree to:</p>
+                        <ul>
+                            <li>Provide accurate, current, and complete information during registration.</li>
+                            <li>Maintain the security of your password and accept all risks of unauthorized access to your account.</li>
+                            <li>Promptly notify us if you discover or suspect any security breaches related to the Service.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>3. Use of Service</h2>
+                        <h3>a. Permitted Use</h3>
+                        <p>The Service is intended for the internal management of educational institutes, including student records, fee tracking, and academic scheduling.</p>
+                        
+                        <h3>b. Prohibited Activities</h3>
+                        <p>You agree not to:</p>
+                        <ul>
+                            <li>Use the Service for any illegal or unauthorized purpose.</li>
+                            <li>Engage in any activity that interferes with or disrupts the Service.</li>
+                            <li>Attempt to reverse engineer, decompile, or disassemble any part of the Service.</li>
+                            <li>Misuse or scrape data from the platform.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>4. Multi-Tenant Responsibility</h2>
+                        <p>EduSuite IMS operates on a multi-tenant architecture. This means:</p>
+                        <ul>
+                            <li><strong>Data Ownership:</strong> Each Institute owns the data it uploads. We act solely as a processor.</li>
+                            <li><strong>Data Isolation:</strong> We ensure logical separation of data between different institutes.</li>
+                            <li><strong>Admin Responsibility:</strong> Institute administrators are responsible for the actions of their staff and users within their tenant environment.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>5. Payments & Subscriptions</h2>
+                        <p>EduSuite IMS currently offers various plans for institutes. Please note:</p>
+                        <ul>
+                            <li><strong>Pricing:</strong> Subscription fees are based on the selected plan. Pricing is subject to change with prior notice.</li>
+                            <li><strong>Future Ready:</strong> We reserve the right to introduce new paid features or modify existing free features into subscription-based models.</li>
+                            <li><strong>Billing:</strong> Fees are generally non-refundable once the service period has commenced.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>6. Data Ownership & Intellectual Property</h2>
+                        <ul>
+                            <li><strong>Your Content:</strong> You retain all rights to the data you upload to the Service.</li>
+                            <li><strong>Our Property:</strong> The Service, including its code, design, features, and brand (EduSuite IMS), is the exclusive property of Pragati Computers (India). You may not copy, modify, or distribute our intellectual property without express permission.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>7. Service Availability & Maintenance</h2>
+                        <p>While we strive for high availability, we do not guarantee 100% uptime. The Service may be temporarily unavailable for scheduled maintenance or due to unforeseen technical issues. We will attempt to notify users in advance of any planned downtime.</p>
+                    </section>
+
+                    <section>
+                        <h2>8. Limitation of Liability</h2>
+                        <p>To the maximum extent permitted by Indian law, Pragati Computers shall not be liable for:</p>
+                        <ul>
+                            <li>Any indirect, incidental, or consequential damages.</li>
+                            <li>Loss of data, business profits, or reputation resulting from the use or inability to use the Service.</li>
+                            <li>Actions taken by Institute administrators or users within their accounts.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>9. Termination</h2>
+                        <p>We reserve the right to suspend or terminate your account if you violate these Terms or engage in activities that harm the platform or other users. You may request account deletion at any time by contacting our support team.</p>
+                    </section>
+
+                    <section>
+                        <h2>10. Governing Law</h2>
+                        <p>These Terms shall be governed by and construed in accordance with the laws of <strong>India</strong>. Any disputes arising from these terms shall be subject to the exclusive jurisdiction of the courts in India.</p>
+                    </section>
+
+                    <section>
+                        <h2>11. Changes to Terms</h2>
+                        <p>We may update these Terms from time to time. Your continued use of the Service after changes are posted constitutes your acceptance of the updated Terms.</p>
+                    </section>
+
+                    <div class="contact-box">
+                        <h2 class="mt-0">12. Contact Us</h2>
+                        <p>If you have any questions about these Terms, please contact us at:</p>
+                        <p class="mb-0"><strong>Email:</strong> <a href="mailto:support@edusuiteims.com" class="text-primary fw-bold text-decoration-none">support@edusuiteims.com</a></p>
+                        <p><strong>Office:</strong> Pragati Computers, India</p>
+                    </div>
+
+                    <div class="mt-5 text-center">
+                        <a href="{% url 'public:home' %}" class="btn btn-outline-primary px-5">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

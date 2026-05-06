@@ -1,0 +1,144 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Suggestions | EduSuite IMS{% endblock %}
+{% block page_title %}Feature Suggestions{% endblock %}
+
+{% block content %}
+<div class="row">
+    {% if not request.user.is_superadmin %}
+    <!-- Suggestion Submission Form (Institute Only) -->
+    <div class="col-12 col-lg-4 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header py-3">
+                <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-lightbulb me-2"></i>New Suggestion / Support Required</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-4">Have an idea or need technical help? Let us know!</p>
+                <form method="POST" enctype="multipart/form-data" id="suggestionForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Brief summary of your request" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Description</label>
+                        <textarea name="description" class="form-control" rows="5" placeholder="Explain in detail..." required></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Screenshot / Attachment (Optional, max 1MB)</label>
+                        <input type="file" name="screenshot" class="form-control" id="screenshotInput" accept="image/*">
+                        <div id="sizeError" class="text-danger small mt-1" style="display: none;">File size must be less than 1MB.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('screenshotInput').addEventListener('change', function() {
+        const file = this.files[0];
+        if (file && file.size > 1024 * 1024) {
+            document.getElementById('sizeError').style.display = 'block';
+            this.value = ''; // Clear input
+        } else {
+            document.getElementById('sizeError').style.display = 'none';
+        }
+    });
+    </script>
+    {% endif %}
+
+    <div class="{% if request.user.is_superadmin %}col-12{% else %}col-12 col-lg-8{% endif %}">
+        <div class="card shadow-sm border-0">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    {% if request.user.is_superadmin %}
+                        <i class="fas fa-list me-2 text-primary"></i>All Institute Suggestions
+                    {% else %}
+                        <i class="fas fa-history me-2 text-primary"></i>My Submissions
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark-header table-hover align-middle mb-0">
+                        <thead class="">
+                            <tr>
+                                {% if request.user.is_superadmin %}
+                                <th class="ps-4">Institute</th>
+                                {% endif %}
+                                <th class="{% if not request.user.is_superadmin %}ps-4{% endif %}">Suggestion</th>
+                                <th>Status</th>
+                                <th class="pe-4">Date</th>
+                                {% if request.user.is_superadmin %}
+                                <th class="text-end pe-4">Actions</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sug in suggestions %}
+                            <tr>
+                                {% if request.user.is_superadmin %}
+                                <td class="ps-4">
+                                    <div class="fw-bold">{{ sug.institute.name }}</div>
+                                    <div class="text-muted small">{{ sug.user.get_full_name }}</div>
+                                </td>
+                                {% endif %}
+                                <td class="{% if not request.user.is_superadmin %}ps-4{% endif %}">
+                                    <div class="fw-bold mb-1">{{ sug.title }}</div>
+                                    <div class="text-muted small text-truncate mb-2" style="max-width: 300px;">{{ sug.description }}</div>
+                                    {% if sug.screenshot %}
+                                    <a href="{{ sug.screenshot.url }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.7rem;">
+                                        <i class="fas fa-image me-1"></i>View Attachment
+                                    </a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if sug.status == 'Pending' %}
+                                        <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">Pending</span>
+                                    {% elif sug.status == 'Reviewed' %}
+                                        <span class="badge bg-info-subtle text-info px-3 py-2 rounded-pill">Reviewed</span>
+                                    {% else %}
+                                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Implemented</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small pe-4">{{ sug.created_at|date:"d M Y" }}</td>
+                                {% if request.user.is_superadmin %}
+                                <td class="text-end pe-4">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+                                            Update Status
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                            <li>
+                                                <form method="POST">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="suggestion_id" value="{{ sug.id }}">
+                                                    <button type="submit" name="status" value="Pending" class="dropdown-item">Pending</button>
+                                                    <button type="submit" name="status" value="Reviewed" class="dropdown-item">Reviewed</button>
+                                                    <button type="submit" name="status" value="Implemented" class="dropdown-item">Implemented</button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-25 d-block"></i>
+                                    No suggestions found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

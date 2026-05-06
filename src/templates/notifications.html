@@ -9,7 +9,7 @@
     <!-- Integrations -->
     <div class="col-md-5">
         <div class="card h-100">
-            <div class="card-header">
+            <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
                 <h5>Integrations Setup</h5>
             </div>
             <div class="card-body">
@@ -20,7 +20,7 @@
                         <small class="text-muted d-block mb-2">Used for quick alerts & receipts</small>
                         <span class="badge bg-success">Connected</span>
                     </div>
-                    <button class="btn btn-sm btn-outline-secondary">Configure</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#configModal">Configure</button>
                 </div>
                 
                 <div class="d-flex align-items-center p-3 border rounded">
@@ -30,7 +30,7 @@
                         <small class="text-muted d-block mb-2">Formal communications</small>
                         <span class="badge bg-success">Configured</span>
                     </div>
-                    <button class="btn btn-sm btn-outline-secondary">Configure</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#configModal">Configure</button>
                 </div>
             </div>
         </div>
@@ -39,44 +39,65 @@
     <!-- Broadcast Message -->
     <div class="col-md-7">
         <div class="card h-100">
-            <div class="card-header">
+            <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
                 <h5>Send Broadcast</h5>
             </div>
             <div class="card-body">
-                <form>
+                <form method="POST">
+                    {% csrf_token %}
                     <div class="mb-3">
                         <label class="form-label">Audience</label>
-                        <select class="form-select">
-                            <option>All Students</option>
-                            <option>Specific Batch (e.g. B-PY-01A)</option>
-                            <option>All Faculty</option>
+                        <select name="audience" class="form-select">
+                            <option value="all">All Students</option>
+                            <option value="faculty">All Faculty</option>
+                            <optgroup label="Batchwise Notifications">
+                                {% for batch in batches %}
+                                <option value="batch_{{ batch.id }}">Batch: {{ batch.batch_name }} ({{ batch.course.code }})</option>
+                                {% endfor %}
+                            </optgroup>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Channel</label>
                         <div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="cTG" checked>
+                                <input class="form-check-input" type="checkbox" name="telegram" id="cTG" checked>
                                 <label class="form-check-label" for="cTG">Telegram</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="cEmail" checked>
+                                <input class="form-check-input" type="checkbox" name="email" id="cEmail" checked>
                                 <label class="form-check-label" for="cEmail">Email</label>
                             </div>
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Message Title</label>
-                        <input type="text" class="form-control" placeholder="e.g. Holiday Announcement">
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Holiday Announcement" required>
                     </div>
                     <div class="mb-4">
                         <label class="form-label">Message Body</label>
-                        <textarea class="form-control" rows="4"></textarea>
+                        <textarea name="message" class="form-control" rows="4" required></textarea>
                     </div>
-                    <button type="button" class="btn btn-primary" onclick="Swal.fire('Sent!', 'Broadcast queued successfully.', 'success')">
+                    <button type="submit" class="btn btn-primary">
                         <i class="fas fa-paper-plane me-2"></i> Send Now
                     </button>
                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Configuration -->
+<div class="modal fade" id="configModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Credential Setup</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>To configure these credentials, please visit the **Institutes Management** section and edit your Institute profile. Configuration fields for Telegram and SMTP have been added there.</p>
+                <a href="{% url 'institutes' %}" class="btn btn-primary w-100">Go to Institutes Management</a>
             </div>
         </div>
     </div>

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Help Center & FAQ | EduSuite IMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .faq-header {
+        padding: 120px 0 80px;
+        background: linear-gradient(135deg, #f8f9ff 0%, #e0e7ff 100%);
+        text-align: center;
+    }
+    .faq-category-title {
+        color: var(--primary-color);
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #eef2ff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .faq-page-section { padding: 80px 0; }
+    .accordion-item { 
+        border: 1px solid #eef2ff !important; 
+        margin-bottom: 1rem; 
+        border-radius: 12px !important; 
+        overflow: hidden; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .accordion-button:not(.collapsed) { 
+        background-color: #f8f9ff; 
+        color: var(--primary-color); 
+    }
+    .category-sidebar .list-group-item.active {
+        background: var(--primary-gradient);
+        border-color: transparent;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Header -->
+    <header class="faq-header">
+        <div class="container">
+            <h1 class="fw-bold mb-3 display-4">Help Center & <span class="text-primary">FAQ</span></h1>
+            <p class="text-muted lead mx-auto" style="max-width: 600px;">Find answers to common questions about security, features, fees, and technical setup.</p>
+        </div>
+    </header>
+
+    <!-- FAQ Content -->
+    <section class="faq-page-section bg-white">
+        <div class="container">
+            <div class="row">
+                <!-- Sidebar Navigation -->
+                <div class="col-lg-3 mb-5">
+                    <div class="sticky-top category-sidebar" style="top: 100px;">
+                        <h6 class="text-uppercase fw-bold text-muted small mb-3">Categories</h6>
+                        <div class="list-group list-group-flush border rounded-4 shadow-sm overflow-hidden">
+                            <a href="#general" class="list-group-item list-group-item-action py-3">General Overview</a>
+                            <a href="#security" class="list-group-item list-group-item-action py-3">Security & Protection</a>
+                            <a href="#features" class="list-group-item list-group-item-action py-3">Features</a>
+                            <a href="#finance" class="list-group-item list-group-item-action py-3">Fees & Management</a>
+                            <a href="#roles" class="list-group-item list-group-item-action py-3">User Roles</a>
+                            <a href="#support" class="list-group-item list-group-item-action py-3">Support & Updates</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Lists -->
+                <div class="col-lg-9">
+                    
+                    <!-- General -->
+                    <div id="general" class="mb-5">
+                        <h4 class="faq-category-title"><i class="fas fa-info-circle"></i> General Overview</h4>
+                        <div class="accordion" id="accGeneral">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#qG1">
+                                        What is EduSuite IMS?
+                                    </button>
+                                </h2>
+                                <div id="qG1" class="accordion-collapse collapse show" data-bs-parent="#accGeneral">
+                                    <div class="accordion-body text-muted">
+                                        EduSuite IMS is a complete cloud-based Institute Management System designed to manage students, fees, attendance, courses, and communication in one centralized platform.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qG2">
+                                        Who is this software for?
+                                    </button>
+                                </h2>
+                                <div id="qG2" class="accordion-collapse collapse" data-bs-parent="#accGeneral">
+                                    <div class="accordion-body text-muted">
+                                        It is ideal for Coaching institutes, Schools, Training centers, Tuition classes, and Educational franchises looking to digitize their operations.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qG3">
+                                        Is this software cloud-based or offline?
+                                    </button>
+                                </h2>
+                                <div id="qG3" class="accordion-collapse collapse" data-bs-parent="#accGeneral">
+                                    <div class="accordion-body text-muted">
+                                        It is fully cloud-based, meaning you can access it from anywhere using a modern web browser.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security -->
+                    <div id="security" class="mb-5">
+                        <h4 class="faq-category-title"><i class="fas fa-shield-alt"></i> Security & Data Protection</h4>
+                        <div class="accordion" id="accSecurity">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qS1">
+                                        Is my data secure?
+                                    </button>
+                                </h2>
+                                <div id="qS1" class="accordion-collapse collapse" data-bs-parent="#accSecurity">
+                                    <div class="accordion-body text-muted">
+                                        Yes. The platform uses enterprise-grade security with Role-based access control, Data isolation per institute, Secure authentication, and Audit logging.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qS2">
+                                        Can other institutes see my data?
+                                    </button>
+                                </h2>
+                                <div id="qS2" class="accordion-collapse collapse" data-bs-parent="#accSecurity">
+                                    <div class="accordion-body text-muted">
+                                        No. Each institute’s data is completely isolated using advanced multi-tenant architecture. Your records are yours alone.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features -->
+                    <div id="features" class="mb-5">
+                        <h4 class="faq-category-title"><i class="fas fa-layer-group"></i> Features & Functionality</h4>
+                        <div class="accordion" id="accFeatures">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qF1">
+                                        What can I manage using this system?
+                                    </button>
+                                </h2>
+                                <div id="qF1" class="accordion-collapse collapse" data-bs-parent="#accFeatures">
+                                    <div class="accordion-body text-muted">
+                                        You can manage Students, Courses & batches, Attendance, Fees & receipts, Faculty, and generate various Reports & analytics.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qF2">
+                                        Does it support ID card and Certificate generation?
+                                    </button>
+                                </h2>
+                                <div id="qF2" class="accordion-collapse collapse" data-bs-parent="#accFeatures">
+                                    <div class="accordion-body text-muted">
+                                        Yes. ID cards and customized certificates can be generated and printed automatically with student details.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Finance -->
+                    <div id="finance" class="mb-5">
+                        <h4 class="faq-category-title"><i class="fas fa-wallet"></i> Fees & Financial Management</h4>
+                        <div class="accordion" id="accFinance">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qFi1">
+                                        Can I track fees and generate receipts?
+                                    </button>
+                                </h2>
+                                <div id="qFi1" class="accordion-collapse collapse" data-bs-parent="#accFinance">
+                                    <div class="accordion-body text-muted">
+                                        Yes. You can track paid fees, pending dues, and payment history. The system automatically generates downloadable fee receipts.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qFi2">
+                                        Can I track institute expenses?
+                                    </button>
+                                </h2>
+                                <div id="qFi2" class="accordion-collapse collapse" data-bs-parent="#accFinance">
+                                    <div class="accordion-body text-muted">
+                                        Yes. You can maintain a complete expense ledger to monitor your institute's outgoings.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Roles -->
+                    <div id="roles" class="mb-5">
+                        <h4 class="faq-category-title"><i class="fas fa-users-cog"></i> User Roles & Access</h4>
+                        <div class="accordion" id="accRoles">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qR1">
+                                        What user roles are available?
+                                    </button>
+                                </h2>
+                                <div id="qR1" class="accordion-collapse collapse" data-bs-parent="#accRoles">
+                                    <div class="accordion-body text-muted">
+                                        The system supports Super Admin, Institute Admin, Staff/Faculty, and Student roles, each with specific permissions.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Support -->
+                    <div id="support" class="mb-5">
+                        <h4 class="faq-category-title"><i class="fas fa-headset"></i> Support & Maintenance</h4>
+                        <div class="accordion" id="accSupport">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#qSu1">
+                                        Do you provide technical support?
+                                    </button>
+                                </h2>
+                                <div id="qSu1" class="accordion-collapse collapse" data-bs-parent="#accSupport">
+                                    <div class="accordion-body text-muted">
+                                        Yes. We provide onboarding support and ongoing technical assistance to ensure your institute runs smoothly.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

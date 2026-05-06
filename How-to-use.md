@@ -21,10 +21,27 @@ Before you start, make sure you have the following installed on the Windows comp
 - **Step 3:** It synchronizes the massive database architecture seamlessly without needing manual migration commands.
 - **Step 4:** It securely turns your PC into a live, local web server!
 
-Once the black command console stops scrolling and says `Starting development server at http://127.0.0.1:8000/`, your application is live.
+Once the black command console stops scrolling and says `Starting development server at http://0.0.0.0:8080/`, your application is live.
 
 4. Open your web browser (Chrome, Edge, Safari).
-5. Go to: **[http://127.0.0.1:8000/](http://127.0.0.1:8000/)**
+5. Go to: **[http://127.0.0.1:8080/](http://127.0.0.1:8080/)**
+
+---
+
+## 🌐 2. Using on Other Devices (Local Network / LAN)
+
+You can use this system from other computers, tablets, or phones connected to the same Wi-Fi or local network!
+
+1. **Find the Host Computer's IP Address**:
+   - On the computer running `setup.bat`, open a new Command Prompt.
+   - Type `ipconfig` and press Enter.
+   - Look for **IPv4 Address** (it usually looks like `192.168.1.XX`).
+2. **Access from another device**:
+   - Open the web browser on the other device.
+   - Type `http://[IP-ADDRESS]:8080` (Replace `[IP-ADDRESS]` with the number you found).
+   - Example: `http://192.168.1.15:8080`
+
+> **Note**: Make sure your Windows Firewall allows traffic on port **8080** if you have trouble connecting from other devices.
 
 ---
 

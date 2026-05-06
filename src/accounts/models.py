@@ -10,16 +10,17 @@ class User(AbstractUser):
         SUPER_ADMIN = 'SUPER_ADMIN', 'Super Admin'
         INSTITUTE_ADMIN = 'INSTITUTE_ADMIN', 'Institute Admin'
         STAFF = 'STAFF', 'Staff'
+        STUDENT = 'STUDENT', 'Student'
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     institute = models.ForeignKey('institutes.Institute', on_delete=models.CASCADE, null=True, blank=True, related_name='users')
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STAFF)
     
     # Phone number addition
     phone = models.CharField(max_length=20, null=True, blank=True)
 
+    @property
     def is_superadmin(self):
-        return self.role == self.Role.SUPER_ADMIN
+        return self.role == self.Role.SUPER_ADMIN or self.is_superuser
 
     def __str__(self):
         return f"{self.username} - {self.role}"

@@ -1,0 +1,72 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}Start Your 7-Day Free Trial | EduSuite IMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-gradient-primary p-4 text-white text-center">
+                    <h2 class="fw-bold mb-1">Start Free Trial</h2>
+                    <p class="mb-0 opacity-75">Your own institute dashboard in 60 seconds.</p>
+                </div>
+                <div class="card-body p-4 p-lg-5">
+                    <form method="POST" action="{% url 'public:signup' %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Institute Name</label>
+                            <input type="text" name="institute_name" class="form-control form-control-lg bg-light border-0" placeholder="e.g. Global Coaching Academy" required>
+                            <div class="form-text smaller">Your workspace will be named after this.</div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Admin Full Name</label>
+                                <input type="text" name="full_name" class="form-control form-control-lg bg-light border-0" placeholder="John Doe" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Contact Phone</label>
+                                <input type="tel" name="phone" class="form-control form-control-lg bg-light border-0" placeholder="+91 98765 43210" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Work Email</label>
+                            <input type="email" name="email" class="form-control form-control-lg bg-light border-0" placeholder="john@institute.com" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Password</label>
+                            <input type="password" name="password" class="form-control form-control-lg bg-light border-0" placeholder="Min 8 characters" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                <label class="form-check-label smaller" for="termsCheck">
+                                    I agree to the <a href="{% url 'public:terms' %}" class="text-primary">Terms of Service</a> and <a href="{% url 'public:privacy' %}" class="text-primary">Privacy Policy</a>.
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom w-100 mb-3">Create My Institute</button>
+                        
+                        <div class="text-center">
+                            <p class="text-muted smaller mb-0">Already have an account? <a href="{% url 'login' %}" class="text-primary fw-bold">Login Here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <p class="text-muted small">
+                    <i class="fas fa-shield-alt me-2"></i>Secure encryption • <i class="fas fa-history me-2 ms-3"></i>Daily backups • <i class="fas fa-headset me-2 ms-3"></i>24/7 Support
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | EduSuite IMS</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Public Theme CSS -->
+    <link rel="stylesheet" href="{% static 'public/css/style.css' %}">
+    
+    <style>
+        body {
+            background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.05), transparent),
+                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .login-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 0 60px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            border: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border-radius: 24px;
+            background: #ffffff;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header i {
+            font-size: 3.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        .navbar {
+            background: #ffffff !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Shared Public Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'public:home' %}">
+                <i class="fa-solid fa-graduation-cap me-2"></i>EduSuite IMS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}#faq">FAQ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}#contact">Contact</a></li>
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-primary text-white px-4" href="{% url 'public:home' %}">Back to Home</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <div class="card login-card p-4 p-md-5">
+            <div class="login-header">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h2 class="fw-bold mb-1">Welcome Back</h2>
+                <p class="text-muted">Sign in to your IMS dashboard</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger shadow-sm border-0 d-flex align-items-center p-3 mb-4" role="alert">
+                    <div class="me-3">
+                        <i class="fas fa-user-lock fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold small">Access Denied</div>
+                        <div class="small">Invalid username or password.</div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Username / Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="fas fa-user text-muted"></i></span>
+                        <input type="text" name="username" class="form-control border-start-0 ps-0" placeholder="admin@institute.com" required autofocus>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-bold small mb-0">Password</label>
+                        <a href="#" class="small text-decoration-none text-primary fw-bold">Forgot?</a>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control border-start-0 ps-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-lg mb-4">
+                    Sign In to Portal
+                </button>
+
+                <div class="text-center">
+                    <p class="small text-muted">Don't have an account? <a href="{% url 'public:home' %}#contact" class="text-primary fw-bold text-decoration-none">Request Access</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Simple Footer for Login Page -->
+    <footer class="py-4 bg-white border-top">
+        <div class="container text-center">
+            <p class="text-muted small mb-0">&copy; 2026 EduSuite IMS. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

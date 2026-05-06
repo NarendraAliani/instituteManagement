@@ -1,0 +1,223 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}System Notifications | EduSuite IMS{% endblock %}
+{% block page_title %}System Notifications{% endblock %}
+
+{% block content %}
+<div class="row">
+    {% if request.user.is_superadmin %}
+    <!-- Broadcast Form (Super Admin Only) -->
+    <div class="col-12 col-xl-4 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-broadcast-tower me-2"></i>Broadcast Message</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Notification Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Scheduled Maintenance" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Message Content</label>
+                        <textarea name="message" class="form-control" rows="6" placeholder="Describe the notification..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Attachment / Banner (Optional, max 1MB)</label>
+                        <input type="file" name="image" class="form-control" id="notifImageInput" accept="image/*">
+                        <div id="sizeError" class="text-danger small mt-1" style="display: none;">Image size must be less than 1MB.</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Target Audience</label>
+                        <div class="mb-2">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="target_type" id="targetAll" value="all" checked onchange="toggleInstituteSelect(false)">
+                                <label class="form-check-label" for="targetAll">All Institutes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="target_type" id="targetSelected" value="selected" onchange="toggleInstituteSelect(true)">
+                                <label class="form-check-label" for="targetSelected">Selected Only</label>
+                            </div>
+                        </div>
+                        
+                        <div id="instituteSelectWrapper" style="display: none;">
+                            <select name="institute_ids" class="form-select" size="6" multiple>
+                                {% for inst in institutes %}
+                                    <option value="{{ inst.id }}">{{ inst.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text text-muted small mt-1">Hold Ctrl/Cmd to select multiple.</div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-paper-plane me-2"></i>Send Notification
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="{% if request.user.is_superadmin %}col-12 col-xl-8{% else %}col-12{% endif %}">
+        <div class="card shadow-sm border-0">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    {% if request.user.is_superadmin %}
+                        <i class="fas fa-history me-2 text-primary"></i>Broadcast History
+                    {% else %}
+                        <i class="fas fa-bell me-2 text-primary"></i>System Announcements
+                    {% endif %}
+                </h5>
+                <div class="d-flex gap-2">
+                    {% if not request.user.is_superadmin and notifications %}
+                        <button onclick="downloadNotifications()" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-download me-1"></i>Download
+                        </button>
+                    {% endif %}
+                    <a href="{% url 'clear_notifications' %}" class="btn btn-sm {% if request.user.is_superadmin %}btn-outline-danger{% else %}btn-outline-secondary{% endif %}" 
+                       onclick="return confirm('Are you sure you want to {% if request.user.is_superadmin %}clear all history{% else %}mark all as read{% endif %}?')">
+                        <i class="fas fa-broom me-1"></i>{% if request.user.is_superadmin %}Clear All{% else %}Clear Counter{% endif %}
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if request.user.is_superadmin %}
+                <!-- History Table for Admin -->
+                <div class="p-3">
+                    <table id="broadcastTable" class="table table-dark-header table-hover align-middle mb-0 w-100">
+                        <thead class="">
+                            <tr>
+                                <th class="ps-4">Notification</th>
+                                <th>Audience</th>
+                                <th class="pe-4">Date Sent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for note in sent_notifications %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold mb-1">{{ note.title }}</div>
+                                    <div class="text-muted small text-truncate" style="max-width: 400px;">{{ note.message }}</div>
+                                </td>
+                                <td>
+                                    {% if note.is_global %}
+                                        <span class="badge bg-success-subtle text-success">Global</span>
+                                    {% else %}
+                                        <span class="badge bg-info-subtle text-info">Targeted</span>
+                                        <div class="text-muted small" style="font-size: 0.7rem;">{{ note.target_institutes.count }} Institutes</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small pe-4">{{ note.created_at|date:"d M Y, h:i A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <!-- Feed for Institutes -->
+                <div class="notification-feed p-4" id="notificationFeed">
+                    {% for note in notifications %}
+                    <div class="notification-item border-bottom pb-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0 ">{{ note.title }}</h5>
+                            <span class="badge  text-muted border fw-normal">{{ note.created_at|date:"d M Y, h:i A" }}</span>
+                        </div>
+                        <div class="text-muted lh-base">{{ note.message|linebreaks }}</div>
+                        {% if note.image %}
+                        <div class="mt-3">
+                            <img src="{{ note.image.url }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;" alt="Notification Image">
+                        </div>
+                        {% endif %}
+                        <div class="mt-3">
+                            <span class="text-primary small fw-medium"><i class="fas fa-user-shield me-1"></i>System Admin</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-bell-slash fa-3x mb-3 opacity-25 d-block"></i>
+                        No system announcements at the moment.
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Hidden table for Institute Export -->
+                <table id="exportTable" style="display:none;">
+                    <thead><tr><th>Title</th><th>Message</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for note in notifications %}
+                        <tr><td>{{ note.title }}</td><td>{{ note.message }}</td><td>{{ note.created_at }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Admin Table Initialization
+    if ($('#broadcastTable').length) {
+        $('#broadcastTable').DataTable({
+            responsive: true,
+            order: [[2, 'desc']],
+            dom: 'Bfrtip',
+            buttons: [
+                {
+                    extend: 'pdf',
+                    className: 'btn btn-sm btn-primary me-2',
+                    text: '<i class="fas fa-file-pdf me-1"></i> Export PDF'
+                },
+                {
+                    extend: 'csv',
+                    className: 'btn btn-sm btn-primary',
+                    text: '<i class="fas fa-file-csv me-1"></i> Export CSV'
+                }
+            ]
+        });
+    }
+});
+
+function toggleInstituteSelect(show) {
+    const el = document.getElementById('instituteSelectWrapper');
+    if (el) el.style.display = show ? 'block' : 'none';
+}
+
+function downloadNotifications() {
+    // We use a hidden table to leverage DataTables CSV export logic or a simple CSV builder
+    let csv = "Title,Message,Date\n";
+    {% for note in notifications %}
+    csv += `"{{ note.title }}","{{ note.message|striptags|escapejs }}","{{ note.created_at }}"\n`;
+    {% endfor %}
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('hidden', '');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'system_announcements.csv');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+const imageInput = document.getElementById('notifImageInput');
+if (imageInput) {
+    imageInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file && file.size > 1024 * 1024) {
+            document.getElementById('sizeError').style.display = 'block';
+            this.value = '';
+        } else {
+            document.getElementById('sizeError').style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

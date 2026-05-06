@@ -1,0 +1,492 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Enquiries | EduSuite IMS{% endblock %}
+{% block page_title %}Enquiry Management{% endblock %}
+{% block nav_enquiries %}active{% endblock %}
+
+{% block content %}
+<!-- Success/Error Messages -->
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3" role="alert">
+    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- Pipeline Status Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <a href="{% url 'enquiries' %}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 {% if not selected_status %}border-start border-4 border-primary{% endif %}">
+                <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-2">
+                            <i class="fas fa-list text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">All</div>
+                            <div class="fw-bold fs-5">{{ count_total }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a href="{% url 'enquiries' %}?status=NEW" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 {% if selected_status == 'NEW' %}border-start border-4 border-info{% endif %}">
+                <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-info bg-opacity-10 p-2 me-2">
+                            <i class="fas fa-sparkles text-info"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">New</div>
+                            <div class="fw-bold fs-5">{{ count_new }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a href="{% url 'enquiries' %}?status=FOLLOWUP" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 {% if selected_status == 'FOLLOWUP' %}border-start border-4 border-warning{% endif %}">
+                <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-2 me-2">
+                            <i class="fas fa-phone-volume text-warning"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Follow-up</div>
+                            <div class="fw-bold fs-5">{{ count_followup }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a href="{% url 'enquiries' %}?status=INTERESTED" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 {% if selected_status == 'INTERESTED' %}border-start border-4 border-primary{% endif %}">
+                <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-2">
+                            <i class="fas fa-thumbs-up text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Interested</div>
+                            <div class="fw-bold fs-5">{{ count_interested }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a href="{% url 'enquiries' %}?status=CONVERTED" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 {% if selected_status == 'CONVERTED' %}border-start border-4 border-success{% endif %}">
+                <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-2 me-2">
+                            <i class="fas fa-check-circle text-success"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Converted</div>
+                            <div class="fw-bold fs-5">{{ count_converted }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a href="{% url 'enquiries' %}?status=LOST" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 {% if selected_status == 'LOST' %}border-start border-4 border-danger{% endif %}">
+                <div class="card-body py-3 px-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-2 me-2">
+                            <i class="fas fa-times-circle text-danger"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Lost</div>
+                            <div class="fw-bold fs-5">{{ count_lost }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Follow-ups Due Today Alert -->
+{% if followups_today > 0 %}
+<div class="alert alert-warning border-0 shadow-sm d-flex align-items-center mb-4" role="alert">
+    <i class="fas fa-bell fa-lg me-3 text-warning"></i>
+    <div>
+        <strong>{{ followups_today }} follow-up{{ followups_today|pluralize }} due today!</strong>
+        <a href="{% url 'enquiries' %}?status=FOLLOWUP" class="ms-2">View them &rarr;</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Google Form Webhook Info -->
+{% if webhook_url %}
+<div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-4" role="alert">
+    <i class="fab fa-google fa-lg me-3 text-info"></i>
+    <div class="flex-grow-1">
+        <strong>Google Form Integration Active</strong>
+        <div class="small mt-1">
+            Webhook URL: <code id="webhookUrl">{{ webhook_url }}</code>
+            <button class="btn btn-sm btn-outline-info ms-2" onclick="copyWebhookUrl()" title="Copy URL">
+                <i class="fas fa-copy"></i>
+            </button>
+        </div>
+    </div>
+    <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#webhookHelpModal">
+        <i class="fas fa-question-circle me-1"></i>Setup Guide
+    </button>
+</div>
+{% endif %}
+
+<!-- Main Content Row -->
+<div class="row g-4">
+    <!-- Enquiry Table -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                    Enquiries
+                    {% if selected_status %}
+                    <span class="badge bg-secondary ms-2">{{ selected_status }}</span>
+                    {% endif %}
+                </h5>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    {% include 'core/import_export_panel.html' with template_url='/import/enquiries/template/' upload_url='/import/enquiries/upload/' export_url='/export/enquiries/' module_name='Enquiries' modal_id='enquiries' field_hints='name,phone,source,status' %}
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEnquiryModal">
+                        <i class="fas fa-plus me-1"></i> New Enquiry
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table id="enquiriesTable" class="table table-dark-header table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">#</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Course Interest</th>
+                                <th>Source</th>
+                                <th>Status</th>
+                                <th>Next Follow-up</th>
+                                <th>Date</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enq in enquiries %}
+                            <tr>
+                                <td class="ps-4 text-muted">{{ forloop.counter }}</td>
+                                <td>
+                                    <div class="fw-medium">{{ enq.name }}</div>
+                                    {% if enq.email %}<small class="text-muted">{{ enq.email }}</small>{% endif %}
+                                </td>
+                                <td>
+                                    <a href="tel:{{ enq.phone }}" class="text-decoration-none">{{ enq.phone }}</a>
+                                </td>
+                                <td>
+                                    {% if enq.course_interest %}
+                                    <span class="badge bg-primary-subtle text-primary">{{ enq.course_interest.name }}</span>
+                                    {% elif enq.course_interest_text %}
+                                    <span class="text-muted">{{ enq.course_interest_text }}</span>
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if enq.source == 'GOOGLE_FORM' %}
+                                    <span class="badge bg-danger-subtle text-danger"><i class="fab fa-google me-1"></i>Google Form</span>
+                                    {% elif enq.source == 'WALKIN' %}
+                                    <span class="badge bg-success-subtle text-success"><i class="fas fa-walking me-1"></i>Walk-in</span>
+                                    {% elif enq.source == 'PHONE' %}
+                                    <span class="badge bg-info-subtle text-info"><i class="fas fa-phone me-1"></i>Phone</span>
+                                    {% elif enq.source == 'WHATSAPP' %}
+                                    <span class="badge bg-success-subtle text-success"><i class="fab fa-whatsapp me-1"></i>WhatsApp</span>
+                                    {% elif enq.source == 'REFERRAL' %}
+                                    <span class="badge bg-warning-subtle text-warning"><i class="fas fa-user-friends me-1"></i>Referral</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">{{ enq.get_source_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if enq.status == 'NEW' %}
+                                    <span class="badge bg-info">New</span>
+                                    {% elif enq.status == 'CONTACTED' %}
+                                    <span class="badge bg-secondary">Contacted</span>
+                                    {% elif enq.status == 'FOLLOWUP' %}
+                                    <span class="badge bg-warning ">Follow-up</span>
+                                    {% elif enq.status == 'INTERESTED' %}
+                                    <span class="badge bg-primary">Interested</span>
+                                    {% elif enq.status == 'CONVERTED' %}
+                                    <span class="badge bg-success">Converted</span>
+                                    {% elif enq.status == 'LOST' %}
+                                    <span class="badge bg-danger">Lost</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if enq.next_followup_date %}
+                                    <span class="{% if enq.next_followup_date <= today %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                                        {{ enq.next_followup_date|date:"d M Y" }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">--</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ enq.created_at|date:"d M Y" }}</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" title="Add Follow-up" 
+                                                onclick="openFollowupModal({{ enq.id }}, '{{ enq.name|escapejs }}', '{{ enq.status }}')">
+                                            <i class="fas fa-comment-dots"></i>
+                                        </button>
+                                        <a href="{% url 'generic_edit' 'students' 'enquiry' enq.id %}" 
+                                           class="btn btn-outline-info" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'generic_delete' 'students' 'enquiry' enq.id %}" 
+                                           class="btn btn-outline-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Enquiry Modal -->
+<div class="modal fade" id="addEnquiryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle me-2 text-primary"></i>New Enquiry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{% url 'enquiries' %}" id="enquiryForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_enquiry">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="text" name="phone" class="form-control" placeholder="e.g. 9876543210" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="e.g. rahul@email.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Course Interest</label>
+                            <select name="course_interest" class="form-select">
+                                <option value="">-- Select Course --</option>
+                                {% for c in courses %}
+                                <option value="{{ c.id }}">{{ c.name }} ({{ c.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Source</label>
+                            <select name="source" class="form-select">
+                                {% for val, label in source_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Next Follow-up Date</label>
+                            <input type="date" name="next_followup_date" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="Any additional notes about this enquiry..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="enquiryForm" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i> Save Enquiry
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Follow-up Modal -->
+<div class="modal fade" id="followupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-comment-dots me-2 text-primary"></i>Add Follow-up</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{% url 'enquiries' %}" id="followupForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_followup">
+                    <input type="hidden" name="enquiry_id" id="followup_enquiry_id">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Enquiry: <span id="followup_name" class="text-primary"></span></label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Follow-up Note <span class="text-danger">*</span></label>
+                        <textarea name="followup_note" class="form-control" rows="3" 
+                                  placeholder="What was discussed? Any updates?" required></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Update Status</label>
+                            <select name="new_status" class="form-select" id="followup_new_status">
+                                <option value="">-- No Change --</option>
+                                {% for val, label in status_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Next Follow-up</label>
+                            <input type="date" name="next_followup_date" class="form-control">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="followupForm" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i> Save Follow-up
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Google Form Webhook Setup Guide Modal -->
+<div class="modal fade" id="webhookHelpModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fab fa-google me-2 text-danger"></i>Google Form Integration Setup</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-light border">
+                    <strong>Your Webhook URL:</strong><br>
+                    <code>{{ webhook_url }}</code>
+                </div>
+                
+                <h6 class="fw-bold mt-4 mb-3">Setup Steps:</h6>
+                <ol class="list-group list-group-numbered mb-3">
+                    <li class="list-group-item">
+                        <strong>Create a Google Form</strong> with fields: <code>Name</code>, <code>Phone</code>, <code>Email</code>, <code>Course Interest</code>
+                    </li>
+                    <li class="list-group-item">
+                        Open the Google Form editor → Click the <strong>three dots (⋮)</strong> → <strong>Script editor</strong>
+                    </li>
+                    <li class="list-group-item">
+                        Paste the following Apps Script code and <strong>save</strong>:
+                        <pre class="bg-dark text-light p-3 rounded mt-2 small" style="white-space: pre-wrap;"><code>function onFormSubmit(e) {
+  var responses = e.response.getItemResponses();
+  var data = {};
+
+  responses.forEach(function(item) {
+    var title = item.getItem().getTitle().toLowerCase();
+    if (title.includes('name')) data.name = item.getResponse();
+    else if (title.includes('phone')) data.phone = item.getResponse();
+    else if (title.includes('email')) data.email = item.getResponse();
+    else if (title.includes('course')) data.course_interest = item.getResponse();
+  });
+
+  var options = {
+    'method': 'post',
+    'contentType': 'application/json',
+    'payload': JSON.stringify(data)
+  };
+
+  UrlFetchApp.fetch('{{ webhook_url }}', options);
+}</code></pre>
+                    </li>
+                    <li class="list-group-item">
+                        In the Script editor, go to <strong>Triggers</strong> (clock icon) → <strong>Add Trigger</strong>:<br>
+                        &bull; Function: <code>onFormSubmit</code><br>
+                        &bull; Event source: <code>From form</code><br>
+                        &bull; Event type: <code>On form submit</code>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Authorize</strong> the script when prompted. Done! New form submissions will automatically appear here as enquiries.
+                    </li>
+                </ol>
+                
+                <div class="alert alert-warning border-0 small">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Note:</strong> Your server must be publicly accessible (not localhost) for Google Forms to reach the webhook. Use ngrok or deploy to a server.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#enquiriesTable').DataTable({
+        responsive: true,
+        pageLength: 15,
+        order: [[7, 'desc']],
+        language: {
+            emptyTable: "No enquiries found.",
+            search: "_INPUT_",
+            searchPlaceholder: "Search enquiries..."
+        }
+    });
+});
+
+function openFollowupModal(id, name, currentStatus) {
+    document.getElementById('followup_enquiry_id').value = id;
+    document.getElementById('followup_name').textContent = name;
+    // Pre-select next logical status
+    var statusSelect = document.getElementById('followup_new_status');
+    if (currentStatus === 'NEW') statusSelect.value = 'CONTACTED';
+    else if (currentStatus === 'CONTACTED') statusSelect.value = 'FOLLOWUP';
+    else if (currentStatus === 'FOLLOWUP') statusSelect.value = 'INTERESTED';
+    else statusSelect.value = '';
+    
+    new bootstrap.Modal(document.getElementById('followupModal')).show();
+}
+
+function copyWebhookUrl() {
+    var url = document.getElementById('webhookUrl').textContent;
+    navigator.clipboard.writeText(url).then(function() {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success',
+            title: 'Webhook URL copied!', showConfirmButton: false, timer: 1500 });
+    });
+}
+</script>
+{% endblock %}

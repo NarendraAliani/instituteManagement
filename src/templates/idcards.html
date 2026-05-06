@@ -8,7 +8,7 @@
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card h-100">
-            <div class="card-header">
+            <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
                 <h5>Generate ID Cards</h5>
             </div>
             <div class="card-body">
@@ -23,15 +23,20 @@
                     
                     <div class="mb-3" id="batchSelectDiv">
                         <label class="form-label">Select Batch</label>
-                        <select class="form-select">
-                            <option>B-PY-01A (Full Stack Python)</option>
-                            <option>B-RE-02B (ReactJS Masterclass)</option>
+                        <select class="form-select" id="batchId">
+                            {% for b in batches %}
+                            <option value="{{ b.id }}">{{ b.batch_name }} ({{ b.course.name }})</option>
+                            {% endfor %}
                         </select>
                     </div>
 
                     <div class="mb-3 d-none" id="studentSelectDiv">
                         <label class="form-label">Select Student</label>
-                        <input type="text" class="form-control" placeholder="Enter Enrollment ID...">
+                        <select class="form-select" id="studentId">
+                            {% for s in students %}
+                            <option value="{{ s.id }}">{{ s.get_full_name }} ({{ s.enrollment_no }})</option>
+                            {% endfor %}
+                        </select>
                     </div>
 
                     <div class="mb-4">
@@ -42,7 +47,7 @@
                         </select>
                     </div>
 
-                    <button type="button" class="btn btn-primary w-100" onclick="alert('Generating PDFs with QR codes and Institution Logos...')">
+                    <button type="button" class="btn btn-primary w-100" id="generateBtn">
                         <i class="fas fa-magic me-2"></i> Generate Cards
                     </button>
                 </form>
@@ -56,11 +61,11 @@
                 <h5 class="mb-0">ID Card Preview</h5>
                 <small class="text-muted">Standard Vertical</small>
             </div>
-            <div class="card-body d-flex justify-content-center align-items-center bg-light">
+            <div class="card-body d-flex justify-content-center align-items-center ">
                 <!-- Preview Mockup -->
-                <div class="id-card-preview border shadow-lg bg-white" style="width: 250px; height: 380px; border-radius: 10px; overflow: hidden; position: relative;">
+                <div class="id-card-preview border shadow-lg" style="width: 250px; height: 380px; border-radius: 10px; overflow: hidden; position: relative;">
                     <!-- Header -->
-                    <div class="bg-primary text-white text-center py-3" style="background-color: var(--primary-color) !important;">
+                    <div class="bg-primary text-white text-center py-3" >
                         <h6 class="mb-0 fw-bold">EduSuite Academy</h6>
                         <small style="font-size: 0.65rem;">Empowering Future</small>
                     </div>
@@ -68,7 +73,7 @@
                     <!-- Content -->
                     <div class="text-center mt-3 px-3">
                         <img src="https://ui-avatars.com/api/?name=Michael+Scott&background=0284c7&color=fff" width="80" height="80" class="rounded border border-2 border-primary" style="margin-top: -10px" alt="Student">
-                        <h5 class="mt-2 text-dark fw-bold mb-0">Michael Scott</h5>
+                        <h5 class="mt-2  fw-bold mb-0">Michael Scott</h5>
                         <small class="text-muted d-block mb-3">Full Stack Python</small>
                         
                         <div class="text-start" style="font-size: 0.75rem;">
@@ -102,6 +107,18 @@
         } else {
             document.getElementById('batchSelectDiv').classList.add('d-none');
             document.getElementById('studentSelectDiv').classList.remove('d-none');
+        }
+    });
+    document.getElementById('generateBtn').addEventListener('click', function() {
+        const mode = document.getElementById('genMode').value;
+        if(mode === 'single') {
+            const studentId = document.getElementById('studentId').value;
+            window.open(`/idcard/pdf/${studentId}/`, '_blank');
+        } else {
+            alert('Bulk generation for entire batches is being processed. Using first student as demo...');
+            const batchId = document.getElementById('batchId').value;
+            // For now just demo one
+            window.open(`/idcard/pdf/1/`, '_blank');
         }
     });
 </script>

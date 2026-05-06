@@ -1,0 +1,135 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Institute Settings | EduSuite IMS{% endblock %}
+{% block page_title %}Institute Settings{% endblock %}
+{% block nav_institute_settings %}active{% endblock %}
+
+{% block content %}
+<form method="POST" action="{% url 'institute_settings' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-4">
+
+        <!-- Branding -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-paint-brush me-2 text-primary"></i>Branding & Identity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4 align-items-start">
+
+                        <!-- Logo -->
+                        <div class="col-md-4 text-center">
+                            <label class="form-label fw-semibold d-block">Institute Logo</label>
+                            {% if institute.logo %}
+                            <img src="{{ institute.logo.url }}" class="img-thumbnail mb-2" style="max-height:120px;max-width:240px;" alt="Logo">
+                            <div class="form-check mb-2 d-flex align-items-center justify-content-center gap-2">
+                                <input class="form-check-input" type="checkbox" name="clear_logo" value="1" id="clearLogo">
+                                <label class="form-check-label text-danger small" for="clearLogo">Remove current logo</label>
+                            </div>
+                            {% else %}
+                            <div class="border rounded d-flex align-items-center justify-content-center  mb-2" style="height:120px;width:240px;margin:0 auto;">
+                                <i class="fas fa-image text-muted fa-2x"></i>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="logo" class="form-control" accept="image/*">
+                            <div class="form-text">PNG/JPG — shown on certificates & ID cards. Max 2MB.</div>
+                        </div>
+
+                        <!-- Signature -->
+                        <div class="col-md-4 text-center">
+                            <label class="form-label fw-semibold d-block">Authorised Signature</label>
+                            {% if institute.signature %}
+                            <img src="{{ institute.signature.url }}" class="img-thumbnail mb-2" style="max-height:120px;max-width:240px;background:#f8f8f8;" alt="Signature">
+                            <div class="form-check mb-2 d-flex align-items-center justify-content-center gap-2">
+                                <input class="form-check-input" type="checkbox" name="clear_signature" value="1" id="clearSig">
+                                <label class="form-check-label text-danger small" for="clearSig">Remove current signature</label>
+                            </div>
+                            {% else %}
+                            <div class="border rounded d-flex align-items-center justify-content-center  mb-2" style="height:120px;width:240px;margin:0 auto;">
+                                <i class="fas fa-signature text-muted fa-2x"></i>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="signature" class="form-control" accept="image/*">
+                            <div class="form-text">Transparent PNG preferred. Used on certificates & receipts.</div>
+                        </div>
+
+                        <!-- Institute Name -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Institute Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ institute.name }}" required>
+                            <div class="form-text mt-3">This name appears on all certificates, ID cards, and receipts as <code>{{institute_name}}</code>.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-address-card me-2 text-info"></i>Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Contact Email <span class="text-danger">*</span></label>
+                            <input type="email" name="contact_email" class="form-control" value="{{ institute.contact_email }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Contact Phone</label>
+                            <input type="text" name="contact_phone" class="form-control" value="{{ institute.contact_phone|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" class="form-control" rows="3">{{ institute.address|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telegram Notifications -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fab fa-telegram me-2 text-primary"></i>Telegram Notifications</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Bot Token</label>
+                            <input type="text" name="telegram_bot_token" class="form-control font-monospace"
+                                   value="{{ institute.telegram_bot_token|default:'' }}"
+                                   placeholder="123456789:ABCDefgh...">
+                            <div class="form-text">Get from <a href="https://t.me/BotFather" target="_blank">@BotFather</a> on Telegram.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Default Chat / Group ID</label>
+                            <input type="text" name="telegram_chat_id" class="form-control font-monospace"
+                                   value="{{ institute.telegram_chat_id|default:'' }}"
+                                   placeholder="-1001234567890">
+                            <div class="form-text">Add the bot to a group/channel and use the Group ID here.</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-info py-2 mb-0" style="font-size:13px;">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Per-batch Telegram IDs can be set on the <a href="/batches.html">Batches</a> page to override this default.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="col-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+                <i class="fas fa-save me-2"></i>Save Settings
+            </button>
+        </div>
+
+    </div>
+</form>
+{% endblock %}

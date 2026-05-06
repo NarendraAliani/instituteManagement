@@ -6,100 +6,432 @@
 
 {% block content %}
 <div class="card mb-4">
-    <div class="card-header">
-        <h5>Issue Certificates</h5>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-certificate me-2 text-warning"></i>Issue Certificate</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTemplateModal">
+            <i class="fas fa-plus me-1"></i> New Template
+        </button>
     </div>
     <div class="card-body">
-        <form class="row g-3 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label">Batch</label>
-                <select class="form-select">
-                    <option>B-RE-02B (ReactJS Masterclass)</option>
-                </select>
-            </div>
+        <form method="POST" action="{% url 'certificates' %}" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="issue_certificate">
             <div class="col-md-4">
-                <label class="form-label">Student</label>
-                <select class="form-select">
-                    <option>Pam Beesly (EDU-002) - Completed</option>
+                <label class="form-label fw-semibold">Enrollment</label>
+                <select name="enrollment_id" id="enrollmentSelect" class="form-select" required>
+                    <option value="">-- Select Student Enrollment --</option>
+                    {% for enr in all_enrollments %}
+                    <option value="{{ enr.id }}" data-status="{{ enr.status }}">
+                        {{ enr.student.get_full_name }} ({{ enr.student.enrollment_no }}) — {{ enr.course.name }}
+                        {% if enr.status == 'COMPLETED' %}✓{% endif %}
+                    </option>
+                    {% empty %}
+                    <option disabled>No enrollments found</option>
+                    {% endfor %}
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label">Certificate Type</label>
-                <select class="form-select">
-                    <option>Course Completion</option>
-                    <option>Excellence / Merit</option>
-                    <option>Participation</option>
+                <label class="form-label fw-semibold">Certificate Template</label>
+                <select name="template_id" id="templateSelect" class="form-select" required>
+                    <option value="">-- Select Template --</option>
+                    {% for tmpl in cert_templates %}
+                    <option value="{{ tmpl.id }}">{{ tmpl.name }}</option>
+                    {% empty %}
+                    <option disabled>No templates — create one first</option>
+                    {% endfor %}
                 </select>
             </div>
-            <div class="col-md-2">
-                <button type="button" class="btn btn-primary w-100" onclick="Swal.fire('Processing', 'Certificate generated successfully.', 'success')">Generate</button>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Certificate Type</label>
+                <select name="certificate_type" class="form-select">
+                    <option value="Course Completion">Course Completion</option>
+                    <option value="Excellence / Merit">Excellence / Merit</option>
+                    <option value="Participation">Participation</option>
+                    <option value="Achievement">Achievement</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary w-50" id="previewBtn" title="Preview">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button type="submit" class="btn btn-success w-50" title="Issue Certificate">
+                    <i class="fas fa-stamp"></i>
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="card">
+<!-- Issued Certificates & Templates Tabs -->
+<div class="card border-0 shadow-sm mb-4">
     <div class="card-header border-bottom-0 pb-0">
         <ul class="nav nav-tabs border-bottom-0" id="certTabs" role="tablist">
             <li class="nav-item">
-                <button class="nav-link active" id="issued-tab" data-bs-toggle="tab" data-bs-target="#issued" type="button">Issued Certificates</button>
+                <button class="nav-link active" id="issued-tab" data-bs-toggle="tab" data-bs-target="#issued" type="button">
+                    <i class="fas fa-list-alt me-1"></i> Issued Certificates
+                    <span class="badge bg-secondary ms-1">{{ certificates|length }}</span>
+                </button>
             </li>
             <li class="nav-item">
-                <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button">Certificate Templates</button>
+                <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button">
+                    <i class="fas fa-palette me-1"></i> Certificate Templates
+                    <span class="badge bg-secondary ms-1">{{ cert_templates|length }}</span>
+                </button>
             </li>
         </ul>
     </div>
     <div class="card-body">
         <div class="tab-content">
+            <!-- Issued Certificates Tab -->
             <div class="tab-pane fade show active" id="issued">
+                {% if certificates %}
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table id="certificatesTable" class="table table-dark-header table-hover w-100">
                         <thead>
                             <tr>
-                                <th>Cert ID</th>
+                                <th>Cert No</th>
                                 <th>Student</th>
                                 <th>Course</th>
-                                <th>Issue Date</th>
                                 <th>Type</th>
+                                <th>Issue Date</th>
+                                <th>Template</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {% for cert in certificates %}
                             <tr>
-                                <td>CERT-2026-1051</td>
-                                <td>Pam Beesly (EDU-002)</td>
-                                <td>ReactJS Masterclass</td>
-                                <td>01-Jun-2026</td>
-                                <td><span class="badge bg-success">Completion</span></td>
+                                <td><span class="badge bg-warning  fw-semibold">{{ cert.certificate_no }}</span></td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-danger" title="Download PDF"><i class="fas fa-file-pdf"></i></button>
-                                    <button class="btn btn-sm btn-outline-info" title="Share Email/Telegram"><i class="fas fa-share-alt"></i></button>
+                                    <div class="fw-medium">{{ cert.student.get_full_name }}</div>
+                                    <small class="text-muted">{{ cert.student.enrollment_no }}</small>
+                                </td>
+                                <td>{{ cert.enrollment.course.name }}</td>
+                                <td><span class="badge bg-info-subtle text-info">{{ cert.certificate_type }}</span></td>
+                                <td>{{ cert.issue_date|date:"d M Y" }}</td>
+                                <td>{{ cert.template.name|default:"—" }}</td>
+                                <td>
+                                    <a href="{% url 'certificate_pdf' cert.pk %}" target="_blank" class="btn btn-sm btn-outline-primary" title="View / Print PDF">
+                                        <i class="fas fa-file-pdf"></i> Print
+                                    </a>
+                                    <a href="{% url 'generic_delete' 'students' 'certificate' cert.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
                                 </td>
                             </tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-certificate fa-3x mb-3 d-block opacity-25"></i>
+                    <p class="mb-0">No certificates issued yet.</p>
+                    <small>Select an enrollment above and click the <i class="fas fa-stamp"></i> stamp button to issue one.</small>
+                </div>
+                {% endif %}
             </div>
+
+            <!-- Certificate Templates Tab -->
             <div class="tab-pane fade" id="templates">
+                {% if cert_templates %}
                 <div class="row g-4">
+                    {% for tmpl in cert_templates %}
                     <div class="col-md-4">
-                        <div class="border p-3 text-center position-relative">
-                            <span class="badge bg-primary position-absolute top-0 end-0 m-2">Default</span>
-                            <i class="fas fa-certificate text-muted" style="font-size: 4rem;"></i>
-                            <h6 class="mt-3">Standard Modern</h6>
-                            <button class="btn btn-outline-primary btn-sm mt-2">Preview</button>
+                        <div class="card h-100 border shadow-sm">
+                            {% if tmpl.bg_image %}
+                            <div style="height:140px; background:url('{{ tmpl.bg_image.url }}') center/cover no-repeat; border-radius:.375rem .375rem 0 0;"></div>
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center " style="height:140px; border-radius:.375rem .375rem 0 0;">
+                                <i class="fas fa-certificate text-muted" style="font-size:4rem;"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-1">{{ tmpl.name }}</h6>
+                                <small class="text-muted">Mode: {{ tmpl.get_background_mode_display }}</small>
+                                {% if tmpl.signature_image %}
+                                <br><small class="text-success"><i class="fas fa-signature me-1"></i>Has Signature</small>
+                                {% endif %}
+                            </div>
+                            <div class="card-footer d-flex gap-2">
+                                <a href="{% url 'generic_edit' 'students' 'certificatetemplate' tmpl.pk %}" class="btn btn-sm btn-outline-info flex-fill">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                                <a href="{% url 'generic_delete' 'students' 'certificatetemplate' tmpl.pk %}" class="btn btn-sm btn-outline-danger flex-fill">
+                                    <i class="fas fa-trash me-1"></i>Delete
+                                </a>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="border p-3 text-center">
-                            <i class="fas fa-award text-muted" style="font-size: 4rem;"></i>
-                            <h6 class="mt-3">Classic Premium</h6>
-                            <button class="btn btn-outline-primary btn-sm mt-2">Preview</button>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-palette fa-3x mb-3 d-block opacity-25"></i>
+                    No templates yet. Click <strong>New Template</strong> to create one.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Template Modal -->
+<div class="modal fade" id="addTemplateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-palette me-2"></i>Create Certificate Template</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'certificates' %}" enctype="multipart/form-data" id="templateForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_template">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Template Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Classic Gold Border" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Background Mode</label>
+                            <select name="background_mode" class="form-select">
+                                <option value="CSS">CSS Background (Behind content)</option>
+                                <option value="INLINE">Inline Image Tag</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-secondary w-100" onclick="insertDefaultTemplate()">
+                                <i class="fas fa-magic me-1"></i> Load Default Template
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Background Image</label>
+                            <input type="file" name="background_image" class="form-control" accept="image/*">
+                            <div class="form-text">Recommended: A4 Landscape (1123×794px)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Signature Image</label>
+                            <input type="file" name="signature_image" class="form-control" accept="image/*">
+                            <div class="form-text">Transparent PNG preferred</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">HTML Content</label>
+                            <div class="form-text mb-2">
+                                Available placeholders:
+                                <code>{{student_name}}</code> <code>{{course_name}}</code> <code>{{issue_date}}</code>
+                                <code>{{cert_no}}</code> <code>{{father_name}}</code> <code>{{batch_name}}</code>
+                                <code>{{institute_name}}</code>
+                            </div>
+                            <textarea name="html_content" id="htmlContentArea" class="form-control font-monospace" rows="14" required></textarea>
                         </div>
                     </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Template</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-eye me-2"></i>Certificate Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0 bg-secondary d-flex align-items-center justify-content-center" id="previewContainer">
+                <div class="text-center text-white py-5">
+                    <i class="fas fa-spinner fa-spin fa-3x mb-3 d-block"></i>
+                    Loading preview...
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    if ($('#certificatesTable').length) {
+        $('#certificatesTable').DataTable({ responsive: true, pageLength: 10 });
+    }
+});
+
+// ── Preview button ──────────────────────────────────────────────────────────
+document.getElementById('previewBtn').addEventListener('click', function() {
+    const enrollmentId = document.getElementById('enrollmentSelect').value;
+    const templateId   = document.getElementById('templateSelect').value;
+    const certType     = document.querySelector('[name=certificate_type]').value;
+
+    if (!enrollmentId || !templateId) {
+        Swal.fire('Select Both', 'Please select an enrollment and a template first.', 'warning');
+        return;
+    }
+
+    const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+    previewModal.show();
+    document.getElementById('previewContainer').innerHTML =
+        '<div class="text-center text-white py-5"><i class="fas fa-spinner fa-spin fa-3x mb-3 d-block"></i>Loading preview...</div>';
+
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const body = new URLSearchParams({
+        enrollment_id: enrollmentId,
+        template_id: templateId,
+        certificate_type: certType
+    }).toString();
+
+    fetch("{% url 'certificate_preview' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrfToken },
+        body: body
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            document.getElementById('previewContainer').innerHTML =
+                `<div class="alert alert-danger m-4"><i class="fas fa-exclamation-triangle me-2"></i>${data.error}</div>`;
+            return;
+        }
+
+        // Background
+        let bgStyle = '', bgLayer = '';
+        if (data.bg_image) {
+            if (data.bg_mode === 'CSS') {
+                bgStyle = `background-image:url('${data.bg_image}');background-size:cover;background-position:center;`;
+            } else {
+                bgLayer = `<img src="${data.bg_image}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;" alt="">`;
+            }
+        }
+
+        // Logo (draggable)
+        const logoHtml = data.logo
+            ? `<img id="previewLogo" src="${data.logo}" draggable-el
+                style="position:absolute;top:20px;left:30px;z-index:10;height:70px;max-width:180px;cursor:move;user-select:none;"
+                title="Drag to reposition" alt="Logo">`
+            : '';
+
+        // Signature (draggable)
+        const signHtml = data.signature
+            ? `<img id="previewSig" src="${data.signature}" draggable-el
+                style="position:absolute;bottom:50px;right:60px;z-index:10;height:60px;max-width:200px;cursor:move;user-select:none;"
+                title="Drag to reposition" alt="Signature">`
+            : `<div id="previewSig" draggable-el
+                style="position:absolute;bottom:50px;right:60px;z-index:10;cursor:move;text-align:center;user-select:none;"
+                title="Drag to reposition">
+                    <div style="border-top:1px solid #777;width:180px;padding-top:5px;font-family:sans-serif;font-size:12px;color:#555;">Authorised Signatory<br>${data.institute_name||''}</div>
+               </div>`;
+
+        const certHtml = `
+            <div id="certPreviewBox"
+                 style="width:297mm;height:210mm;background:white;position:relative;overflow:hidden;${bgStyle};font-family:serif;">
+                ${bgLayer}
+                ${logoHtml}
+                <div style="position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:50px 70px;box-sizing:border-box;">
+                    ${data.html}
+                </div>
+                ${signHtml}
+            </div>`;
+
+        document.getElementById('previewContainer').innerHTML =
+            `<div style="padding:30px;display:flex;flex-direction:column;align-items:center;">
+                <div class="alert alert-info py-2 mb-3" style="font-size:13px;">
+                    <i class="fas fa-hand-paper me-1"></i> Logo &amp; Signature are <strong>draggable</strong> — reposition them visually before printing.
+                </div>
+                ${certHtml}
+             </div>`;
+
+        // ── Make elements draggable ──────────────────────────────────────────
+        document.querySelectorAll('[draggable-el]').forEach(el => {
+            let startX, startY, origLeft, origTop;
+            const parent = el.parentElement;
+
+            el.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                const rect = el.getBoundingClientRect();
+                const pRect = parent.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                origLeft = rect.left - pRect.left;
+                origTop  = rect.top  - pRect.top;
+
+                // Switch to absolute left/top positioning
+                el.style.left   = origLeft + 'px';
+                el.style.top    = origTop  + 'px';
+                el.style.right  = 'auto';
+                el.style.bottom = 'auto';
+
+                function onMove(e) {
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    el.style.left = (origLeft + dx) + 'px';
+                    el.style.top  = (origTop  + dy) + 'px';
+                }
+                function onUp() {
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup',   onUp);
+                }
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup',   onUp);
+            });
+        });
+    })
+    .catch(err => {
+        document.getElementById('previewContainer').innerHTML =
+            `<div class="alert alert-danger m-4">Failed to load preview: ${err}</div>`;
+    });
+});
+
+// ── Load default template ───────────────────────────────────────────────────
+// IMPORTANT: placeholders built via JS string concatenation so Django's
+// template engine cannot erase them before the page loads.
+function insertDefaultTemplate() {
+    const O = '{' + '{', C = '}' + '}';
+    const ph = (k) => O + k + C;
+
+    const divider = (symbol = '✦') => `
+<div style="display:flex;align-items:center;gap:12px;margin:10px auto;max-width:480px;">
+  <div style="flex:1;height:1px;background:linear-gradient(to right,transparent,#9A7B3A);"></div>
+  <span >${symbol}</span>
+  <div style="flex:1;height:1px;background:linear-gradient(to left,transparent,#9A7B3A);"></div>
+</div>`;
+
+    document.getElementById('htmlContentArea').value =
+`<div style="font-family:'Georgia',serif;text-align:center;color:#111;padding:10px 40px;">
+
+  ${divider('❧')}
+
+  <div style="font-size:52px;font-weight:900;color:#1a1a6e;letter-spacing:6px;text-transform:uppercase;font-family:Georgia,serif;margin-bottom:2px;">CERTIFICATE</div>
+  <div style="font-size:26px;font-style:italic;font-weight:700;color:#9A7B3A;font-family:Georgia,serif;letter-spacing:3px;margin-bottom:4px;">of ${ph('certificate_type')}</div>
+
+  ${divider('★')}
+
+  <div style="font-size:15px;color:#444;letter-spacing:1px;margin:14px 0 6px;">This is to certify that</div>
+
+  <div style="font-size:40px;font-weight:bold;color:#1a1a6e;font-family:Georgia,serif;border-bottom:2px solid #9A7B3A;display:inline-block;padding-bottom:4px;margin-bottom:8px;min-width:300px;">${ph('student_name')}</div>
+
+  <div style="font-size:14px;color:#555;margin-bottom:18px;">S/o or D/o &nbsp;<strong >${ph('father_name')}</strong></div>
+
+  <div style="font-size:15px;color:#444;margin-bottom:10px;">has successfully completed the course in</div>
+
+  <div style="font-size:28px;font-weight:bold;color:#1a1a6e;font-family:Georgia,serif;margin-bottom:6px;">${ph('course_name')}</div>
+
+  <div style="font-size:13px;color:#666;margin-bottom:4px;">Batch: &nbsp;<strong >${ph('batch_name')}</strong></div>
+
+  ${divider('✦')}
+
+  <div style="font-size:12px;color:#888;margin-top:4px;">
+    Date of Issue: <strong >${ph('issue_date')}</strong>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    Certificate No: <strong >${ph('cert_no')}</strong>
+  </div>
+
+</div>`;
+}
+</script>
 {% endblock %}

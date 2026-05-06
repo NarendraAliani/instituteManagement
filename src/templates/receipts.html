@@ -5,7 +5,7 @@
 {% block nav_receipts %}active{% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card border-0 shadow-sm mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Payment Receipts</h5>
         <div class="input-group w-auto">
@@ -15,8 +15,8 @@
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table id="receiptsTable" class="table table-hover w-100">
-                <thead class="table-light">
+            <table id="receiptsTable" class="table table-dark-header table-hover w-100">
+                <thead>
                     <tr>
                         <th>Receipt No</th>
                         <th>Date</th>
@@ -28,38 +28,24 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for r in receipts %}
                     <tr>
-                        <td class="fw-bold">REC-26-0001</td>
-                        <td>01-Jan-2026</td>
+                        <td class="fw-bold">{{ r.receipt_no }}</td>
+                        <td>{{ r.date|date:"d-M-Y" }}</td>
                         <td>
-                            <div>Michael Scott (EDU-001)</div>
-                            <small class="text-muted">Full Stack Python</small>
+                            <div>{{ r.enrollment.student.get_full_name }} ({{ r.enrollment.student.enrollment_no }})</div>
+                            <small class="text-muted">{{ r.enrollment.course.name }}</small>
                         </td>
-                        <td class="text-success fw-medium">₹20,000</td>
-                        <td>UPI <br><small class="text-muted">TXN12345678</small></td>
-                        <td>Admin User</td>
+                        <td class="text-success fw-medium">₹<span class="sensitive-value" data-value="{{ r.amount }}">{{ r.amount }}</span></td>
+                        <td>{{ r.payment_mode }} <br><small class="text-muted">{{ r.transaction_reference }}</small></td>
+                        <td>Admin</td>
                         <td>
-                            <button class="btn btn-sm btn-outline-danger" title="Download PDF"><i class="fas fa-file-pdf"></i></button>
+                            <a href="{% url 'receipt_pdf' r.id %}" target="_blank" class="btn btn-sm btn-outline-danger" title="Download PDF"><i class="fas fa-file-pdf"></i></a>
                             <button class="btn btn-sm btn-outline-primary" title="Email Receipt"><i class="fas fa-envelope"></i></button>
                             <button class="btn btn-sm btn-outline-info" title="Share via Telegram"><i class="fab fa-telegram-plane"></i></button>
                         </td>
                     </tr>
-                    <tr>
-                        <td class="fw-bold">REC-26-0002</td>
-                        <td>15-Jan-2026</td>
-                        <td>
-                            <div>Pam Beesly (EDU-002)</div>
-                            <small class="text-muted">ReactJS Masterclass</small>
-                        </td>
-                        <td class="text-success fw-medium">₹25,000</td>
-                        <td>Credit Card <br><small class="text-muted">xxxx-4242</small></td>
-                        <td>John Doe</td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-danger" title="Download PDF"><i class="fas fa-file-pdf"></i></button>
-                            <button class="btn btn-sm btn-outline-primary" title="Email Receipt"><i class="fas fa-envelope"></i></button>
-                            <button class="btn btn-sm btn-outline-info" title="Share via Telegram"><i class="fab fa-telegram-plane"></i></button>
-                        </td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>

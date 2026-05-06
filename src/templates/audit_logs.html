@@ -5,16 +5,17 @@
 {% block nav_audit_logs %}active{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Activity History</h5>
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table id="auditTable" class="table table-hover w-100">
-                <thead class="table-light">
+            <table id="auditTable" class="table table-dark-header table-hover w-100">
+                <thead>
                     <tr>
                         <th>Timestamp</th>
+                        <th>Institute</th>
                         <th>User</th>
                         <th>Module</th>
                         <th>Action</th>
@@ -22,34 +23,32 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for log in logs %}
                     <tr>
-                        <td>12-Apr-2026 10:15 AM</td>
-                        <td>Admin User <span class="badge bg-danger ms-1">SuperAdmin</span></td>
-                        <td>Fees</td>
-                        <td><span class="text-success fw-medium">Collect</span></td>
-                        <td>Collected ₹20,000 for ENR-1001 via UPI (192.168.1.5)</td>
+                        <td>{{ log.created_at|date:"d-M-Y h:i A" }}</td>
+                        <td><span class="badge  text-primary border">{{ log.institute.name }}</span></td>
+                        <td>
+                            {% if log.user %}
+                                {{ log.user.get_full_name|default:log.user.username }}
+                            {% else %}
+                                <span class="text-muted small italic">System</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.module }}</td>
+                        <td>
+                            {% if log.action == 'CREATE' %}
+                                <span class="text-success fw-medium">Create</span>
+                            {% elif log.action == 'UPDATE' %}
+                                <span class="text-primary fw-medium">Update</span>
+                            {% elif log.action == 'DELETE' %}
+                                <span class="text-danger fw-medium">Delete</span>
+                            {% else %}
+                                <span class="text-info fw-medium">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.description }} {% if log.ip_address %}({{ log.ip_address }}){% endif %}</td>
                     </tr>
-                    <tr>
-                        <td>12-Apr-2026 09:30 AM</td>
-                        <td>Admin User <span class="badge bg-danger ms-1">SuperAdmin</span></td>
-                        <td>Attendance</td>
-                        <td><span class="text-primary fw-medium">Update</span></td>
-                        <td>Marked Student Attendance for B-PY-01A (192.168.1.5)</td>
-                    </tr>
-                    <tr>
-                        <td>11-Apr-2026 04:20 PM</td>
-                        <td>John Doe <span class="badge bg-warning text-dark ms-1">InstAdmin</span></td>
-                        <td>Enrollment</td>
-                        <td><span class="text-success fw-medium">Create</span></td>
-                        <td>Enrolled Pam Beesly in ReactJS Masterclass (10.0.0.12)</td>
-                    </tr>
-                    <tr>
-                        <td>11-Apr-2026 02:00 PM</td>
-                        <td>Admin User <span class="badge bg-danger ms-1">SuperAdmin</span></td>
-                        <td>Settings</td>
-                        <td><span class="text-info fw-medium">Modify</span></td>
-                        <td>Updated Telegram Bot API Token (192.168.1.5)</td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>

@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ims_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ims_prod}
+      POSTGRES_USER: ${DB_USER:-ims_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secure_db_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ims_user}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ims_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  web:
+    build: .
+    container_name: ims_web
+    restart: always
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 2 --timeout 120
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    env_file:
+      - .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.prod
+      - DATABASE_URL=postgres://${DB_USER:-ims_user}:${DB_PASSWORD:-secure_db_pass}@db:5432/${DB_NAME:-ims_prod}
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./src:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+
+  celery:
+    build: .
+    container_name: ims_celery
+    restart: always
+    command: celery -A config worker --loglevel=info
+    env_file:
+      - .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.prod
+      - DATABASE_URL=postgres://${DB_USER:-ims_user}:${DB_PASSWORD:-secure_db_pass}@db:5432/${DB_NAME:-ims_prod}
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      web:
+        condition: service_started
+    volumes:
+      - ./src:/app
+      - media_volume:/app/media
+
+volumes:
+  pgdata:
+  redisdata:
+  static_volume:
+  media_volume:

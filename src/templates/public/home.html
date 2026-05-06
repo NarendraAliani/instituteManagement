@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}EduSuite IMS — Run Your Institute Without Stress{% endblock %}
+
+{% block content %}
+    <!-- Success/Error Messages -->
+    {% if messages %}
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100; margin-top: 80px;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-lg" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 1. Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title">Run Your Institute Smoothly — <span>Without Stress</span></h1>
+                    <p class="hero-subtitle fw-bold mb-2">Manage students, fees, attendance, and reports from one simple dashboard built for coaching classes and schools.</p>
+                    <p class="hero-text">
+                        No more registers. No more Excel confusion. No more missed payments. EduSuite IMS helps you stay in control of your institute every single day.
+                    </p>
+                    <div class="d-flex flex-column gap-3 mt-4">
+                        <div class="d-flex gap-3">
+                            <a href="{% url 'public:signup' %}" class="btn btn-primary-custom">
+                                Start Free Trial
+                            </a>
+                            <a href="{% url 'public:demo_login' %}" class="btn btn-outline-custom">
+                                Explore Demo
+                            </a>
+                        </div>
+                        <div class="mt-2 text-muted small fw-medium">
+                            <span class="me-3"><i class="fas fa-check text-success me-1"></i> No signup required for demo</span>
+                            <span><i class="fas fa-check text-success me-1"></i> 7-day full access trial</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0">
+                    <div class="position-relative">
+                        <img src="{% static 'public/img/dashboard-light.png' %}" alt="EduSuite Dashboard" class="img-fluid rounded-4 shadow-lg border" style="transform: scale(1.15); transform-origin: center;" loading="lazy">
+                        <div class="position-absolute bottom-0 start-0 m-3 p-3 bg-white rounded-3 shadow-sm border animate-fadeIn" style="max-width: 220px;">
+                            <div class="d-flex align-items-center mb-1">
+                                <i class="fas fa-bolt text-warning me-2"></i>
+                                <span class="fw-bold small">Enterprise Ready</span>
+                            </div>
+                            <span class="text-muted smaller">Multi-tenant architecture</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Problem -> Solution Section -->
+    <section class="bg-light section">
+        <div class="container">
+            <h2 class="section-title text-center">Still Managing Your Institute <span class="highlight">Manually?</span></h2>
+            <p class="section-subtitle text-center">Common challenges faced by growing institutes — and how they slow you down.</p>
+            
+            <div class="row g-4 mt-2">
+                <div class="col-md-4">
+                    <div class="problem-card">
+                        <div class="problem-icon">
+                            <i class="fas fa-file-signature"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Manual Work Creates Errors</h5>
+                        <p class="text-muted mb-0">Managing registers and Excel sheets leads to mistakes, confusion, and wasted time every single day.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="problem-card">
+                        <div class="problem-icon">
+                            <i class="fas fa-search-dollar"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">No Visibility on Fees</h5>
+                        <p class="text-muted mb-0">You don’t always know who has paid and who hasn’t. This leads to missed payments and revenue loss.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="problem-card">
+                        <div class="problem-icon">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Too Much Admin Work</h5>
+                        <p class="text-muted mb-0">Administrative tasks consume your time, reducing focus on teaching and growing your institute.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-5 text-center">
+                <p class="fw-bold text-primary fs-5">EduSuite IMS brings everything into one place — simple, fast, and reliable.</p>
+            </div>
+        </div>
+        <!-- 3. Features Section (Grid) -->
+    <section id="features" class="features-section section">
+        <!-- ... existing content ... -->
+    </section>
+
+    <!-- NEW: Try Before You Decide Section -->
+    <section class="section bg-white">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Try Before You Decide</h2>
+                <p class="text-muted">Experience how the system works before you commit. Explore with sample data or start your own trial.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-5">
+                    <div class="trial-card h-100">
+                        <div class="stats-icon bg-primary-subtle text-primary mb-4">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <h4 class="fw-bold">Explore Demo</h4>
+                        <p class="text-muted">Instantly access a demo institute with pre-filled data. No signup required. Perfect to understand workflows.</p>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> View students & fees</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Explore analytics</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> Read-only environment</li>
+                        </ul>
+                        <a href="{% url 'public:demo_login' %}" class="btn btn-primary w-100 py-3 rounded-3">Try Demo Instantly</a>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="trial-card highlight h-100">
+                        <div class="stats-icon bg-purple-subtle text-purple mb-4">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h4 class="fw-bold">Start Free Trial</h4>
+                        <p class="text-muted">Create your own institute and experience the full system with your own data and setup.</p>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Full system access</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Your own institute setup</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> 7-day free trial</li>
+                        </ul>
+                        <a href="{% url 'public:signup' %}" class="btn btn-gradient w-100 py-3 rounded-3 shadow-sm">Start My Trial</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Contact Section -->
+    <section id="contact" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title text-center">Get In <span>Touch</span></h2>
+            <p class="section-subtitle text-center">Have questions? Drop us a message and our team will get back to you.</p>
+            
+            <div class="row justify-content-center mt-5">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 p-4">
+                        <form action="{% url 'public:home' %}" method="POST">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="full_name" class="form-control py-2" required placeholder="John Doe">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control py-2" required placeholder="john@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Institute Name</label>
+                                    <input type="text" name="institute_name" class="form-control py-2" placeholder="Your Institute">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Phone Number</label>
+                                    <input type="tel" name="phone_number" class="form-control py-2" placeholder="+91 00000 00000">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-medium">Message</label>
+                                    <textarea name="message" class="form-control" rows="4" placeholder="How can we help you?"></textarea>
+                                </div>
+                                <div class="col-12 text-center mt-4">
+                                    <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">Send Message</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Pricing Section (Future-Ready) -->
+    <section id="pricing" class="section">
+        <div class="container">
+            <h2 class="section-title text-center">Simple Pricing for <span>Every Institute</span></h2>
+            <p class="section-subtitle text-center">Choose a plan that fits your institute size. Start simple and scale anytime.</p>
+            
+            <div class="row g-4 mt-5">
+                <!-- Basic Plan -->
+                <div class="col-lg-4">
+                    <div class="pricing-card">
+                        <div class="price-title">Basic Plan</div>
+                        <p class="text-muted">Perfect for small institutes starting their digital journey.</p>
+                        <h4 class="fw-bold my-4 text-dark">Contact us</h4>
+                        <ul class="price-feature-list">
+                            <li><i class="fas fa-check"></i> Up to 100 Students</li>
+                            <li><i class="fas fa-check"></i> Student Management</li>
+                            <li><i class="fas fa-check"></i> Basic Fee Tracking</li>
+                            <li><i class="fas fa-check"></i> Standard Reports</li>
+                        </ul>
+                        <button class="btn btn-outline-primary w-100 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#demoModal">Request Pricing</button>
+                    </div>
+                </div>
+                <!-- Pro Plan -->
+                <div class="col-lg-4">
+                    <div class="pricing-card popular">
+                        <div class="popular-badge">Most Popular</div>
+                        <div class="price-title">Pro Plan</div>
+                        <p class="text-muted">Complete control for medium-sized growing institutes.</p>
+                        <h4 class="fw-bold my-4 text-dark">Contact us</h4>
+                        <ul class="price-feature-list">
+                            <li><i class="fas fa-check"></i> Unlimited Students</li>
+                            <li><i class="fas fa-check"></i> All Core Features</li>
+                            <li><i class="fas fa-check"></i> Advanced Analytics</li>
+                            <li><i class="fas fa-check"></i> Priority Support</li>
+                        </ul>
+                        <button class="btn btn-primary w-100 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#demoModal">Request Pricing</button>
+                    </div>
+                </div>
+                <!-- Enterprise Plan -->
+                <div class="col-lg-4">
+                    <div class="pricing-card">
+                        <div class="price-title">Enterprise</div>
+                        <p class="text-muted">Custom solutions for large schools and multi-branch chains.</p>
+                        <h4 class="fw-bold my-4 text-dark">Contact us</h4>
+                        <ul class="price-feature-list">
+                            <li><i class="fas fa-check"></i> Multi-branch Support</li>
+                            <li><i class="fas fa-check"></i> Custom Features</li>
+                            <li><i class="fas fa-check"></i> Dedicated Manager</li>
+                            <li><i class="fas fa-check"></i> API Access</li>
+                        </ul>
+                        <button class="btn btn-outline-primary w-100 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#demoModal">Request Pricing</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dark Mode Showcase -->
+    <section class="py-5 bg-dark text-white overflow-hidden section">
+        <div class="container py-lg-5">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-5 mb-lg-0">
+                    <div class="badge bg-primary mb-3 px-3 py-2">User Experience</div>
+                    <h2 class="display-5 fw-bold mb-4">Work <span class="text-primary">Without Strain</span></h2>
+                    <p class="lead opacity-75 mb-4">Long working hours? No problem. The system is designed to keep your eyes comfortable and your focus sharp.</p>
+                    <div class="row g-3">
+                        <div class="col-6"><i class="fas fa-check-circle text-primary me-2"></i> Eye Comfort</div>
+                        <div class="col-6"><i class="fas fa-check-circle text-primary me-2"></i> Modern Look</div>
+                        <div class="col-6"><i class="fas fa-check-circle text-primary me-2"></i> High Contrast</div>
+                        <div class="col-6"><i class="fas fa-check-circle text-primary me-2"></i> Battery Saving</div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="position-relative">
+                        <div class="bg-primary position-absolute top-50 start-50 translate-middle rounded-circle" style="width: 400px; height: 400px; filter: blur(120px); opacity: 0.15;"></div>
+                        <img src="{% static 'public/img/dashboard-dark.png' %}" alt="Dark Mode Dashboard" class="img-fluid rounded-4 shadow-lg border border-secondary position-relative" style="z-index: 1; transform: scale(1.15); transform-origin: center;" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Testimonials Section -->
+    <section id="testimonials" class="bg-light section">
+        <div class="container">
+            <h2 class="section-title">What <span>Educators</span> Say</h2>
+            <div class="row g-4 mt-5">
+                <div class="col-md-6">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">“Earlier everything was manual. Now we can manage fees and students easily. It saves a lot of time.”</p>
+                        <div class="testimonial-author">
+                            <img src="https://i.pravatar.cc/150?u=1" class="author-img" alt="User">
+                            <div>
+                                <h6 class="mb-0">Coaching Center Owner</h6>
+                                <span class="small text-muted">Ahmedabad, India</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">“The dashboard gives a clear view of everything. We don’t need to check multiple registers anymore.”</p>
+                        <div class="testimonial-author">
+                            <img src="https://i.pravatar.cc/150?u=2" class="author-img" alt="User">
+                            <div>
+                                <h6 class="mb-0">School Administrator</h6>
+                                <span class="small text-muted">Pune, India</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Preview Section -->
+    <section id="faq" class="section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 text-center">
+                    <h2 class="section-title">Frequently Asked <span>Questions</span></h2>
+                    <p class="text-muted mb-5">Still unsure? Here are answers to the most common questions.</p>
+                    
+                    <div class="row g-4 text-start">
+                        <div class="col-md-6">
+                            <div class="p-4 bg-white rounded-4 border shadow-sm h-100">
+                                <h5 class="fw-bold mb-3">What is EduSuite IMS?</h5>
+                                <p class="text-muted">EduSuite IMS is a complete cloud-based Institute Management System designed to manage students, fees, attendance, and more.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-4 bg-white rounded-4 border shadow-sm h-100">
+                                <h5 class="fw-bold mb-3">Is my data secure?</h5>
+                                <p class="text-muted">Yes. Each institute’s data is completely isolated using advanced multi-tenant architecture. Your records are yours alone.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-5">
+                        <p class="text-muted">Still have questions? <a href="{% url 'public:faq' %}" class="text-primary fw-bold">View all FAQs</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. Final CTA Section -->
+    <section class="section text-white py-5" style="background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);">
+        <div class="container py-4 text-center">
+            <h2 class="display-5 fw-bold mb-3 text-white">Ready to Simplify Your Institute Management?</h2>
+            <p class="lead mb-5 opacity-75 text-white">Start your free trial or explore the demo instantly. No credit card required.</p>
+            
+            <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
+                <a href="{% url 'public:signup' %}" class="btn btn-light text-primary fw-bold px-4 py-3 rounded-pill shadow-sm">Start Free Trial</a>
+                <a href="{% url 'public:demo_login' %}" class="btn btn-outline-light fw-bold px-4 py-3 rounded-pill">Explore Demo</a>
+            </div>
+            
+            <p class="mt-4 smaller opacity-50">Join hundreds of institutes already running on EduSuite IMS.</p>
+        </div>
+    </section>
+
+    {% include "components/demo_modal.html" %}
+{% endblock %}

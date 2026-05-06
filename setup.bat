@@ -20,11 +20,19 @@ IF NOT EXIST ".env" (
     echo [3/4] Generating base environment configuration...
     copy .env.example .env >nul
 ) ELSE (
-    echo [3/4] Environment Config (.env) found.
+    echo [3/4] Environment Config .env found.
 )
 
 echo [4/4] Synchronizing Database Architecture...
 cd src
+echo - Checking for core architectural changes...
+python manage.py makemigrations core
+python manage.py migrate core
+python manage.py makemigrations public
+python manage.py migrate public
+echo - Synchronizing global data structures...
+python clean_db.py
+python clear_sessions.py
 python manage.py makemigrations
 python manage.py migrate
 echo.
@@ -32,11 +40,15 @@ echo.
 echo ===============================================
 echo ALL SYSTEMS GO! Starting the IMS Engine...
 echo ===============================================
-echo Your Institute application is now LIVE locally.
-echo Go to your web browser and open: 
-echo http://127.0.0.1:8000
+echo.
+echo 1. TO USE ON THIS COMPUTER:
+echo    Open: http://127.0.0.1:8080
+echo.
+echo 2. TO USE ON OTHER DEVICES (LAN):
+echo    Find your computer's IP address (e.g., 192.168.1.5)
+echo    and open: http://[YOUR-IP]:8080
 echo.
 echo (Do NOT close this command window. Press CTRL+C to stop the server)
 echo.
 
-python manage.py runserver 0.0.0.0:8000
+python manage.py runserver 0.0.0.0:8080

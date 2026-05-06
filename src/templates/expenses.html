@@ -1,0 +1,187 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Expenditure | EduSuite IMS{% endblock %}
+{% block page_title %}Expenditure Management{% endblock %}
+{% block nav_expenses %}active{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Stat Cards -->
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-danger text-white">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Total Expenses</h5>
+                <h2>₹<span class="sensitive-value" data-value="{{ total_expenses|default:'0' }}">{{ total_expenses|default:"0" }}</span></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success text-white">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Cash</h5>
+                <h2>₹<span class="sensitive-value" data-value="{{ cash_expenses|default:'0' }}">{{ cash_expenses|default:"0" }}</span></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info text-white">
+                <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Online</h5>
+                <h2>₹<span class="sensitive-value" data-value="{{ online_expenses|default:'0' }}">{{ online_expenses|default:"0" }}</span></h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning text-white">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="stat-info">
+                <h5>Categories</h5>
+                <h2>{{ categories.count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Expense Ledger</h5>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% include 'core/import_export_panel.html' with template_url='/import/expenditure/template/' upload_url='/import/expenditure/upload/' export_url='/export/expenditure/' module_name='Expenses' modal_id='expenses' field_hints='title,category_name,amount,date,vendor_name,payment_mode' %}
+            <div class="btn-group ms-2">
+                <a href="{% url 'expense_categories' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-tags me-1"></i> Add Category
+                </a>
+                <button class="btn btn-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                    <i class="fas fa-plus me-1"></i> Log Expense
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="expensesTable" class="table table-dark-header table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Date</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Vendor</th>
+                        <th>Mode</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in expenses %}
+                    <tr>
+                        <td class="ps-4 text-muted">{{ exp.date|date:"d M Y" }}</td>
+                        <td class="fw-medium">{{ exp.title }}</td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary border">
+                                {{ exp.category.name|default:"Uncategorized" }}
+                            </span>
+                        </td>
+                        <td class="fw-bold text-danger">₹<span class="sensitive-value" data-value="{{ exp.amount }}">{{ exp.amount }}</span></td>
+                        <td>{{ exp.vendor_name|default:"--" }}</td>
+                        <td>{{ exp.get_payment_mode_display }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'generic_edit' 'finance' 'expense' exp.id %}" class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'generic_delete' 'finance' 'expense' exp.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Log Expense Modal -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Expense</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" id="expenseForm">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Expense Title</label>
+                            <input type="text" name="title" class="form-control" placeholder="e.g. Monthly Electricity Bill" required>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <label class="form-label mb-0">Category</label>
+                                <a href="{% url 'expense_categories' %}" class="btn btn-outline-primary btn-sm rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width: 22px; height: 22px; font-size: 13px;" title="Add New Category">
+                                    <i class="fas fa-plus"></i>
+                                </a>
+                            </div>
+                            <select name="category" class="form-select">
+                                <option value="">-- Select Category --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Amount (₹)</label>
+                            <input type="number" step="0.01" name="amount" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date</label>
+                            <input type="date" name="date" class="form-control" value="{{ today|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Vendor Name</label>
+                            <input type="text" name="vendor_name" class="form-control" placeholder="Supplier or Shop name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Mode</label>
+                            <select name="payment_mode" class="form-select">
+                                <option value="CASH">Cash</option>
+                                <option value="ONLINE">Online (UPI/Card)</option>
+                                <option value="CHEQUE">Cheque/DD</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="expenseForm" class="btn btn-primary">Save Expense</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#expensesTable').DataTable({
+            responsive: true,
+            order: [[0, 'desc']]
+        });
+    });
+</script>
+{% endblock %}

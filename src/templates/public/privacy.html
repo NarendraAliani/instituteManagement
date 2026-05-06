@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Privacy Policy | EduSuite IMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .privacy-section {
+        padding: 120px 0 80px;
+        background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.03), transparent),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.03), transparent);
+    }
+    .privacy-card {
+        background: white;
+        padding: 60px;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .privacy-card h1 {
+        font-weight: 800;
+        color: var(--dark-bg);
+        margin-bottom: 0.5rem;
+    }
+    .privacy-card h2 {
+        font-weight: 700;
+        color: var(--dark-bg);
+        margin-top: 40px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+    .privacy-card h2::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 24px;
+        background: var(--primary-gradient);
+        margin-right: 15px;
+        border-radius: 2px;
+    }
+    .privacy-card h3 {
+        font-weight: 600;
+        color: var(--text-main);
+        margin-top: 25px;
+        font-size: 1.15rem;
+    }
+    .privacy-card p, .privacy-card li {
+        color: var(--text-muted);
+        line-height: 1.8;
+    }
+    .privacy-card ul {
+        padding-left: 20px;
+    }
+    .privacy-card li {
+        margin-bottom: 10px;
+    }
+    .last-updated {
+        color: var(--primary-color);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .contact-box {
+        background: var(--light-bg);
+        padding: 35px;
+        border-radius: 16px;
+        margin-top: 50px;
+        border-left: 5px solid var(--secondary-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="privacy-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="privacy-card">
+                    <span class="last-updated">Last Updated: May 01, 2026</span>
+                    <h1 class="mt-2">Privacy Policy</h1>
+                    <p class="lead text-muted mb-5">At EduSuite IMS, we value your trust and are committed to protecting your personal and professional data.</p>
+
+                    <section>
+                        <h2>1. Introduction</h2>
+                        <p>Welcome to <strong>EduSuite IMS</strong>, a cloud-based Software-as-a-Service (SaaS) platform operated by <strong>Pragati Computers (India)</strong> ("Company", "We", "Us", or "Our").</p>
+                        <p>This Privacy Policy describes how we collect, use, and protect information pertaining to educational institutes ("Institutes"), their staff, and their students. By using EduSuite IMS, you agree to the terms outlined in this policy.</p>
+                    </section>
+
+                    <section>
+                        <h2>2. Information We Collect</h2>
+                        <p>To provide a seamless management experience, we collect the following types of information:</p>
+                        
+                        <h3>a. Personal Information</h3>
+                        <ul>
+                            <li><strong>Institute Admins:</strong> Name, professional email address, phone number, and institute registration details.</li>
+                            <li><strong>Students & Staff:</strong> Data uploaded by the Institute (such as names, contact details, attendance, and fee records). The Institute acts as the Data Controller for this information.</li>
+                        </ul>
+
+                        <h3>b. Usage Data</h3>
+                        <p>We automatically collect information on how the Service is accessed, including IP addresses, browser types, device information, and timestamps of login activity to ensure system security and performance.</p>
+
+                        <h3>c. Cookies</h3>
+                        <p>We use essential session cookies to maintain your login state and analytics cookies to understand platform performance. You can disable cookies in your browser, but some features of the platform may stop functioning.</p>
+                    </section>
+
+                    <section>
+                        <h2>3. How We Use Your Data</h2>
+                        <p>We use the collected data for the following purposes:</p>
+                        <ul>
+                            <li>To provide, maintain, and improve the EduSuite IMS platform.</li>
+                            <li>To manage Institute accounts and process fee transactions.</li>
+                            <li>To send system alerts, updates, and administrative communications.</li>
+                            <li>To monitor for security threats, unauthorized access, or fraudulent activity.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>4. Data Sharing & Disclosure</h2>
+                        <p><strong>We do not sell your data to third parties.</strong> Data is shared only under the following circumstances:</p>
+                        <ul>
+                            <li><strong>With Institute Admins:</strong> Student and staff data is accessible only to the authorized administrators of the respective institute.</li>
+                            <li><strong>Service Providers:</strong> We use trusted third-party providers for cloud hosting (e.g., AWS/DigitalOcean) and communication services.</li>
+                            <li><strong>Legal Compliance:</strong> If required by Indian law or in response to valid requests by public authorities.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>5. Data Security</h2>
+                        <p>We implement enterprise-grade security measures to protect your data:</p>
+                        <ul>
+                            <li><strong>Encryption:</strong> All data transmitted is encrypted using HTTPS/TLS protocols.</li>
+                            <li><strong>Multi-Tenancy Isolation:</strong> Each institute's data is logically isolated at the database level to prevent cross-tenant access.</li>
+                            <li><strong>Role-Based Access:</strong> Access to data within an institute is restricted based on user roles defined by the administrator.</li>
+                            <li><strong>Audit Logging:</strong> All critical actions (creation, deletion, login) are logged for security auditing.</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h2>6. Data Retention</h2>
+                        <p>We retain your data as long as your Institute's account is active or as needed to provide services. Upon termination of service, data is archived for a period of 30 days before permanent deletion, unless a longer retention period is required by law.</p>
+                    </section>
+
+                    <section>
+                        <h2>7. Your Rights</h2>
+                        <p>Users have the right to access, update, or request the deletion of their personal information. Students and staff should contact their respective Institute Admin for such requests, as the Institute controls the primary data records.</p>
+                    </section>
+
+                    <section>
+                        <h2>8. Children's Privacy</h2>
+                        <p>EduSuite IMS is used by institutes to manage student data, which may include minors. Pragati Computers acts as a <strong>Data Processor</strong>. Institutes are responsible for obtaining parental consent where required under applicable laws before uploading minor data to the platform.</p>
+                    </section>
+
+                    <section>
+                        <h2>9. Updates to This Policy</h2>
+                        <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date at the top.</p>
+                    </section>
+
+                    <div class="contact-box">
+                        <h2 class="mt-0">10. Contact Us</h2>
+                        <p>If you have any questions about this Privacy Policy, please contact the Pragati Computers support team at:</p>
+                        <p class="mb-0"><strong>Email:</strong> <a href="mailto:support@edusuiteims.com" class="text-primary fw-bold text-decoration-none">support@edusuiteims.com</a></p>
+                        <p><strong>Office:</strong> Pragati Computers, India</p>
+                    </div>
+
+                    <div class="mt-5 text-center">
+                        <a href="{% url 'public:home' %}" class="btn btn-outline-primary px-5">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
