@@ -9,29 +9,29 @@
 <div class="import-export-bar d-flex align-items-center gap-2 flex-wrap">
     {# ── Download Template ── #}
     <a href="{{ template_url }}"
-       class="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
+       class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-center gap-2"
        title="Download CSV template for {{ module_name }}">
         <i class="fas fa-file-csv"></i>
-        <span class="d-none d-md-inline">Download Template</span>
+        <span>Download Template</span>
     </a>
 
     {# ── Export All ── #}
     {% if export_url %}
     <a href="{{ export_url }}"
-       class="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+       class="btn btn-sm btn-outline-info d-flex align-items-center justify-content-center gap-2"
        title="Export all {{ module_name }} to CSV">
         <i class="fas fa-file-export"></i>
-        <span class="d-none d-md-inline">Export All</span>
+        <span>Export All</span>
     </a>
     {% endif %}
 
     {# ── Upload Button (triggers hidden modal) ── #}
     <button type="button"
-            class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+            class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center gap-2"
             data-bs-toggle="modal"
             data-bs-target="#importModal_{{ modal_id }}">
         <i class="fas fa-upload"></i>
-        <span class="d-none d-md-inline">Import CSV</span>
+        <span>Import CSV</span>
     </button>
 </div>
 

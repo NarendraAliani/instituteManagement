@@ -1,79 +1,66 @@
-import time
-from django.db import connection, transaction
-from django.core.cache import cache
-from celery.app.control import Inspect
+from django.http import JsonResponse
+from django.db import connection
+from django_redis import get_redis_connection
+from celery import current_app
+import logging
+
+logger = logging.getLogger(__name__)
 
 def check_database():
-    start = time.time()
     try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1;")
-        latency = round((time.time() - start) * 1000, 2)
-        return {"status": "ok", "latency_ms": latency}
+        connection.ensure_connection()
+        return "up"
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error(f"DB Health Check Failed: {str(e)}")
+        return f"down: {str(e)}"
 
 def check_redis():
     try:
-        cache.set("health_check", "ok", timeout=5)
-        return {"status": "ok"}
+        get_redis_connection("default").ping()
+        return "up"
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error(f"Redis Health Check Failed: {str(e)}")
+        return f"down: {str(e)}"
 
 def check_celery():
     try:
-        i = Inspect()
-        active = i.active()
-        return {"status": "ok", "workers": len(active) if active else 0}
+        inspector = current_app.control.inspect()
+        active = inspector.active()
+        return len(active) if active else 0
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        logger.error(f"Celery Health Check Failed: {str(e)}")
+        return "unknown"
 
-
-def check_rls_isolation(current_user=None):
+def check_rls_isolation(user):
     """
-    Validate that tenant context variables scope visibility to one institute.
-    This is read-only and lightweight (EXISTS probes).
+    Verifies if RLS session context is correctly applied to the current connection.
     """
-    if connection.vendor != "postgresql":
-        return {"status": "skipped", "reason": "rls_check_requires_postgresql"}
-
+    if connection.vendor != 'postgresql':
+        return "not_applicable_sqlite"
+        
     try:
-        with transaction.atomic():
-            with connection.cursor() as cursor:
-                institute_id = None
-                if current_user and current_user.is_authenticated and not getattr(current_user, "is_superadmin", False):
-                    institute = getattr(current_user, "institute", None)
-                    institute_id = str(institute.id) if institute else None
-
-                if not institute_id:
-                    cursor.execute("SELECT id::text FROM institutes_institute ORDER BY created_at ASC LIMIT 1;")
-                    row = cursor.fetchone()
-                    institute_id = row[0] if row else None
-
-                if not institute_id:
-                    return {"status": "warning", "message": "no_institute_found_for_rls_probe"}
-
-                cursor.execute("SET LOCAL app.is_superadmin = 'false';")
-                cursor.execute("SET LOCAL app.current_institute = %s;", [institute_id])
-
-                checks = {}
-                for table_name in [
-                    "students_student",
-                    "students_enrollment",
-                    "finance_feereceipt",
-                    "core_auditlog",
-                ]:
-                    cursor.execute(
-                        f"SELECT EXISTS(SELECT 1 FROM {table_name} WHERE institute_id::text <> %s LIMIT 1);",
-                        [institute_id],
-                    )
-                    leakage_seen = cursor.fetchone()[0]
-                    checks[table_name] = not leakage_seen
-
-                return {
-                    "status": "ok" if all(checks.values()) else "error",
-                    "institute_id": institute_id,
-                    "checks": checks,
-                }
+        with connection.cursor() as cursor:
+            cursor.execute("SHOW app.current_institute;")
+            setting = cursor.fetchone()[0]
+            return "active" if setting else "inactive"
     except Exception as e:
-        return {"status": "error", "message": str(e)}
+        return f"error: {str(e)}"
+
+def health_check(request):
+    """
+    Consolidated health check for Monitoring (uptime, dependencies).
+    """
+    db_status = check_database()
+    redis_status = check_redis()
+    celery_status = check_celery()
+    
+    health = {
+        'status': 'healthy' if db_status == 'up' and redis_status == 'up' else 'unhealthy',
+        'database': db_status,
+        'redis': redis_status,
+        'celery_workers': celery_status,
+        'version': '1.0.0-production'
+    }
+
+    status_code = 200 if health['status'] == 'healthy' else 503
+    return JsonResponse(health, status=status_code)

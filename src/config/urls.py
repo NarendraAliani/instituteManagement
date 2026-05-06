@@ -37,10 +37,10 @@ from core.import_export import (
     FacultyExportView, CategoryExportView,
 )
 
-from api.v1.health_views import public_health
+from core.health import health_check
 
 urlpatterns = [
-    path('healthz/', public_health, name='public_health'),
+    path('health/', health_check, name='health_check'),
     path('admin/', admin.site.urls),
     
     # Auth
@@ -49,6 +49,10 @@ urlpatterns = [
 
     # Public Landing Page
     path('', include('public.urls')),
+    
+    # PWA Routes
+    path('sw.js', TemplateView.as_view(template_name='sw.js', content_type='application/javascript'), name='sw'),
+    path('offline.html', TemplateView.as_view(template_name='offline.html'), name='offline'),
     
     path('action/edit/<str:app_label>/<str:model_name>/<str:pk>/', GenericEditView.as_view(), name='generic_edit'),
     path('action/delete/<str:app_label>/<str:model_name>/<str:pk>/', GenericDeleteView.as_view(), name='generic_delete'),
@@ -89,6 +93,7 @@ urlpatterns = [
     path('data_management.html', DataManagementView.as_view(), name='data_management'),
     
     # API Endpoints
+    path('communications/', include('communications.urls')),
     path('api/v1/', include('api.v1.urls')),
     path('api/enquiry/webhook/<str:secret_key>/', EnquiryWebhookView.as_view(), name='enquiry_webhook'),
 

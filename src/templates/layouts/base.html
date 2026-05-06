@@ -2,7 +2,16 @@
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- PWA / Mobile Web App Meta Tags -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="EduSuite">
+    <meta name="theme-color" content="#4f46e5">
+    
+    <!-- PWA Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="https://ui-avatars.com/api/?name=ES&background=4f46e5&color=fff&size=192">
     <title>{% block title %}IMS Dashboard{% endblock %}</title>
     
     <!-- Google Fonts: Inter -->
@@ -24,10 +33,51 @@
     <link rel="stylesheet" href="/static/css/style.css">
     
     {% block extra_css %}{% endblock %}
+    
+    <!-- PWA Splash Loader CSS -->
+    <style>
+        #pwa-splash {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #4f46e5;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease-out;
+        }
+        #pwa-splash.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #pwa-splash img {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+        #pwa-splash h2 {
+            color: white;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-light">
+    <!-- PWA Splash Screen -->
+    <div id="pwa-splash">
+        <img src="https://ui-avatars.com/api/?name=ES&background=fff&color=4f46e5&size=192" alt="EduSuite">
+        <h2>EduSuite</h2>
+    </div>
 
-    <!-- Sidebar -->
+    <!-- Sidebar Overlay for Mobile -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <i class="fa-solid fa-graduation-cap me-2 text-white"></i>
@@ -285,6 +335,31 @@
         <footer class="mt-auto py-3 text-center text-muted" style="border-top: 1px solid var(--border-color);">
             <small>&copy; 2026 EduSuite IMS. All rights reserved.</small>
         </footer>
+
+        <!-- Phase 2: Mobile Bottom Quick Actions -->
+        <nav class="mobile-bottom-nav d-md-none">
+            <a href="/dashboard.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/students.html" class="nav-item">
+                <i class="fas fa-user-graduate"></i>
+                <span>Students</span>
+            </a>
+            <div class="nav-item action-btn-wrapper">
+                <a href="/students.html" class="btn btn-primary action-btn shadow" onclick="if(window.location.pathname==='/students.html'){ document.querySelector('[data-bs-target=\'#addStudentModal\']').click(); return false; }">
+                    <i class="fas fa-plus"></i>
+                </a>
+            </div>
+            <a href="/fees.html" class="nav-item">
+                <i class="fas fa-rupee-sign"></i>
+                <span>Fees</span>
+            </a>
+            <a href="#" class="nav-item" onclick="document.getElementById('sidebarToggle').click(); return false;">
+                <i class="fas fa-bars"></i>
+                <span>Menu</span>
+            </a>
+        </nav>
     </div>
 
     <!-- Core Scripts -->
@@ -479,5 +554,32 @@
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     </script>
     {% block extra_js %}{% endblock %}
+
+    <!-- PWA Logic (Service Worker & Splash) -->
+    <script>
+        // Remove splash screen when page is fully loaded
+        window.addEventListener('load', () => {
+            const splash = document.getElementById('pwa-splash');
+            if (splash) {
+                setTimeout(() => {
+                    splash.classList.add('fade-out');
+                    setTimeout(() => splash.remove(), 400); // Remove from DOM after transition
+                }, 300); // Minimum view time
+            }
+        });
+
+        // Register Service Worker for Offline & Cache Support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('PWA ServiceWorker registered successfully with scope: ', registration.scope);
+                    })
+                    .catch(err => {
+                        console.error('PWA ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
 </body>
 </html>

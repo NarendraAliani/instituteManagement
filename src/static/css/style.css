@@ -932,3 +932,217 @@ body {
 [data-theme="dark"] .trial-card.highlight {
   background: linear-gradient(to bottom right, #1a1a1a, #25101a);
 }
+
+/* ==========================================================================
+   Phase 2: Mobile-First Responsive Architecture
+   ========================================================================== */
+
+/* 1. Sidebar & Overlay (Mobile Navigation) */
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(3px);
+}
+
+.sidebar-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 991.98px) {
+  /* Sidebar off-canvas for mobile */
+  .sidebar {
+    transform: translateX(-100%);
+    width: 280px; /* Slightly wider on mobile for touch targets */
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  /* Main wrapper takes full width on mobile */
+  .main-wrapper {
+    margin-left: 0 !important;
+  }
+  
+  .sidebar.collapsed ~ .main-wrapper {
+    margin-left: 0;
+  }
+
+  /* Top Header Adjustments */
+  .top-header {
+    padding: 0 1rem;
+  }
+  
+  /* Content Area */
+  .content-area {
+    padding: 1rem;
+  }
+}
+
+/* 2. Responsive Cards & Forms */
+@media (max-width: 767.98px) {
+  /* Stack card bodies better */
+  .card-body {
+    padding: 1.25rem;
+  }
+  
+  .card-header {
+    padding: 1rem 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  /* Make header actions full width on small screens */
+  .card-header .btn, 
+  .card-header .header-actions {
+    width: 100%;
+  }
+  
+  /* Touch-friendly inputs */
+  .form-control, .form-select, .btn {
+    min-height: 44px; /* Apple Human Interface Guidelines minimum touch target */
+  }
+}
+
+/* 3. Responsive DataTables */
+/* Ensure tables don't break layout on mobile */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.98px) {
+  .dataTables_wrapper .row {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .dataTables_wrapper .col-sm-12.col-md-6 {
+    width: 100%;
+    text-align: left !important;
+  }
+  
+  .dataTables_length select, .dataTables_filter input {
+    width: 100%;
+    margin-left: 0 !important;
+    margin-top: 0.5rem;
+  }
+  
+  .dt-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  
+  .dt-buttons .btn {
+    width: 100%;
+    margin: 0 !important;
+  }
+}
+
+/* 4. Touch Utilities & Quick Actions */
+.mobile-fab {
+  display: none;
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  color: white;
+  text-align: center;
+  line-height: 56px;
+  font-size: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  z-index: 990;
+  transition: transform 0.2s;
+}
+
+.mobile-fab:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 767.98px) {
+  .mobile-fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Prevent content from being hidden behind bottom nav */
+  .main-wrapper {
+    padding-bottom: 70px;
+  }
+}
+
+/* 5. Mobile Bottom Quick Actions */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 65px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 998;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobile-bottom-nav .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 500;
+  transition: color 0.2s;
+  flex: 1;
+}
+
+.mobile-bottom-nav .nav-item i {
+  font-size: 1.25rem;
+  margin-bottom: 0.2rem;
+}
+
+.mobile-bottom-nav .nav-item:hover,
+.mobile-bottom-nav .nav-item:active {
+  color: var(--primary-color);
+}
+
+.mobile-bottom-nav .action-btn-wrapper {
+  transform: translateY(-15px);
+}
+
+.mobile-bottom-nav .action-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+[data-theme="dark"] .mobile-bottom-nav {
+  background-color: #1a1a1a;
+  border-top-color: #333;
+}

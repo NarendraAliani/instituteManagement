@@ -1,0 +1,166 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}Communications Dashboard | EduSuite IMS{% endblock %}
+{% block page_title %}WhatsApp Communication Engine{% endblock %}
+{% block nav_communications %}active{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Metrics -->
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100 border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Total Processed</h6>
+                <h2 class="mb-0">{{ metrics.total }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100 border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Delivered</h6>
+                <h2 class="mb-0">{{ metrics.delivered }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100 border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Sent (Pending Delivery)</h6>
+                <h2 class="mb-0">{{ metrics.sent }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white h-100 border-0">
+            <div class="card-body">
+                <h6 class="card-title text-white-50">Failed</h6>
+                <h2 class="mb-0">{{ metrics.failed }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Settings and Templates -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Provider Configuration</h6>
+                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#providerModal">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                {% if provider %}
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-success me-2">Active</span>
+                    <span class="fw-bold">{{ provider.get_provider_type_display }}</span>
+                </div>
+                <small class="text-muted">Sender ID: {{ provider.phone_number_id }}</small>
+                {% else %}
+                <div class="alert alert-warning mb-0">
+                    <i class="fas fa-exclamation-triangle me-1"></i> No active WhatsApp provider configured.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Message Templates</h6>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addTemplateModal">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for t in templates %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-medium">{{ t.name }}</div>
+                        <small class="text-muted">{{ t.get_template_type_display }}</small>
+                    </div>
+                    <span class="badge bg-secondary">{{ t.external_template_id|default:"Custom" }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted text-center py-3">No templates configured</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Column: Logs -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Communication Logs</h5>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#manualBroadcastModal">
+                    <i class="fas fa-paper-plane me-1"></i> New Broadcast
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-dark-header w-100" id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Phone</th>
+                                <th>Message Snippet</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.recipient_name }}</td>
+                                <td>{{ log.phone_number }}</td>
+                                <td><small class="text-muted text-truncate d-inline-block" style="max-width: 150px;">{{ log.message_body }}</small></td>
+                                <td>
+                                    {% if log.status == 'DELIVERED' or log.status == 'READ' %}
+                                        <span class="badge bg-success">{{ log.status }}</span>
+                                    {% elif log.status == 'SENT' %}
+                                        <span class="badge bg-info">{{ log.status }}</span>
+                                    {% elif log.status == 'FAILED' %}
+                                        <span class="badge bg-danger" title="{{ log.error_message }}">{{ log.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ log.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><small>{{ log.created_at|date:"d M H:i" }}</small></td>
+                                <td>
+                                    {% if log.status == 'FAILED' %}
+                                    <button class="btn btn-sm btn-outline-warning" title="Retry">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No communication logs found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        if ($('#logsTable tbody tr').length > 0 && !$('#logsTable tbody tr td').hasClass('text-center')) {
+            $('#logsTable').DataTable({
+                "pageLength": 10,
+                "ordering": false
+            });
+        }
+    });
+</script>
+{% endblock %}

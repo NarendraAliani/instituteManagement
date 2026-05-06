@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     'students',
     'finance',
     'public',
+    'communications',
 ]
 
 # ─── Middleware Stack ────────────────────────────────────────────────────────
