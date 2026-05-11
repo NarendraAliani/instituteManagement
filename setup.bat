@@ -25,16 +25,27 @@ IF NOT EXIST ".env" (
 
 echo [4/4] Synchronizing Database Architecture...
 cd src
+
+echo - Cleaning up old conflicting migration files...
+if exist core\migrations\0002_postgresql_rls_hardening.py del core\migrations\0002_postgresql_rls_hardening.py
+if exist core\migrations\__pycache__\0002_postgresql_rls_hardening*.pyc del core\migrations\__pycache__\0002_postgresql_rls_hardening*.pyc
+
+echo - Resolving any migration conflicts...
+python manage.py makemigrations --merge --noinput
 echo - Checking for core architectural changes...
-python manage.py makemigrations core
-python manage.py migrate core
-python manage.py makemigrations public
-python manage.py migrate public
+python manage.py makemigrations core --noinput
+python manage.py migrate core --noinput
+python manage.py makemigrations public --noinput
+python manage.py migrate public --noinput
+python manage.py makemigrations institutes --noinput
+python manage.py migrate institutes --noinput
+python manage.py makemigrations finance --noinput
+python manage.py migrate finance --noinput
 echo - Synchronizing global data structures...
 python clean_db.py
 python clear_sessions.py
-python manage.py makemigrations
-python manage.py migrate
+python manage.py makemigrations --noinput
+python manage.py migrate --noinput
 echo.
 
 echo ===============================================

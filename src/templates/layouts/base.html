@@ -195,6 +195,11 @@
                         <i class="fas fa-history"></i> <span>Audit Logs</span>
                     </a>
                 </div>
+                <div class="nav-item">
+                    <a class="nav-link {% if request.path == '/promotions.html' %}active{% endif %}" href="/promotions.html">
+                        <i class="fas fa-tags"></i> <span>Promotions</span>
+                    </a>
+                </div>
                 {% endif %}
                 <div class="nav-item">
                     <a class="nav-link {% block nav_system_notifications %}{% endblock %}" href="/system-notifications.html">
@@ -256,7 +261,11 @@
                             </div>
                         </li>
                         <li><a class="dropdown-item" href="{% url 'generic_edit' 'accounts' 'user' request.user.id %}"><i class="fas fa-user-circle me-2"></i> Profile</a></li>
+                        {% if request.user.is_superadmin %}
+                        <li><a class="dropdown-item" href="{% url 'superadmin_settings' %}"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                        {% else %}
                         <li><a class="dropdown-item" href="{% url 'institute_settings' %}"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                        {% endif %}
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="post" action="{% url 'logout' %}" class="m-0 p-0">

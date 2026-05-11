@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block page_title %}SuperAdmin Settings{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3"><i class="fas fa-credit-card me-2 text-success"></i>SaaS Billing Gateway (Razorpay)</h5>
+      <p class="text-muted small mb-4">Global Razorpay configuration used for SaaS subscriptions (SuperAdmin scope).</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Razorpay Key ID</label>
+            <input type="text" name="razorpay_key_id" class="form-control" value="{{ gateway_cfg.key_id|default:'' }}" placeholder="rzp_live_...">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Razorpay Key Secret</label>
+            <input type="password" name="razorpay_key_secret" class="form-control" value="{{ gateway_cfg.key_secret|default:'' }}" placeholder="••••••••••••">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Razorpay Webhook Secret</label>
+            <input type="password" name="razorpay_webhook_secret" class="form-control" value="{{ gateway_cfg.webhook_secret|default:'' }}" placeholder="••••••••••••">
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary-custom">
+            <i class="fas fa-save me-2"></i>Save Settings
+          </button>
+        </div>
+      </form>
+
+      <hr class="my-4">
+      <div class="alert alert-info border-0">
+        <div class="fw-bold mb-1">Note</div>
+        <div class="small opacity-75">
+          Institute-level Razorpay credentials are configured by each Institute Admin in Institute Settings.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

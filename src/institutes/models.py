@@ -20,20 +20,26 @@ class Institute(models.Model):
     signature = models.ImageField(upload_to='institutes/signatures/', null=True, blank=True)
     
     # Notification Config
-    telegram_bot_token = models.CharField(max_length=255, null=True, blank=True)
+    telegram_bot_token = encrypt(models.CharField(max_length=255, null=True, blank=True))
     telegram_chat_id = models.CharField(max_length=100, null=True, blank=True)
     
     smtp_host = models.CharField(max_length=255, null=True, blank=True)
     smtp_port = models.IntegerField(null=True, blank=True)
     smtp_user = models.CharField(max_length=255, null=True, blank=True)
-    smtp_password = models.CharField(max_length=255, null=True, blank=True)
+    smtp_password = encrypt(models.CharField(max_length=255, null=True, blank=True))
     
     # Google Form Enquiry Integration
-    google_form_webhook_secret = models.CharField(
+    google_form_webhook_secret = encrypt(models.CharField(
         max_length=100, null=True, blank=True,
         help_text="Secret key used to authenticate incoming Google Form webhooks"
-    )
-    
+    ))
+
+    # Razorpay Config
+    razorpay_key_id = models.CharField(max_length=255, null=True, blank=True)
+    razorpay_key_secret = encrypt(models.CharField(max_length=255, null=True, blank=True))
+    razorpay_webhook_secret = encrypt(models.CharField(max_length=255, null=True, blank=True))
+    is_online_payment_enabled = models.BooleanField(default=False)
+
     is_active = models.BooleanField(default=True)
     is_trial = models.BooleanField(default=True)
     trial_end_date = models.DateTimeField(null=True, blank=True)
@@ -208,6 +214,123 @@ class BillingTransaction(BaseTenantModel):
 
     def __str__(self):
         return f"{self.institute.name} - {self.reference_id} - {self.get_status_display()}"
+
+
+class BillingOrderIntent(BaseTenantModel):
+    """
+    Canonical source of truth for a SaaS billing checkout attempt.
+
+    Stores the payable amount (after coupon), plan/subscription linkage, and Razorpay order id.
+    Webhook processing MUST validate against this record.
+    """
+
+    class Status(models.TextChoices):
+        CREATED = "CREATED", "Created"
+        ORDER_CREATED = "ORDER_CREATED", "Razorpay Order Created"
+        PAID = "PAID", "Paid"
+        FAILED = "FAILED", "Failed"
+        EXPIRED = "EXPIRED", "Expired"
+
+    subscription = models.ForeignKey(
+        Subscription,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="billing_intents",
+    )
+    plan_name = models.CharField(max_length=20, choices=Subscription.PlanName.choices)
+    currency = models.CharField(max_length=10, default="INR")
+
+    base_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    payable_amount = models.DecimalField(max_digits=12, decimal_places=2)
+
+    promo_redemption = models.ForeignKey(
+        "promotions.PromoRedemption",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="billing_intents",
+    )
+    promo_code = models.CharField(max_length=32, blank=True, default="")
+
+    razorpay_order_id = models.CharField(max_length=100, blank=True, default="", db_index=True)
+    razorpay_payment_id = models.CharField(max_length=100, blank=True, default="", db_index=True)
+
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.CREATED)
+    failure_reason = models.TextField(blank=True, default="")
+
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["razorpay_order_id", "institute"],
+                condition=~Q(razorpay_order_id=""),
+                name="unique_intent_order_id_per_institute",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.institute_id}:{self.plan_name}:{self.status}"
+
+
+class BillingWebhookEvent(BaseTenantModel):
+    """
+    Idempotency + replay protection for SaaS billing webhooks.
+    """
+    provider = models.CharField(max_length=50, default="razorpay")
+    event_key = models.CharField(max_length=128)
+    razorpay_order_id = models.CharField(max_length=100, blank=True, default="")
+    razorpay_payment_id = models.CharField(max_length=100, blank=True, default="")
+    signature = models.CharField(max_length=255, blank=True, default="")
+    payload = models.JSONField(default=dict, blank=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["institute", "provider", "event_key"],
+                name="unique_billing_webhook_event_per_institute",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.provider}:{self.event_key}"
+
+
+class BillingEventLedger(BaseTenantModel):
+    """
+    Immutable append-only billing event log (enterprise ledger).
+    """
+
+    class EventType(models.TextChoices):
+        ORDER_CREATED = "ORDER_CREATED", "Order Created"
+        PAYMENT_CAPTURED = "PAYMENT_CAPTURED", "Payment Captured"
+        PAYMENT_FAILED = "PAYMENT_FAILED", "Payment Failed"
+        COUPON_APPLIED = "COUPON_APPLIED", "Coupon Applied"
+        COUPON_REDEEMED = "COUPON_REDEEMED", "Coupon Redeemed"
+        SUBSCRIPTION_ACTIVATED = "SUBSCRIPTION_ACTIVATED", "Subscription Activated"
+        SUBSCRIPTION_SUSPENDED = "SUBSCRIPTION_SUSPENDED", "Subscription Suspended"
+        INVOICE_GENERATED = "INVOICE_GENERATED", "Invoice Generated"
+        REFUND_CREATED = "REFUND_CREATED", "Refund Created"
+
+    event_type = models.CharField(max_length=50, choices=EventType.choices)
+    intent = models.ForeignKey(BillingOrderIntent, on_delete=models.SET_NULL, null=True, blank=True, related_name="ledger_events")
+    subscription = models.ForeignKey(Subscription, on_delete=models.SET_NULL, null=True, blank=True, related_name="ledger_events")
+    billing_tx = models.ForeignKey(BillingTransaction, on_delete=models.SET_NULL, null=True, blank=True, related_name="ledger_events")
+
+    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=10, default="INR")
+    metadata = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.event_type
 
 
 class PaymentGatewayConfig(models.Model):

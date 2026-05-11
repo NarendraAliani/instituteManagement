@@ -11,7 +11,9 @@ from django import forms
 from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Sum
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from core.permissions import role_required
+import time
 
 from students.models import Student, Enquiry, Enrollment, Certificate, EnquiryFollowUp, Attendance
 from academics.models import Batch, Course, Faculty
@@ -20,6 +22,14 @@ from institutes.models import Institute
 from public.models import Lead
 import datetime
 import json
+
+from django.contrib.auth.decorators import user_passes_test
+from django.core.cache import cache
+from django.db import connection
+from django.utils.decorators import method_decorator
+
+from institutes.models import PaymentGatewayConfig
+from institutes.utils import get_active_gateway_config
 
 @ratelimit(key='ip', rate='10/m', block=True)
 def login(request):
@@ -38,6 +48,94 @@ def login(request):
             messages.error(request, "Invalid username or password.")
             
     return render(request, 'login.html')
+
+
+@login_required
+@user_passes_test(lambda u: getattr(u, "is_superadmin", False))
+def verify_production_integrity(request):
+    """
+    Lightweight production integrity check endpoint for SuperAdmin.
+
+    NOTE: Keep this fast and dependency-safe so it can run during setup and
+    while the system is degraded. For deeper checks use the management command
+    `python manage.py audit_system`.
+    """
+    result = {
+        "database": False,
+        "redis": False,
+        "rls": "not_applicable_sqlite",
+    }
+
+    # Database connectivity
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        result["database"] = True
+    except Exception:
+        result["database"] = False
+
+    # Redis/cache connectivity (best-effort)
+    try:
+        cache.set("integrity_ping", "1", 5)
+        result["redis"] = cache.get("integrity_ping") == "1"
+    except Exception:
+        result["redis"] = False
+
+    # RLS session context visibility (PostgreSQL only)
+    if connection.vendor == "postgresql":
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SHOW app.current_institute;")
+                setting = cursor.fetchone()[0]
+            result["rls"] = "active" if setting else "inactive"
+        except Exception as exc:
+            result["rls"] = f"error:{exc.__class__.__name__}"
+
+    ok = bool(result["database"] and result["redis"])
+    return JsonResponse(
+        {"status": "ok" if ok else "degraded", "checks": result},
+        status=200 if ok else 503,
+    )
+
+
+@method_decorator(user_passes_test(lambda u: getattr(u, "is_superadmin", False)), name="dispatch")
+class SuperAdminSettingsView(LoginRequiredMixin, TemplateView):
+    template_name = "superadmin_settings.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        cfg = get_active_gateway_config("razorpay")
+        ctx["gateway_cfg"] = cfg
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        gateway_name = "razorpay"
+        key_id = (request.POST.get("razorpay_key_id") or "").strip()
+        key_secret = (request.POST.get("razorpay_key_secret") or "").strip()
+        webhook_secret = (request.POST.get("razorpay_webhook_secret") or "").strip()
+
+        cfg = get_active_gateway_config(gateway_name)
+        if not cfg:
+            cfg = PaymentGatewayConfig.objects.create(
+                gateway_name=gateway_name,
+                institute=None,
+                key_id=key_id or "missing",
+                key_secret=key_secret or "missing",
+                webhook_secret=webhook_secret or "missing",
+                is_active=True,
+            )
+        else:
+            # Only overwrite secrets when provided (avoid blanking).
+            if key_id:
+                cfg.key_id = key_id
+            if key_secret:
+                cfg.key_secret = key_secret
+            if webhook_secret:
+                cfg.webhook_secret = webhook_secret
+            cfg.save(update_fields=["key_id", "key_secret", "webhook_secret", "updated_at"])
+
+        messages.success(request, "SuperAdmin payment settings updated.")
+        return redirect("superadmin_settings")
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'

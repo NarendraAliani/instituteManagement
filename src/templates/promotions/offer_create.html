@@ -1,0 +1,60 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}New Offer{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="card border-0 shadow-sm" style="max-width: 900px;">
+    <div class="card-body">
+      <h5 class="mb-3">Create Offer</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">Name</label>
+            <input class="form-control" name="name" placeholder="e.g. LAUNCH25" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Discount Type</label>
+            <select class="form-select" name="discount_type" required>
+              <option value="PERCENT">Percentage</option>
+              <option value="FLAT">Flat Amount</option>
+              <option value="TRIAL_EXTEND_DAYS">Trial Extension (Days)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Offer Start</label>
+            <input class="form-control" type="datetime-local" name="starts_at">
+            <div class="form-text">Optional. If empty, offer starts immediately.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Offer End</label>
+            <input class="form-control" type="datetime-local" name="ends_at">
+            <div class="form-text">Optional. If empty, offer never expires.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Percent Off</label>
+            <input class="form-control" name="percent_off" placeholder="25">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Flat Off Amount</label>
+            <input class="form-control" name="flat_off_amount" placeholder="500">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Trial Extend Days</label>
+            <input class="form-control" name="trial_extend_days" placeholder="7">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Allowed Plan Names (comma-separated)</label>
+            <input class="form-control" name="allowed_plan_names" placeholder="BASIC,PRO,ENTERPRISE">
+          </div>
+        </div>
+        <div class="mt-4">
+          <button class="btn btn-primary-custom" type="submit"><i class="fas fa-save me-2"></i>Create</button>
+          <a class="btn btn-outline-secondary" href="{% url 'promo_dashboard' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

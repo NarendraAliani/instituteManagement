@@ -7,7 +7,7 @@ from django.shortcuts import redirect
 from core.views import (
     DashboardView, GenericEditView, GenericDeleteView, NotificationView, 
     AuditLogListView, DataManagementView, SuggestionView, SystemNotificationView,
-    clear_notifications
+    clear_notifications, verify_production_integrity, SuperAdminSettingsView
 )
 from institutes.views import (
     InstituteListView,
@@ -24,7 +24,11 @@ from students.views import (
     IDCardListView, IDCardPDFView, CertificateListView, CertificatePDFView, CertificatePreviewView,
     EnquiryListView, EnquiryWebhookView
 )
-from finance.views import EnrollmentFeeView, ReceiptListView, ReceiptPDFView, ExpenseListView, ExpenseCategoryListView
+from finance.views import (
+    EnrollmentFeeView, ReceiptListView, ReceiptPDFView, ExpenseListView, 
+    ExpenseCategoryListView, PaymentDashboardView
+)
+from finance.views_razorpay import create_razorpay_order, verify_razorpay_payment
 from core.import_export import (
     StudentTemplateDownloadView, StudentImportView, StudentExportView,
     EnquiryTemplateDownloadView, EnquiryImportView, EnquiryExportView,
@@ -38,6 +42,7 @@ from core.import_export import (
 )
 
 from core.health import health_check
+from promotions import urls as promo_urls
 
 urlpatterns = [
     path('health/', health_check, name='health_check'),
@@ -80,6 +85,7 @@ urlpatterns = [
     path('receipt/pdf/<int:pk>/', ReceiptPDFView.as_view(), name='receipt_pdf'),
     path('attendance.html', AttendanceListView.as_view(), name='attendance'),
     path('faculty.html', FacultyListView.as_view(), name='faculty'),
+    path('payment_dashboard.html', PaymentDashboardView.as_view(), name='payment_dashboard'),
     path('idcards.html', IDCardListView.as_view(), name='idcards'),
     path('idcard/pdf/<int:pk>/', IDCardPDFView.as_view(), name='idcard_pdf'),
     path('certificates.html', CertificateListView.as_view(), name='certificates'),
@@ -91,10 +97,18 @@ urlpatterns = [
     path('clear-notifications/', clear_notifications, name='clear_notifications'),
     path('audit_logs.html', AuditLogListView.as_view(), name='audit_logs'),
     path('data_management.html', DataManagementView.as_view(), name='data_management'),
+    path('verify-integrity.html', verify_production_integrity, name='verify_integrity'),
+    path('superadmin_settings.html', SuperAdminSettingsView.as_view(), name='superadmin_settings'),
+    
+    # Razorpay Payments
+    path('finance/razorpay/order/<int:enrollment_id>/', create_razorpay_order, name='razorpay_create_order'),
+    path('finance/razorpay/verify/', verify_razorpay_payment, name='razorpay_verify_payment'),
+    path('finance/razorpay/webhook/', include('finance.webhooks_urls')),
     
     # API Endpoints
     path('communications/', include('communications.urls')),
     path('api/v1/', include('api.v1.urls')),
+    path('', include(promo_urls)),
     path('api/enquiry/webhook/<str:secret_key>/', EnquiryWebhookView.as_view(), name='enquiry_webhook'),
 
     # ── Import / Export ─────────────────────────────────────────────────────

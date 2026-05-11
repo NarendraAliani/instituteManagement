@@ -123,6 +123,37 @@
             </div>
         </div>
 
+        <!-- Razorpay Payments -->
+        <div class="col-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3 border-0">
+                    <h5 class="mb-0"><i class="fas fa-credit-card me-2 text-success"></i>Online Payment Gateway (Razorpay)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Razorpay Key ID</label>
+                            <input type="text" name="razorpay_key_id" class="form-control" value="{{ institute.razorpay_key_id|default:'' }}" placeholder="rzp_test_...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Razorpay Key Secret</label>
+                            <input type="password" name="razorpay_key_secret" class="form-control" value="{{ institute.razorpay_key_secret|default:'' }}" placeholder="••••••••••••">
+
+                            <label class="form-label fw-semibold mt-3">Razorpay Webhook Secret</label>
+                            <input type="password" name="razorpay_webhook_secret" class="form-control" value="{{ institute.razorpay_webhook_secret|default:'' }}" placeholder="••••••••••••">
+                            <div class="form-text">Encrypted at rest. Leave empty to keep current secret.</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_online_payment_enabled" id="paymentEnabled" {% if institute.is_online_payment_enabled %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="paymentEnabled">Enable Online Fee Payments for Students</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Save Button -->
         <div class="col-12 d-flex justify-content-end">
             <button type="submit" class="btn btn-primary btn-lg px-5">

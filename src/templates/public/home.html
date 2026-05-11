@@ -26,21 +26,19 @@
                     <p class="hero-text">
                         No more registers. No more Excel confusion. No more missed payments. EduSuite IMS helps you stay in control of your institute every single day.
                     </p>
-                    <div class="d-flex flex-column gap-3 mt-4">
-                        <div class="d-flex gap-3">
-                            <a href="{% url 'public:signup' %}" class="btn btn-primary-custom">
-                                Start Free Trial
-                            </a>
-                            <a href="{% url 'public:demo_login' %}" class="btn btn-outline-custom">
-                                Explore Demo
-                            </a>
-                        </div>
+                    <div class="d-flex flex-column flex-md-row gap-3 mt-4">
+                        <a href="{% url 'public:signup' %}" class="btn btn-primary-custom px-5 py-3 shadow-lg">
+                            Start Free Trial
+                        </a>
+                        <a href="{% url 'public:demo_login' %}" class="btn btn-outline-custom px-5 py-3">
+                            Explore Demo
+                        </a>
+                    </div>
                         <div class="mt-2 text-muted small fw-medium">
                             <span class="me-3"><i class="fas fa-check text-success me-1"></i> No signup required for demo</span>
                             <span><i class="fas fa-check text-success me-1"></i> 7-day full access trial</span>
                         </div>
                     </div>
-                </div>
                 <div class="col-lg-6 mt-5 mt-lg-0">
                     <div class="position-relative">
                         <img src="{% static 'public/img/dashboard-light.png' %}" alt="EduSuite Dashboard" class="img-fluid rounded-4 shadow-lg border" style="transform: scale(1.15); transform-origin: center;" loading="lazy">
@@ -60,7 +58,7 @@
     <!-- 2. Problem -> Solution Section -->
     <section class="bg-light section">
         <div class="container">
-            <h2 class="section-title text-center">Still Managing Your Institute <span class="highlight">Manually?</span></h2>
+            <h2 class="section-title text-center">Still Managing Your Institute <span class="text-gradient">Manually?</span></h2>
             <p class="section-subtitle text-center">Common challenges faced by growing institutes — and how they slow you down.</p>
             
             <div class="row g-4 mt-2">
@@ -110,35 +108,35 @@
             </div>
 
             <div class="row g-4 justify-content-center">
-                <div class="col-md-5">
+                <div class="col-lg-5 col-md-6">
                     <div class="trial-card h-100">
-                        <div class="stats-icon bg-primary-subtle text-primary mb-4">
+                        <div class="stats-icon bg-primary-subtle text-primary">
                             <i class="fas fa-rocket"></i>
                         </div>
-                        <h4 class="fw-bold">Explore Demo</h4>
-                        <p class="text-muted">Instantly access a demo institute with pre-filled data. No signup required. Perfect to understand workflows.</p>
-                        <ul class="list-unstyled mb-4">
-                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> View students & fees</li>
-                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Explore analytics</li>
+                        <h4 class="fw-bold mb-3">Explore Demo</h4>
+                        <p class="text-muted mb-4">Instantly access a demo institute with pre-filled data. No signup required. Perfect to understand workflows.</p>
+                        <ul class="list-unstyled mb-5 mt-auto">
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> View students & fees</li>
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Explore analytics</li>
                             <li><i class="fas fa-check-circle text-success me-2"></i> Read-only environment</li>
                         </ul>
-                        <a href="{% url 'public:demo_login' %}" class="btn btn-primary w-100 py-3 rounded-3">Try Demo Instantly</a>
+                        <a href="{% url 'public:demo_login' %}" class="btn btn-outline-custom w-100 py-3 rounded-pill">Explore Demo Instantly</a>
                     </div>
                 </div>
 
-                <div class="col-md-5">
-                    <div class="trial-card highlight h-100">
-                        <div class="stats-icon bg-purple-subtle text-purple mb-4">
+                <div class="col-lg-5 col-md-6">
+                    <div class="trial-card trial-card-featured h-100">
+                        <div class="stats-icon bg-purple-subtle text-purple">
                             <i class="fas fa-building"></i>
                         </div>
-                        <h4 class="fw-bold">Start Free Trial</h4>
-                        <p class="text-muted">Create your own institute and experience the full system with your own data and setup.</p>
-                        <ul class="list-unstyled mb-4">
-                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Full system access</li>
-                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Your own institute setup</li>
+                        <h4 class="fw-bold mb-3">Start Free Trial</h4>
+                        <p class="text-muted mb-4">Create your own institute and experience the full system with your own data and setup.</p>
+                        <ul class="list-unstyled mb-5 mt-auto">
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Full system access</li>
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Your own institute setup</li>
                             <li><i class="fas fa-check-circle text-success me-2"></i> 7-day free trial</li>
                         </ul>
-                        <a href="{% url 'public:signup' %}" class="btn btn-gradient w-100 py-3 rounded-3 shadow-sm">Start My Trial</a>
+                        <a href="{% url 'public:signup' %}" class="btn btn-primary-custom w-100 py-3 rounded-pill">Start My Trial</a>
                     </div>
                 </div>
             </div>
@@ -340,9 +338,9 @@
             <h2 class="display-5 fw-bold mb-3 text-white">Ready to Simplify Your Institute Management?</h2>
             <p class="lead mb-5 opacity-75 text-white">Start your free trial or explore the demo instantly. No credit card required.</p>
             
-            <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
-                <a href="{% url 'public:signup' %}" class="btn btn-light text-primary fw-bold px-4 py-3 rounded-pill shadow-sm">Start Free Trial</a>
-                <a href="{% url 'public:demo_login' %}" class="btn btn-outline-light fw-bold px-4 py-3 rounded-pill">Explore Demo</a>
+            <div class="d-flex flex-column flex-md-row justify-content-center gap-4">
+                <a href="{% url 'public:signup' %}" class="btn btn-primary-custom bg-white text-primary px-5 py-3">Start Free Trial</a>
+                <a href="{% url 'public:demo_login' %}" class="btn btn-outline-custom border-white text-white px-5 py-3">Explore Demo</a>
             </div>
             
             <p class="mt-4 smaller opacity-50">Join hundreds of institutes already running on EduSuite IMS.</p>

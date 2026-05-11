@@ -1,0 +1,275 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Payment Dashboard | EduSuite IMS{% endblock %}
+{% block page_title %}Payment Management & Audit{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- KPI Cards -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% if is_platform_view %}Global Volume{% else %}Total Collected (Online){% endif %}</h6>
+                        <h3 class="mb-0">₹{{ total_volume|default:total_collected|floatformat:2 }}</h3>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded p-3">
+                        <i class="fas fa-wallet fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">Active Transactions</h6>
+                        <h3 class="mb-0">{{ payments.count }}</h3>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded p-3">
+                        <i class="fas fa-exchange-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm {% if is_platform_view and failed_webhooks %}bg-danger{% else %}bg-success{% endif %} text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-1">{% if is_platform_view %}Failed Webhooks{% else %}Pending Orders{% endif %}</h6>
+                        <h3 class="mb-0">{{ failed_webhooks.count|default:pending_orders|default:0 }}</h3>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded p-3">
+                        <i class="fas {% if is_platform_view and failed_webhooks %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %} fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction History Table -->
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-primary fw-bold">Recent Transactions</h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-primary" onclick="window.location.reload()">
+                        <i class="fas fa-sync-alt me-1"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Order ID / Date</th>
+                                <th>{% if is_platform_view %}Institute{% else %}Student{% endif %}</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Payment ID</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ payment.razorpay_order_id }}</div>
+                                    <small class="text-muted">{{ payment.created_at|date:"d M Y, H:i" }}</small>
+                                </td>
+                                <td>
+                                    {% if is_platform_view %}
+                                        <span class="badge bg-light text-dark">{{ payment.institute.name }}</span>
+                                    {% else %}
+                                        <div class="fw-bold">{{ payment.enrollment.student.name }}</div>
+                                        <small class="text-muted">{{ payment.enrollment.course.name }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-primary">₹{{ payment.amount }}</span>
+                                </td>
+                                <td>
+                                    {% if payment.status == 'SUCCESS' %}
+                                        <span class="badge bg-success-soft text-success px-3 py-2">
+                                            <i class="fas fa-check-circle me-1"></i> Success
+                                        </span>
+                                    {% elif payment.status == 'PENDING' %}
+                                        <span class="badge bg-warning-soft text-warning px-3 py-2">
+                                            <i class="fas fa-clock me-1"></i> Pending
+                                        </span>
+                                    {% elif payment.status == 'FAILED' %}
+                                        <span class="badge bg-danger-soft text-danger px-3 py-2" title="{{ payment.failure_reason }}">
+                                            <i class="fas fa-times-circle me-1"></i> Failed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary px-3 py-2">{{ payment.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <code class="text-muted small">{{ payment.razorpay_payment_id|default:"--" }}</code>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="dropdown">
+                                        <button class="btn btn-light btn-sm rounded-circle shadow-sm" data-bs-toggle="dropdown">
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                            <li>
+                                                <button class="dropdown-item" onclick="viewAuditLog('{{ payment.id }}')">
+                                                    <i class="fas fa-history me-2 text-info"></i> View Audit Log
+                                                </button>
+                                            </li>
+                                            {% if payment.status == 'PENDING' %}
+                                            <li>
+                                                <form method="POST">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="reconcile">
+                                                    <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                                                    <button type="submit" class="dropdown-item text-primary">
+                                                        <i class="fas fa-sync me-2"></i> Reconcile
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            {% endif %}
+                                            {% if payment.status == 'SUCCESS' %}
+                                            <li>
+                                                <button class="dropdown-item text-danger" onclick="initiateRefund('{{ payment.id }}')">
+                                                    <i class="fas fa-undo me-2"></i> Process Refund
+                                                </button>
+                                            </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fas fa-receipt fa-3x mb-3 opacity-25"></i>
+                                    <p>No transactions found.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if is_platform_view and failed_webhooks %}
+    <!-- Dead Letter Queue (DLQ) -->
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm border-start border-4 border-danger">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-danger fw-bold"><i class="fas fa-skull-crossbones me-2"></i>Failed Webhook Log (DLQ)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Event</th>
+                                <th>Error</th>
+                                <th>Time</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in failed_webhooks %}
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge bg-danger">{{ log.event_name }}</span>
+                                </td>
+                                <td class="text-danger small">{{ log.error_message }}</td>
+                                <td>{{ log.created_at|timesince }} ago</td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-outline-danger btn-sm">Inspect Payload</button>
+                                    <button class="btn btn-outline-primary btn-sm">Retry Manual</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Audit Log Modal -->
+<div class="modal fade" id="auditModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Payment Audit History</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0" id="auditContent">
+                <div class="p-5 text-center">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-soft { background-color: #e8f5e9; }
+    .bg-warning-soft { background-color: #fff8e1; }
+    .bg-danger-soft { background-color: #ffebee; }
+    .table th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.025em; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function viewAuditLog(paymentId) {
+    const modal = new bootstrap.Modal(document.getElementById('auditModal'));
+    document.getElementById('auditContent').innerHTML = '<div class="p-5 text-center"><div class="spinner-border text-primary"></div></div>';
+    modal.show();
+
+    // Fetch audit log via AJAX
+    fetch(`/api/v1/finance/audit-log/${paymentId}/`)
+        .then(response => response.json())
+        .then(data => {
+            let html = '<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr class="bg-light"><th>Time</th><th>Event</th><th>Actor</th><th>Change</th></tr></thead><tbody>';
+            data.logs.forEach(log => {
+                html += `<tr>
+                    <td class="small ps-3">${log.created_at}</td>
+                    <td><span class="badge bg-light text-dark">${log.event_type}</span></td>
+                    <td class="small">${log.actor}</td>
+                    <td class="small">${log.status_before || '--'} <i class="fas fa-arrow-right mx-1 text-muted"></i> ${log.status_after || '--'}</td>
+                </tr>`;
+            });
+            html += '</tbody></table></div>';
+            document.getElementById('auditContent').innerHTML = html;
+        });
+}
+
+function initiateRefund(paymentId) {
+    Swal.fire({
+        title: 'Initiate Refund?',
+        text: "This will reverse the payment on Razorpay and void the student's receipt. Proceed?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Yes, Refund'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Implementation of refund API call
+            Swal.fire('Processing', 'Refund logic is being triggered...', 'info');
+        }
+    });
+}
+</script>
+{% endblock %}

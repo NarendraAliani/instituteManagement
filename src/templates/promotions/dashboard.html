@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Promotions{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="mb-0">Coupons / Offers / Promo Codes</h5>
+      <div class="text-muted small">SuperAdmin → Institutes (SaaS billing only)</div>
+    </div>
+    <a href="{% url 'promo_offer_create' %}" class="btn btn-primary-custom">
+      <i class="fas fa-plus me-2"></i>New Offer
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h6 class="mb-3">Offers</h6>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Active</th>
+                  <th class="text-end">Bulk Codes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in offers %}
+                <tr>
+                  <td class="fw-semibold">{{ o.name }}</td>
+                  <td>{{ o.get_discount_type_display }}</td>
+                  <td>{% if o.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'promo_bulk_generate' o.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <div class="input-group input-group-sm" style="max-width: 220px;">
+                        <input type="number" name="count" class="form-control" value="50" min="1" max="5000">
+                        <button class="btn btn-outline-primary" type="submit">Generate</button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No offers yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h6 class="mb-3">Recent Codes</h6>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Code</th>
+                  <th>Offer</th>
+                  <th>Active</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in codes %}
+                <tr>
+                  <td class="font-monospace">{{ c.code }}</td>
+                  <td class="text-truncate" style="max-width: 260px;">{{ c.offer.name }}</td>
+                  <td>{% if c.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-muted">No codes yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h6 class="mb-2">Analytics</h6>
+          <div class="text-muted small mb-3">Quick snapshot (server-side). Full reporting can be added to SuperAdmin dashboard.</div>
+          <button class="btn btn-sm btn-outline-primary" id="loadPromoAnalyticsBtn">Load Analytics</button>
+          <pre class="mt-3 mb-0 small bg-light p-3 rounded" id="promoAnalyticsOut" style="white-space: pre-wrap;">{}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    const btn = document.getElementById('loadPromoAnalyticsBtn');
+    const out = document.getElementById('promoAnalyticsOut');
+    if (!btn || !out) return;
+    btn.addEventListener('click', async () => {
+      try {
+        const resp = await fetch('/api/v1/billing/coupons/analytics/', {headers: {'Accept': 'application/json'}});
+        const data = await resp.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        out.textContent = JSON.stringify({status: 'error', message: String(e)}, null, 2);
+      }
+    });
+  })();
+</script>
+{% endblock %}

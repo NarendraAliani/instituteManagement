@@ -153,3 +153,75 @@ class ExpenseCategoryListView(LoginRequiredMixin, ListView):
             description=request.POST.get('description')
         )
         return redirect('expense_categories')
+from .models import FeeReceipt, Expense, ExpenseCategory, OnlinePayment, PaymentAuditLog, FailedWebhookLog
+from django.contrib import messages
+
+class PaymentDashboardView(LoginRequiredMixin, ListView):
+    """
+    Unified payment dashboard for SuperAdmins (platform-wide) and 
+    Institute Admins (tenant-specific).
+    """
+    model = OnlinePayment
+    template_name = 'finance/payment_dashboard.html'
+    context_object_name = 'payments'
+    paginate_by = 50
+
+    def get_queryset(self):
+        if self.request.user.is_superadmin:
+            return OnlinePayment.all_objects.all().order_by('-created_at')
+        return OnlinePayment.objects.filter(institute=self.request.user.institute).order_by('-created_at')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_superadmin:
+            context['is_platform_view'] = True
+            context['failed_webhooks'] = FailedWebhookLog.all_objects.filter(is_resolved=False)[:10]
+            context['total_volume'] = OnlinePayment.all_objects.filter(status='SUCCESS').aggregate(Sum('amount'))['amount__sum'] or 0
+        else:
+            context['is_platform_view'] = False
+            inst = self.request.user.institute
+            context['total_collected'] = OnlinePayment.objects.filter(institute=inst, status='SUCCESS').aggregate(Sum('amount'))['amount__sum'] or 0
+            context['pending_orders'] = OnlinePayment.objects.filter(institute=inst, status='PENDING').count()
+        
+        return context
+
+    def post(self, request, *args, **kwargs):
+        """
+        Handle manual reconciliation and other administrative actions.
+        """
+        action = request.POST.get('action')
+        payment_id = request.POST.get('payment_id')
+        
+        if action == 'reconcile' and payment_id:
+            from .tasks import reconcile_stale_payments
+            # For simplicity in this demo, we run it synchronously here if triggered manually
+            # In production, this should be delayed to Celery
+            payment = get_object_or_404(OnlinePayment, id=payment_id)
+            if not request.user.is_superadmin and payment.institute != request.user.institute:
+                messages.error(request, "Permission denied.")
+                return redirect('payment_dashboard')
+            
+            # Manual reconciliation logic
+            from .utils import get_razorpay_client
+            from .services.payments import PaymentService
+            try:
+                client = get_razorpay_client(payment.institute)
+                order = client.order.fetch(payment.razorpay_order_id)
+                if order['status'] == 'paid':
+                    payments = client.order.payments(payment.razorpay_order_id)
+                    if payments['items']:
+                        latest = payments['items'][0]
+                        PaymentService.process_payment_success(
+                            order_id=payment.razorpay_order_id,
+                            payment_id=latest['id'],
+                            signature='MANUAL_RECONCILE',
+                            payload=latest,
+                            actor=f'user_{request.user.id}'
+                        )
+                        messages.success(request, f"Payment {payment.razorpay_order_id} reconciled successfully.")
+                else:
+                    messages.info(request, f"Order status is still '{order['status']}' on Razorpay.")
+            except Exception as e:
+                messages.error(request, f"Reconciliation failed: {str(e)}")
+        
+        return redirect('payment_dashboard')

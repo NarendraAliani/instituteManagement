@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     libpango-1.0-0 \
     libpangoft2-1.0-0 \
     postgresql-client \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Install python dependencies

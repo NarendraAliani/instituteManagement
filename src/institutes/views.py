@@ -163,6 +163,16 @@ class InstituteSettingsView(LoginRequiredMixin, View):
         institute.address = request.POST.get('address', institute.address or '').strip()
         institute.telegram_bot_token = request.POST.get('telegram_bot_token', institute.telegram_bot_token or '').strip() or None
         institute.telegram_chat_id = request.POST.get('telegram_chat_id', institute.telegram_chat_id or '').strip() or None
+        
+        # Razorpay Settings
+        institute.razorpay_key_id = request.POST.get('razorpay_key_id', institute.razorpay_key_id or '').strip() or None
+        new_secret = request.POST.get('razorpay_key_secret', '').strip()
+        if new_secret:
+            institute.razorpay_key_secret = new_secret
+        new_webhook_secret = request.POST.get('razorpay_webhook_secret', '').strip()
+        if new_webhook_secret:
+            institute.razorpay_webhook_secret = new_webhook_secret
+        institute.is_online_payment_enabled = request.POST.get('is_online_payment_enabled') == 'on'
 
         if 'logo' in request.FILES:
             institute.logo = request.FILES['logo']

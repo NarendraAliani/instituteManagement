@@ -1,5 +1,9 @@
 {% extends 'layouts/base.html' %}
 
+{% block extra_head %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endblock %}
+
 {% block title %}Fees Management | EduSuite IMS{% endblock %}
 {% block page_title %}Fees Management System{% endblock %}
 {% block nav_fees %}active{% endblock %}
@@ -76,6 +80,9 @@
                         <td>
                             <div class="btn-group">
                                 <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#collectFeeModal" title="Pay Now"><i class="fas fa-hand-holding-usd"></i></button>
+                                {% if request.user.institute.is_online_payment_enabled and enr.pending_fee > 0 %}
+                                <button onclick="initiateRazorpayPayment('{{ enr.id }}', '{{ enr.pending_fee }}')" class="btn btn-sm btn-primary" title="Pay Online"><i class="fas fa-credit-card"></i></button>
+                                {% endif %}
                                 <a href="{% url 'generic_edit' 'students' 'enrollment' enr.id %}" class="btn btn-sm btn-outline-info" title="Manage / Edit"><i class="fas fa-edit"></i></a>
                                 <a href="{% url 'generic_delete' 'students' 'enrollment' enr.id %}" class="btn btn-sm btn-outline-danger" title="Delete record"><i class="fas fa-trash"></i></a>
                             </div>
@@ -165,5 +172,92 @@
         nextMonth.setMonth(today.getMonth() + 1);
         document.getElementById('next_installment_date').value = nextMonth.toISOString().split('T')[0];
     });
+
+    function initiateRazorpayPayment(enrollmentId, amount) {
+        const btn = event.currentTarget;
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+        const formData = new FormData();
+        formData.append('amount', amount);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        fetch(`/finance/razorpay/order/${enrollmentId}/`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                return;
+            }
+
+            const options = {
+                "key": data.key_id,
+                "amount": data.amount,
+                "currency": "INR",
+                "name": data.institute_name,
+                "description": "Fee Payment",
+                "order_id": data.order_id,
+                "handler": function (response) {
+                    verifyPayment(response, data.order_id);
+                },
+                "prefill": {
+                    "name": data.student_name,
+                    "email": data.student_email,
+                    "contact": data.student_phone
+                },
+                "theme": {
+                    "color": "#4f46e5"
+                },
+                "modal": {
+                    "ondismiss": function() {
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                    }
+                }
+            };
+            const rzp = new Razorpay(options);
+            rzp.open();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to initiate payment.');
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        });
+    }
+
+    function verifyPayment(response, orderId) {
+        fetch('/finance/razorpay/verify/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                razorpay_order_id: orderId,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Verification failed.');
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Verification request failed.');
+        });
+    }
 </script>
 {% endblock %}

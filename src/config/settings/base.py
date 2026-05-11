@@ -89,6 +89,7 @@ INSTALLED_APPS = [
     'finance',
     'public',
     'communications',
+    'promotions',
 ]
 
 # ─── Middleware Stack ────────────────────────────────────────────────────────
@@ -194,9 +195,16 @@ SESSION_COOKIE_SAMESITE = 'Lax'         # WHY: Protects against CSRF via cross-s
 # RISK: Sensitive fields (API keys, tokens) stored in plaintext in the DB
 #       are exposed if the database is compromised.
 # MITIGATION: Fernet symmetric encryption at the field level.
-FERNET_KEYS = [
-    env('FIELD_ENCRYPTION_KEY', default='a' * 32),
-]
+FERNET_KEYS = [env('FIELD_ENCRYPTION_KEY')]
+
+# django-cryptography supports multiple keys for rotation:
+# first key is used for new writes; remaining keys are attempted for decrypt.
+# Populate `FIELD_ENCRYPTION_LEGACY_KEYS` temporarily (comma-separated) to read
+# previously-encrypted rows, then re-encrypt and remove.
+for _k in env.list('FIELD_ENCRYPTION_LEGACY_KEYS', default=[]):
+    _k = (_k or "").strip()
+    if _k:
+        FERNET_KEYS.append(_k)
 
 # ─── Django REST Framework ──────────────────────────────────────────────────
 REST_FRAMEWORK = {

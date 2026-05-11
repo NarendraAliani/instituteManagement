@@ -232,20 +232,54 @@ LOGGING = {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# SENTRY (Error Monitoring — Optional)
+# SENTRY (Error Monitoring & Performance)
 # ═══════════════════════════════════════════════════════════════════════════
-# WHY: Sentry provides real-time crash reporting with stack traces, user
-#      context, and release tracking. Critical for SaaS uptime monitoring.
-# ACTIVATION: Set SENTRY_DSN in .env to enable. Empty DSN = Sentry disabled.
 SENTRY_DSN = env('SENTRY_DSN', default='')
 if SENTRY_DSN:
     import sentry_sdk
     from sentry_sdk.integrations.django import DjangoIntegration
+    from sentry_sdk.integrations.celery import CeleryIntegration
+    from sentry_sdk.integrations.redis import RedisIntegration
 
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        traces_sample_rate=0.2,         # WHY: Sample 20% of transactions to control costs.
-        send_default_pii=False,          # WHY: GDPR compliance — don't send user PII to Sentry.
-        environment='production',
+        integrations=[
+            DjangoIntegration(),
+            CeleryIntegration(),
+            RedisIntegration(),
+        ],
+        # PERFORMANCE MONITORING
+        traces_sample_rate=env.float('SENTRY_TRACES_SAMPLE_RATE', default=0.1),
+        # PROFILING
+        profiles_sample_rate=env.float('SENTRY_PROFILES_SAMPLE_RATE', default=0.1),
+        
+        send_default_pii=False,
+        environment=env('ENVIRONMENT', default='production'),
+        release=env('RELEASE_VERSION', default='1.0.0'),
     )
+
+# ═══════════════════════════════════════════════════════════════════════════
+# LOGGING (Enhanced for Production)
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Custom filter to mask sensitive data in logs
+import logging
+class SensitiveDataFilter(logging.Filter):
+    def filter(self, record):
+        sensitive_keys = ['password', 'secret', 'token', 'key', 'razorpay_key_id', 'razorpay_key_secret']
+        msg = str(record.msg)
+        for key in sensitive_keys:
+            if key in msg:
+                import re
+                msg = re.sub(f'"{key}":\s*"[^"]+"', f'"{key}": "********"', msg)
+        record.msg = msg
+        return True
+
+LOGGING['filters'] = {
+    'mask_sensitive_data': {
+        '()': SensitiveDataFilter,
+    }
+}
+
+LOGGING['handlers']['console']['filters'] = ['mask_sensitive_data']
+LOGGING['handlers']['error_file']['filters'] = ['mask_sensitive_data']

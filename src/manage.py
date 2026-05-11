@@ -9,6 +9,17 @@ Settings Resolution:
 import os
 import sys
 
+# Shim for pkg_resources missing in Python 3.12+
+# Required by razorpay library
+try:
+    import pkg_resources
+except ImportError:
+    from types import ModuleType
+    mock_pkg = ModuleType('pkg_resources')
+    mock_pkg.DistributionNotFound = type('DistributionNotFound', (Exception,), {})
+    mock_pkg.require = lambda x: [type('VersionObj', (object,), {'version': '1.4.2'})]
+    sys.modules['pkg_resources'] = mock_pkg
+
 
 def main():
     """Run administrative tasks."""
