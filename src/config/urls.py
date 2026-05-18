@@ -7,7 +7,8 @@ from django.shortcuts import redirect
 from core.views import (
     DashboardView, GenericEditView, GenericDeleteView, NotificationView, 
     AuditLogListView, DataManagementView, SuggestionView, SystemNotificationView,
-    clear_notifications, verify_production_integrity, SuperAdminSettingsView
+    clear_notifications, verify_production_integrity, SuperAdminSettingsView,
+    DiagnosticsView, diagnostics_json
 )
 from institutes.views import (
     InstituteListView,
@@ -42,10 +43,13 @@ from core.import_export import (
 )
 
 from core.health import health_check
+from core.health import readiness_check, liveness_check
 from promotions import urls as promo_urls
 
 urlpatterns = [
     path('health/', health_check, name='health_check'),
+    path('health/readyz', readiness_check, name='readyz'),
+    path('health/livez', liveness_check, name='livez'),
     path('admin/', admin.site.urls),
     
     # Auth
@@ -99,6 +103,8 @@ urlpatterns = [
     path('data_management.html', DataManagementView.as_view(), name='data_management'),
     path('verify-integrity.html', verify_production_integrity, name='verify_integrity'),
     path('superadmin_settings.html', SuperAdminSettingsView.as_view(), name='superadmin_settings'),
+    path('diagnostics.html', DiagnosticsView.as_view(), name='diagnostics'),
+    path('diagnostics.json', diagnostics_json, name='diagnostics_json'),
     
     # Razorpay Payments
     path('finance/razorpay/order/<int:enrollment_id>/', create_razorpay_order, name='razorpay_create_order'),

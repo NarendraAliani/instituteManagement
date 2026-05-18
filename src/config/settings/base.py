@@ -52,6 +52,12 @@ DEBUG = env('DEBUG')
 # MITIGATION: Defaults to empty list; dev.py explicitly allows ['*'].
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 
+# Optional global Razorpay fallbacks (institute-level keys are stored in DB).
+# These are intentionally optional to keep local dev friction low.
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
+
 # ─── CSRF Protection ────────────────────────────────────────────────────────
 # WHY: Django checks the Origin/Referer header against this list for POST
 #      requests. Without proper entries, legitimate form submissions fail.
@@ -103,6 +109,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',  # X-Frame-Options header
+    'core.middleware.CorrelationIdMiddleware',               # Correlation IDs + tracing
     'core.middleware.InstituteActiveMiddleware',            # Block suspended institutes
     'core.middleware.TenantMiddleware',                     # Multi-tenant data isolation
     'core.middleware.DemoModeMiddleware',                   # Read-only demo sandbox
@@ -300,18 +307,26 @@ LOGS_DIR.mkdir(exist_ok=True)
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'filters': {
+        'redact_secrets': {
+            '()': 'core.logging_filters.SecretRedactionFilter',
+        },
+        'correlation_id': {
+            '()': 'core.logging_filters.CorrelationIdFilter',
+        },
+    },
 
     # ── Formatters ───────────────────────────────────────────────────────
     'formatters': {
         'verbose': {
             # Full context for file logs: timestamp, level, module, PID, thread
-            'format': '[{asctime}] {levelname} {name} (PID:{process:d}) {message}',
+            'format': '[{asctime}] {levelname} {name} (PID:{process:d}) [cid:{correlation_id}] {message}',
             'style': '{',
             'datefmt': '%Y-%m-%d %H:%M:%S',
         },
         'simple': {
             # Compact format for console output during development
-            'format': '{levelname} {asctime} [{name}] {message}',
+            'format': '{levelname} {asctime} [{name}] [cid:{correlation_id}] {message}',
             'style': '{',
             'datefmt': '%H:%M:%S',
         },
@@ -324,6 +339,7 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'simple',
             'level': 'DEBUG',
+            'filters': ['redact_secrets', 'correlation_id'],
         },
 
         # General application log — rotates at 5 MB, keeps 5 backups
@@ -335,6 +351,7 @@ LOGGING = {
             'formatter': 'verbose',
             'level': 'INFO',
             'encoding': 'utf-8',
+            'filters': ['redact_secrets', 'correlation_id'],
         },
 
         # Error-only log — fast triage during incidents
@@ -346,6 +363,7 @@ LOGGING = {
             'formatter': 'verbose',
             'level': 'ERROR',
             'encoding': 'utf-8',
+            'filters': ['redact_secrets', 'correlation_id'],
         },
 
         # Security-specific log — auth failures, CSRF violations, permission denials
@@ -357,6 +375,7 @@ LOGGING = {
             'formatter': 'verbose',
             'level': 'WARNING',
             'encoding': 'utf-8',
+            'filters': ['redact_secrets', 'correlation_id'],
         },
     },
 

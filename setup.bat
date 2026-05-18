@@ -16,35 +16,14 @@ echo [2/4] Activating Environment ^& Verifying Application Packages...
 call venv\Scripts\activate.bat
 pip install -r requirements.txt --quiet --disable-pip-version-check
 
-IF NOT EXIST ".env" (
-    echo [3/4] Generating base environment configuration...
-    copy .env.example .env >nul
-) ELSE (
-    echo [3/4] Environment Config .env found.
-)
+echo [3/4] Verifying local environment configuration (.env)...
+python scripts\bootstrap_env.py
 
 echo [4/4] Synchronizing Database Architecture...
 cd src
-
-echo - Cleaning up old conflicting migration files...
-if exist core\migrations\0002_postgresql_rls_hardening.py del core\migrations\0002_postgresql_rls_hardening.py
-if exist core\migrations\__pycache__\0002_postgresql_rls_hardening*.pyc del core\migrations\__pycache__\0002_postgresql_rls_hardening*.pyc
-
-echo - Resolving any migration conflicts...
-python manage.py makemigrations --merge --noinput
-echo - Checking for core architectural changes...
-python manage.py makemigrations core --noinput
-python manage.py migrate core --noinput
-python manage.py makemigrations public --noinput
-python manage.py migrate public --noinput
-python manage.py makemigrations institutes --noinput
-python manage.py migrate institutes --noinput
-python manage.py makemigrations finance --noinput
-python manage.py migrate finance --noinput
-echo - Synchronizing global data structures...
-python clean_db.py
-python clear_sessions.py
-python manage.py makemigrations --noinput
+echo - Running pre-flight checks...
+..\venv\Scripts\python.exe manage.py check_system
+echo - Applying existing migrations...
 python manage.py migrate --noinput
 echo.
 

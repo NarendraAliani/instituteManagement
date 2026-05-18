@@ -29,13 +29,14 @@ def log_activity(request, module, action, description):
         
         user = request.user if request.user.is_authenticated else None
         ip_address = get_client_ip(request)
+        correlation_id = getattr(request, "correlation_id", None)
         
         AuditLog.objects.create(
             institute=institute,
             user=user,
             module=module,
             action=action,
-            description=description,
+            description=(f"[cid:{correlation_id}] " if correlation_id else "") + description,
             ip_address=ip_address
         )
     except Exception as e:

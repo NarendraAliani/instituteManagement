@@ -78,6 +78,28 @@ services:
       - ./src:/app
       - media_volume:/app/media
 
+  flower:
+    profiles: ["dev"]
+    build: .
+    container_name: ims_flower
+    restart: always
+    command: celery -A config flower --port=5555 --address=0.0.0.0
+    env_file:
+      - .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.prod
+      - DATABASE_URL=postgres://${DB_USER:-ims_user}:${DB_PASSWORD:-secure_db_pass}@db:5432/${DB_NAME:-ims_prod}
+      - CELERY_BROKER_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_started
+      web:
+        condition: service_started
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./src:/app
+
 volumes:
   pgdata:
   redisdata:

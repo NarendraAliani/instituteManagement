@@ -1,0 +1,8 @@
+[mcp_servers.jetro]
+args = ['C:\Users\Admin\.jetro\mcp-server\index.js']
+command = 'C:\Users\Admin\.jetro\runtime\node-win32-x64.exe'
+
+[mcp_servers.jetro.env]
+JET_API_URL = "https://api.jetro.ai"
+JET_WORKSPACE = 'd:\IMS'
+PATH = 'C:\Users\Admin\.jetro\runtime;C:\Python312\Scripts\;C:\Python312\;C:\Python314\Scripts\;C:\Python314\;C:\Program Files (x86)\Common Files\Intel\Shared Files\cpp\bin\Intel64;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;D:\Naren Sir\Python\Projects\BMS;C:\ProgramData\chocolatey\bin;C:\xampp\php;C:\composer;d:\Testing;C:\Program Files\Microsoft SQL Server\150\Tools\Binn\;C:\flutter\bin;C:\Program Files\Git\cmd;C:\Program Files\Amazon\AWSCLIV2\;C:\Users\Admin\nvm;C:\nvm4w\nodejs;C:\Program Files\Java\jdk-17\bin;C:\Program Files\nodejs\;C:\Program Files\Redis\;C:\Users\Admin\.local\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\Admin\AppData\Local\Microsoft\WindowsApps;C:\Users\Admin\AppData\Local\Programs\Microsoft VS Code\bin;%Intelli IDEA Community Edition%;C:\Users\Admin\AppData\Roaming\Composer\vendor\bin;C:\Users\Admin\AppData\Local\Muse Hub\lib;C:\Users\Admin\AppData\Local\Programs\cursor\resources\app\bin;C:\Users\Admin\nvm;C:\nvm4w\nodejs;C:\Users\Admin\AppData\Local\Programs\Microsoft VS Code Insiders\bin;C:\Users\Admin\AppData\Local\Programs\Antigravity\bin;C:\Users\Admin\AppData\Local\Microsoft\WinGet\Packages\Ngrok.Ngrok_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\Users\Admin\AppData\Roaming\npm;C:\Users\Admin\AppData\Local\Programs\Ollama;C:\Users\Admin\.lmstudio\bin'

@@ -27,9 +27,13 @@ from django.contrib.auth.decorators import user_passes_test
 from django.core.cache import cache
 from django.db import connection
 from django.utils.decorators import method_decorator
+from django.conf import settings
+import os
 
 from institutes.models import PaymentGatewayConfig
 from institutes.utils import get_active_gateway_config
+from core.config_governance import check_env_governance
+from core.env_validation import validate_environment
 
 @ratelimit(key='ip', rate='10/m', block=True)
 def login(request):
@@ -136,6 +140,86 @@ class SuperAdminSettingsView(LoginRequiredMixin, TemplateView):
 
         messages.success(request, "SuperAdmin payment settings updated.")
         return redirect("superadmin_settings")
+
+
+@method_decorator(user_passes_test(lambda u: getattr(u, "is_superadmin", False)), name="dispatch")
+class DiagnosticsView(LoginRequiredMixin, TemplateView):
+    template_name = "core/diagnostics.html"
+
+    def _collect(self, request):
+        from django_redis import get_redis_connection
+        from celery import current_app
+        from django.db.migrations.executor import MigrationExecutor
+
+        gov = check_env_governance()
+        env_issues = validate_environment(strict=False)
+
+        result = {
+            "profile": gov.profile,
+            "schema_version": gov.schema_version,
+            "governance_ok": gov.ok,
+            "env_warnings": [f"{i.key}: {i.message}" for i in env_issues if i.level != "ERROR"],
+            "db": {"ok": None, "vendor": connection.vendor},
+            "redis": {"ok": None},
+            "celery": {"ok": None, "workers": 0},
+            "migrations": {"pending": None},
+            "sentry": {"enabled": bool((getattr(settings, "SENTRY_DSN", "") or os.getenv("SENTRY_DSN", "")).strip())},
+            "webhooks": {},
+        }
+
+        try:
+            connection.ensure_connection()
+            result["db"]["ok"] = True
+        except Exception as exc:
+            result["db"]["ok"] = False
+            result["db"]["error"] = exc.__class__.__name__
+
+        try:
+            get_redis_connection("default").ping()
+            result["redis"]["ok"] = True
+        except Exception as exc:
+            result["redis"]["ok"] = False
+            result["redis"]["error"] = exc.__class__.__name__
+
+        try:
+            executor = MigrationExecutor(connection)
+            targets = executor.loader.graph.leaf_nodes()
+            plan = executor.migration_plan(targets)
+            result["migrations"]["pending"] = len(plan)
+        except Exception as exc:
+            result["migrations"]["pending"] = None
+            result["migrations"]["error"] = exc.__class__.__name__
+
+        try:
+            replies = current_app.control.ping(timeout=1.5)
+            result["celery"]["workers"] = len(replies or [])
+            result["celery"]["ok"] = bool(replies)
+        except Exception as exc:
+            result["celery"]["ok"] = False
+            result["celery"]["error"] = exc.__class__.__name__
+
+        try:
+            from institutes.models import BillingWebhookEvent
+
+            total = BillingWebhookEvent.all_objects.count()
+            unprocessed = BillingWebhookEvent.all_objects.filter(processed_at__isnull=True).count()
+            result["webhooks"] = {"total_events": total, "unprocessed": unprocessed}
+        except Exception as exc:
+            result["webhooks"] = {"error": exc.__class__.__name__}
+
+        return result
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["diagnostics"] = self._collect(self.request)
+        return ctx
+
+
+@login_required
+@user_passes_test(lambda u: getattr(u, "is_superadmin", False))
+def diagnostics_json(request):
+    payload = DiagnosticsView()._collect(request)
+    return JsonResponse(payload)
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard.html'

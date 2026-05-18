@@ -3,6 +3,7 @@ from django.db import connection
 from django_redis import get_redis_connection
 from celery import current_app
 import logging
+from core.config_governance import check_env_governance
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,7 @@ def health_check(request):
     """
     Consolidated health check for Monitoring (uptime, dependencies).
     """
+    gov = check_env_governance()
     db_status = check_database()
     redis_status = check_redis()
     celery_status = check_celery()
@@ -59,8 +61,30 @@ def health_check(request):
         'database': db_status,
         'redis': redis_status,
         'celery_workers': celery_status,
+        'env_profile': gov.profile,
+        'env_schema_version': gov.schema_version,
         'version': '1.0.0-production'
     }
 
     status_code = 200 if health['status'] == 'healthy' else 503
     return JsonResponse(health, status=status_code)
+
+
+def readiness_check(request):
+    """
+    Readiness probe: strict dependency checks for orchestration (K8s, uptime monitors).
+    """
+    db_status = check_database()
+    redis_status = check_redis()
+    ok = db_status == "up" and redis_status == "up"
+    return JsonResponse(
+        {"ready": ok, "database": db_status, "redis": redis_status},
+        status=200 if ok else 503,
+    )
+
+
+def liveness_check(request):
+    """
+    Liveness probe: app process is responsive.
+    """
+    return JsonResponse({"alive": True}, status=200)

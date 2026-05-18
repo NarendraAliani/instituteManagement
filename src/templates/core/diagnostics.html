@@ -1,0 +1,67 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0">System Diagnostics</h3>
+      <div class="text-muted small">SuperAdmin-only operational status (no secrets displayed).</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'verify_integrity' %}">Verify Integrity</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'diagnostics_json' %}">JSON</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Environment</h5>
+          <div class="small">
+            <div><span class="fw-semibold">Profile:</span> {{ diagnostics.profile }}</div>
+            <div><span class="fw-semibold">Schema:</span> {{ diagnostics.schema_version }}</div>
+            <div><span class="fw-semibold">Governance:</span> {{ diagnostics.governance_ok|yesno:"OK,Issues" }}</div>
+            <div><span class="fw-semibold">Sentry:</span> {{ diagnostics.sentry.enabled|yesno:"Enabled,Disabled" }}</div>
+          </div>
+          {% if diagnostics.env_warnings %}
+          <hr/>
+          <div class="small">
+            <div class="fw-semibold mb-1">Warnings</div>
+            <ul class="mb-0">
+              {% for w in diagnostics.env_warnings %}
+                <li>{{ w }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Dependencies</h5>
+          <div class="small">
+            <div><span class="fw-semibold">DB:</span> {{ diagnostics.db.vendor }} — {{ diagnostics.db.ok|yesno:"OK,Down" }}</div>
+            <div><span class="fw-semibold">Redis:</span> {{ diagnostics.redis.ok|yesno:"OK,Down" }}</div>
+            <div><span class="fw-semibold">Celery workers:</span> {{ diagnostics.celery.workers }}</div>
+            <div><span class="fw-semibold">Pending migrations:</span> {{ diagnostics.migrations.pending }}</div>
+          </div>
+          <hr/>
+          <div class="small">
+            <div class="fw-semibold mb-1">Webhook Health</div>
+            {% if diagnostics.webhooks.error %}
+              <div class="text-danger">Unavailable ({{ diagnostics.webhooks.error }})</div>
+            {% else %}
+              <div>Total events: {{ diagnostics.webhooks.total_events }}</div>
+              <div>Unprocessed: {{ diagnostics.webhooks.unprocessed }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

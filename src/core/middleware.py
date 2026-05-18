@@ -5,6 +5,39 @@ from django.contrib.auth import logout
 from django.http import JsonResponse
 from django.db import connection, transaction, DatabaseError
 from django.utils import timezone
+from django.utils.deprecation import MiddlewareMixin
+
+from core.trace import generate_correlation_id, set_correlation_id
+
+
+class CorrelationIdMiddleware(MiddlewareMixin):
+    """
+    Adds/propagates correlation IDs.
+    - Incoming: reads `X-Correlation-Id`
+    - Outgoing: sets `X-Correlation-Id` and `X-Request-Id`
+    - Stores in thread-local for log filters
+    """
+
+    header_name = "HTTP_X_CORRELATION_ID"
+    response_header = "X-Correlation-Id"
+
+    def process_request(self, request):
+        incoming = (request.META.get(self.header_name) or "").strip()
+        cid = incoming or generate_correlation_id()
+        request.correlation_id = cid
+        set_correlation_id(cid)
+
+    def process_response(self, request, response):
+        cid = getattr(request, "correlation_id", None)
+        if cid:
+            response[self.response_header] = cid
+            response["X-Request-Id"] = cid
+        set_correlation_id(None)
+        return response
+
+    def process_exception(self, request, exception):
+        set_correlation_id(None)
+        return None
 
 class InstituteActiveMiddleware:
     def __init__(self, get_response):

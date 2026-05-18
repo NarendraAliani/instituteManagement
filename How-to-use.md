@@ -18,8 +18,9 @@ Before you start, make sure you have the following installed on the Windows comp
 ### What happens when you double-click `setup.bat`?
 - **Step 1:** It instantly builds an isolated Python Virtual Environment so it doesn't mess with your main PC settings.
 - **Step 2:** It reads the application requirements and automatically downloads/installs all required components (Django, PostgreSQL connectors, etc).
-- **Step 3:** It synchronizes the massive database architecture seamlessly without needing manual migration commands.
-- **Step 4:** It securely turns your PC into a live, local web server!
+- **Step 3:** It creates/updates your local `.env` config and generates required secrets automatically (so Django can start safely).
+- **Step 4:** It applies the existing database migrations (no manual migration commands needed).
+- **Step 5:** It securely turns your PC into a live, local web server!
 
 Once the black command console stops scrolling and says `Starting development server at http://0.0.0.0:8080/`, your application is live.
 
@@ -65,3 +66,42 @@ Since this is a fresh setup on a new computer, the database will be blank. You'l
 When you are done for the day, simply click on the black command-line window running `setup.bat` and press **CTRL + C**. This safely shuts down the server.
 
 To start it back up again the next morning, just double-click `setup.bat` again!
+
+---
+
+## 🐧 Linux / macOS (Exact Commands)
+
+From the project root:
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+Alternative (developer runner with pre-flight checks + migrate + run):
+```bash
+chmod +x dev.sh
+./dev.sh
+```
+
+To create a Super Admin:
+```bash
+source venv/bin/activate
+cd src
+python manage.py createsuperuser
+```
+
+---
+
+## 🐳 Docker (Production-like Stack)
+
+Use this when you want PostgreSQL + Redis + Celery locally (closer to production):
+```bash
+cp .env.docker.example .env
+# Edit `.env` and fill SECRET_KEY + FIELD_ENCRYPTION_KEY
+docker compose up --build
+```
+
+Flower (Celery dashboard):
+```bash
+docker compose --profile dev up --build flower
+```

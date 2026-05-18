@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      IMS_ENV_PROFILE: local
+      IMS_ENV_SCHEMA_VERSION: "2"
+      SECRET_KEY: "ci-secret-key-ci-secret-key-ci-secret-key"
+      FIELD_ENCRYPTION_KEY: "1234567890abcdef1234567890abcdef"
+      DEBUG: "False"
+      ALLOWED_HOSTS: "*"
+      IMS_SKIP_ENV_VALIDATION: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pip-audit
+
+      - name: Pre-flight diagnostics (strict)
+        run: |
+          python src/manage.py check_system --strict --no-celery
+
+      - name: Migration consistency
+        run: |
+          python src/manage.py makemigrations --check --dry-run
+
+      - name: Django checks
+        run: |
+          python src/manage.py check
+
+      - name: Tests
+        run: |
+          pytest -q
+
+      - name: Dependency audit (non-blocking)
+        continue-on-error: true
+        run: |
+          pip-audit -r requirements.txt
+

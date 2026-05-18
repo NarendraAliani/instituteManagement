@@ -3,6 +3,7 @@ from celery import Celery, Task
 from celery.schedules import crontab
 from django.db import connection, transaction
 from core.tenant import tenant_db_context
+from core.trace import set_correlation_id
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.prod')
 
@@ -35,6 +36,9 @@ class TenantAwareTask(Task):
     RLS session variables into the worker's database connection.
     """
     def __call__(self, *args, **kwargs):
+        correlation_id = kwargs.get("correlation_id")
+        if correlation_id:
+            set_correlation_id(str(correlation_id))
         # Extract tenant context passed via kwargs (e.g., institute_id=..., is_superadmin=...)
         institute_id = kwargs.get('institute_id')
         is_superadmin = kwargs.get('is_superadmin', False)
@@ -46,6 +50,12 @@ class TenantAwareTask(Task):
         if connection.vendor == 'postgresql':
             with transaction.atomic():
                 with tenant_db_context(is_superadmin=is_superadmin, institute_id=institute_id):
-                    return super().__call__(*args, **kwargs)
+                    try:
+                        return super().__call__(*args, **kwargs)
+                    finally:
+                        set_correlation_id(None)
 
-        return super().__call__(*args, **kwargs)
+        try:
+            return super().__call__(*args, **kwargs)
+        finally:
+            set_correlation_id(None)

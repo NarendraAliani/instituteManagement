@@ -70,12 +70,39 @@ The system is designed to be effortlessly deployed on a Linux VPS (Virtual Priva
 3. **Docker Compose**: Orchestrates the web and database containers with a single `docker-compose up` command, handling automated volume mounting and networking.
 
 ### Local Development Setup
-For local testing and contributions, a single-button runner is provided:
-```powershell
-# Windows
-.\setup.bat
+For local testing and contributions, a safe single-button runner is provided (SQLite dev mode):
 
+```powershell
+# Windows (PowerShell or cmd)
+.\setup.bat
+```
+
+```bash
 # Linux/Mac
+chmod +x setup.sh
 ./setup.sh
 ```
-This automatically manages the Python virtual environment, installs dependencies, runs data migrations, and launches the `runserver` at `http://127.0.0.1:8080/`.
+
+What it does:
+- Creates/reuses `venv/`
+- Installs `requirements.txt`
+- Creates/updates `.env` from `.env.example` and auto-generates `SECRET_KEY` + `FIELD_ENCRYPTION_KEY` if missing
+- Runs `python manage.py check_system` (pre-flight diagnostics)
+- Runs `python manage.py migrate`
+- Starts `python manage.py runserver 0.0.0.0:8080`
+
+### Docker (PostgreSQL + Redis + Celery)
+To run a production-like stack locally:
+- `cp .env.docker.example .env`
+- Fill `SECRET_KEY` and `FIELD_ENCRYPTION_KEY` (and any other required values)
+- Run `docker compose up --build`
+
+Flower (Celery dashboard) is included as an optional dev profile:
+- `docker compose --profile dev up --build flower`
+
+### Pre-flight diagnostics
+Run a full environment + connectivity check:
+- `python src/manage.py check_system`
+
+See `docs/DEVELOPER_SAFETY.md` for secret hygiene and scanning recommendations.
+See `docs/OPERATIONAL_GOVERNANCE.md` for configuration governance, CI gates, and diagnostics.
