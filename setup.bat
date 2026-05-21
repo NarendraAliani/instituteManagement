@@ -38,7 +38,48 @@ echo 2. TO USE ON OTHER DEVICES (LAN):
 echo    Find your computer's IP address (e.g., 192.168.1.5)
 echo    and open: http://[YOUR-IP]:8080
 echo.
+echo 3. TO EXPOSE PUBLICLY (NGROK):
+echo    This script will start an ngrok tunnel and print the public URL.
+echo.
 echo (Do NOT close this command window. Press CTRL+C to stop the server)
 echo.
 
-python manage.py runserver 0.0.0.0:8080
+echo Starting IMS server in a new window...
+start "EduSuite IMS Server" cmd /k "cd /d %~dp0src && ..\\venv\\Scripts\\python.exe manage.py runserver 0.0.0.0:8080"
+
+echo.
+echo Starting ngrok tunnel for port 8080...
+echo.
+
+REM Configure ngrok auth token if needed (first run only).
+REM Prefer NGROK_AUTHTOKEN env var; otherwise prompt once.
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$cfg1 = Join-Path $env:LOCALAPPDATA 'ngrok\\ngrok.yml';" ^
+  "$cfg2 = Join-Path $env:APPDATA 'ngrok\\ngrok.yml';" ^
+  "$hasCfg = (Test-Path $cfg1) -or (Test-Path $cfg2);" ^
+  "$tok = ($env:NGROK_AUTHTOKEN); if ($tok) { $tok = $tok.Trim() } else { $tok = '' };" ^
+  "if (-not $hasCfg -and -not $tok) {" ^
+  "  Write-Host 'ngrok needs an authtoken (first run). Paste your NGROK_AUTHTOKEN:';" ^
+  "  $tok = Read-Host 'NGROK_AUTHTOKEN';" ^
+  "}" ^
+  "if ($tok) { ngrok config add-authtoken $tok | Out-Host }"
+
+REM Launch ngrok in background and print the public URL from the local ngrok API.
+REM If your ngrok account isn't verified or token is invalid, ngrok will exit with ERR_NGROK_4018.
+start "ngrok tunnel" /b cmd /c "ngrok http 8080 --log=stdout --log-format=logfmt"
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$url='';" ^
+  "for ($i=0; $i -lt 60 -and -not $url; $i++) {" ^
+  "  try { $t = Invoke-RestMethod -UseBasicParsing http://127.0.0.1:4040/api/tunnels; $url = ($t.tunnels | Where-Object { $_.public_url -match '^https://' } | Select-Object -First 1 -ExpandProperty public_url) } catch {};" ^
+  "  if (-not $url) { Start-Sleep -Seconds 1 }" ^
+  "}" ^
+  "if ($url) { Write-Host ('NGROK PUBLIC URL: ' + $url) } else { Write-Host 'NGROK URL not found. If ngrok printed ERR_NGROK_4018, verify your ngrok account and install a valid authtoken. You can also open http://127.0.0.1:4040 to inspect tunnels.' }"
+
+echo.
+echo Tunnel is running. Close this window or press CTRL+C to stop ngrok.
+echo (Stop the server from the "EduSuite IMS Server" window.)
+echo.
+
+REM Keep this window alive while ngrok runs.
+pause >nul
