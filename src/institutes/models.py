@@ -338,6 +338,13 @@ class PaymentGatewayConfig(models.Model):
         ("razorpay", "Razorpay"),
     ]
 
+    MODE_LIVE = "live"
+    MODE_TEST = "test"
+    MODE_CHOICES = [
+        (MODE_LIVE, "Live"),
+        (MODE_TEST, "Test"),
+    ]
+
     # Optional institute scope for future tenant-level gateway configs.
     # Null means global (current behavior).
     institute = models.ForeignKey(
@@ -348,10 +355,15 @@ class PaymentGatewayConfig(models.Model):
         related_name='payment_gateway_configs',
     )
     gateway_name = models.CharField(max_length=50, choices=GATEWAY_CHOICES)
+    # mode distinguishes live vs test credentials for the same gateway+institute.
+    mode = models.CharField(max_length=10, choices=MODE_CHOICES, default=MODE_LIVE)
     key_id = models.CharField(max_length=255)
     key_secret = encrypt(models.CharField(max_length=255))
     webhook_secret = encrypt(models.CharField(max_length=255))
     is_active = models.BooleanField(default=True)
+    # active_mode tracks which mode is currently serving live traffic.
+    # Only meaningful on the global (institute=None) config.
+    active_mode = models.CharField(max_length=10, choices=MODE_CHOICES, default=MODE_LIVE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -359,12 +371,12 @@ class PaymentGatewayConfig(models.Model):
         ordering = ['-updated_at']
         constraints = [
             models.UniqueConstraint(
-                fields=['gateway_name'],
+                fields=['gateway_name', 'mode'],
                 condition=Q(is_active=True, institute__isnull=True),
-                name='unique_active_global_gateway_per_name',
+                name='unique_active_global_gateway_per_name_mode',
             ),
         ]
 
     def __str__(self):
         scope = self.institute.name if self.institute else "Global"
-        return f"{self.get_gateway_name_display()} ({scope})"
+        return f"{self.get_gateway_name_display()} ({scope} / {self.get_mode_display()})"

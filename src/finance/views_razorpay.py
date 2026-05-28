@@ -8,6 +8,7 @@ from students.models import Enrollment
 from django.db import transaction
 import json
 import logging
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ def create_razorpay_order(request, enrollment_id):
         data = {
             "amount": amount_in_paisa,
             "currency": "INR",
-            "receipt": f"ENR_{enrollment.id}_{int(transaction.get_autocommit())}",
+            "receipt": f"ENR_{enrollment.id}_{int(time.time())}"[:40],
             "payment_capture": 1 # Auto-capture payment
         }
         
@@ -56,14 +57,15 @@ def create_razorpay_order(request, enrollment_id):
             status=OnlinePayment.Status.PENDING
         )
         
+        student = enrollment.student
         return JsonResponse({
             'order_id': order['id'],
             'amount': amount_in_paisa,
             'key_id': institute.razorpay_key_id,
             'institute_name': institute.name,
-            'student_name': enrollment.student.name,
-            'student_email': enrollment.student.email or institute.contact_email,
-            'student_phone': enrollment.student.phone or institute.contact_phone
+            'student_name': student.get_full_name(),
+            'student_email': student.email or institute.contact_email,
+            'student_phone': student.whatsapp_number or institute.contact_phone
         })
         
     except Exception as e:

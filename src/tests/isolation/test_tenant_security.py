@@ -1,5 +1,5 @@
 import pytest
-from factories.base import InstituteFactory, StudentFactory
+from factories.base import InstituteFactory, StudentFactory, UserFactory
 
 @pytest.mark.django_db
 class TestTenantIsolation:

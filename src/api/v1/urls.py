@@ -4,7 +4,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from .auth import CustomTokenView
 from .views import StudentViewSet, FeeReceiptViewSet
 from .health_views import superadmin_health
-from .payment_views import payment_webhook, create_order, get_payment_audit_log
+from .payment_views import payment_webhook, create_order, get_payment_audit_log, test_razorpay_credentials
 from .promo_views import validate_coupon, apply_coupon
 from .promo_admin_views import coupon_analytics
 from .promo_track_views import track_coupon_event
@@ -18,6 +18,7 @@ urlpatterns = [
     path('health/', superadmin_health, name='api_health'),
     path('payment/create-order/', create_order, name='payment_create_order'),
     path('payment/webhook/', payment_webhook, name='payment_webhook'),
+    path('payment/test-credentials/', test_razorpay_credentials, name='payment_test_credentials'),
     path('finance/audit-log/<str:payment_id>/', get_payment_audit_log, name='api_payment_audit_log'),
     path('billing/coupons/validate/', validate_coupon, name='coupon_validate'),
     path('billing/coupons/apply/', apply_coupon, name='coupon_apply'),

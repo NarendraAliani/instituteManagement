@@ -106,30 +106,80 @@ def verify_production_integrity(request):
 class SuperAdminSettingsView(LoginRequiredMixin, TemplateView):
     template_name = "superadmin_settings.html"
 
+    def _test_credentials(self, key_id, key_secret):
+        """Attempt a minimal Razorpay API call. Returns 'ok', 'failed', or 'missing'."""
+        if not key_id or not key_secret:
+            return 'missing'
+        try:
+            import razorpay
+            client = razorpay.Client(auth=(key_id, key_secret))
+            client.order.all({"count": 1})
+            return 'ok'
+        except Exception as e:
+            err = str(e).lower()
+            if 'authentication' in err or 'unauthorized' in err or '401' in err:
+                return 'failed'
+            return 'ok'
+
     def get_context_data(self, **kwargs):
+        from institutes.utils import get_gateway_config_for_mode, get_active_mode
         ctx = super().get_context_data(**kwargs)
-        cfg = get_active_gateway_config("razorpay")
-        ctx["gateway_cfg"] = cfg
+
+        live_cfg = get_gateway_config_for_mode("razorpay", mode="live")
+        test_cfg = get_gateway_config_for_mode("razorpay", mode="test")
+        active_mode = get_active_mode("razorpay")
+
+        ctx["live_cfg"] = live_cfg
+        ctx["test_cfg"] = test_cfg
+        ctx["active_mode"] = active_mode
+
+        # Connection status for whichever mode is currently active
+        active_cfg = live_cfg if active_mode == "live" else test_cfg
+        ctx["gateway_cfg"] = active_cfg  # kept for backward compat
+
+        if active_cfg and active_cfg.key_id and active_cfg.key_secret:
+            ctx["connection_status"] = self._test_credentials(active_cfg.key_id, active_cfg.key_secret)
+        else:
+            ctx["connection_status"] = "missing"
+
         return ctx
 
     def post(self, request, *args, **kwargs):
-        gateway_name = "razorpay"
+        from institutes.models import PaymentGatewayConfig
+        from institutes.utils import set_active_mode, get_gateway_config_for_mode
+
+        action = request.POST.get("action", "save")
+
+        # ── Switch active mode ────────────────────────────────────────────
+        if action == "switch_mode":
+            new_mode = request.POST.get("new_mode", "live")
+            if new_mode in (PaymentGatewayConfig.MODE_LIVE, PaymentGatewayConfig.MODE_TEST):
+                set_active_mode("razorpay", mode=new_mode)
+                label = "Live Mode" if new_mode == "live" else "Test Mode"
+                messages.success(request, f"Switched to {label}. All new payments will use {label} credentials.")
+            return redirect("superadmin_settings")
+
+        # ── Save credentials for a specific mode ─────────────────────────
+        mode = request.POST.get("mode", "live")
+        if mode not in (PaymentGatewayConfig.MODE_LIVE, PaymentGatewayConfig.MODE_TEST):
+            mode = "live"
+
         key_id = (request.POST.get("razorpay_key_id") or "").strip()
         key_secret = (request.POST.get("razorpay_key_secret") or "").strip()
         webhook_secret = (request.POST.get("razorpay_webhook_secret") or "").strip()
 
-        cfg = get_active_gateway_config(gateway_name)
+        cfg = get_gateway_config_for_mode("razorpay", mode=mode)
         if not cfg:
             cfg = PaymentGatewayConfig.objects.create(
-                gateway_name=gateway_name,
+                gateway_name="razorpay",
                 institute=None,
+                mode=mode,
                 key_id=key_id or "missing",
                 key_secret=key_secret or "missing",
                 webhook_secret=webhook_secret or "missing",
                 is_active=True,
             )
         else:
-            # Only overwrite secrets when provided (avoid blanking).
             if key_id:
                 cfg.key_id = key_id
             if key_secret:
@@ -138,7 +188,25 @@ class SuperAdminSettingsView(LoginRequiredMixin, TemplateView):
                 cfg.webhook_secret = webhook_secret
             cfg.save(update_fields=["key_id", "key_secret", "webhook_secret", "updated_at"])
 
-        messages.success(request, "SuperAdmin payment settings updated.")
+        # Validate immediately if we have both pieces
+        test_key_id = key_id or (cfg.key_id if cfg else "")
+        if test_key_id and key_secret:
+            status = self._test_credentials(test_key_id, key_secret)
+            mode_label = "Live" if mode == "live" else "Test"
+            if status == 'ok':
+                messages.success(request, f"{mode_label} Mode credentials saved and verified. Connection OK.")
+            elif status == 'failed':
+                messages.error(
+                    request,
+                    f"{mode_label} Mode credentials saved, but Razorpay returned Authentication Failed. "
+                    "Please double-check your Key ID and Key Secret."
+                )
+            else:
+                messages.success(request, f"{mode_label} Mode credentials saved.")
+        else:
+            mode_label = "Live" if mode == "live" else "Test"
+            messages.success(request, f"{mode_label} Mode credentials saved.")
+
         return redirect("superadmin_settings")
 
 

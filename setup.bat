@@ -51,6 +51,11 @@ echo.
 echo Starting ngrok tunnel for port 8080...
 echo.
 
+REM Kill any existing ngrok process to avoid ERR_NGROK_334 (tunnel already online).
+taskkill /f /im ngrok.exe >nul 2>&1
+REM Give ngrok a moment to fully release the tunnel on Razorpay's side.
+timeout /t 2 /nobreak >nul
+
 REM Configure ngrok auth token if needed (first run only).
 REM Prefer NGROK_AUTHTOKEN env var; otherwise prompt once.
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
@@ -71,7 +76,9 @@ start "ngrok tunnel" /b cmd /c "ngrok http 8080 --log=stdout --log-format=logfmt
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$url='';" ^
   "for ($i=0; $i -lt 60 -and -not $url; $i++) {" ^
-  "  try { $t = Invoke-RestMethod -UseBasicParsing http://127.0.0.1:4040/api/tunnels; $url = ($t.tunnels | Where-Object { $_.public_url -match '^https://' } | Select-Object -First 1 -ExpandProperty public_url) } catch {};" ^
+  "  foreach ($port in @(4040,4041,4042)) {" ^
+  "    try { $t = Invoke-RestMethod -UseBasicParsing \"http://127.0.0.1:$port/api/tunnels\"; $u = ($t.tunnels | Where-Object { $_.public_url -match '^https://' } | Select-Object -First 1 -ExpandProperty public_url); if ($u) { $url = $u; break } } catch {}" ^
+  "  };" ^
   "  if (-not $url) { Start-Sleep -Seconds 1 }" ^
   "}" ^
   "if ($url) { Write-Host ('NGROK PUBLIC URL: ' + $url) } else { Write-Host 'NGROK URL not found. If ngrok printed ERR_NGROK_4018, verify your ngrok account and install a valid authtoken. You can also open http://127.0.0.1:4040 to inspect tunnels.' }"

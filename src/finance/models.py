@@ -62,25 +62,33 @@ class Expense(BaseTenantModel):
 
 class OnlinePayment(BaseTenantModel):
     class Status(models.TextChoices):
-        PENDING = 'PENDING', 'Pending'
-        AUTHORIZED = 'AUTHORIZED', 'Authorized'
-        SUCCESS = 'SUCCESS', 'Success'
-        FAILED = 'FAILED', 'Failed'
-        REFUNDED = 'REFUNDED', 'Refunded'
-        EXPIRED = 'EXPIRED', 'Expired'
+        PENDING        = 'PENDING',        'Pending'
+        AUTHORIZED     = 'AUTHORIZED',     'Authorized'
+        SUCCESS        = 'SUCCESS',        'Success'
+        FAILED         = 'FAILED',         'Failed'
+        REFUND_PENDING = 'REFUND_PENDING', 'Refund Pending'
+        REFUNDED       = 'REFUNDED',       'Refunded'
+        EXPIRED        = 'EXPIRED',        'Expired'
 
     enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name='online_payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    
+
     razorpay_order_id = models.CharField(max_length=100, unique=True)
-    razorpay_payment_id = models.CharField(max_length=100, null=True, blank=True)
+    razorpay_payment_id = models.CharField(max_length=100, null=True, blank=True, db_index=True)
     razorpay_signature = models.CharField(max_length=255, null=True, blank=True)
-    
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
     failure_reason = models.TextField(null=True, blank=True)
-    
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(BaseTenantModel.Meta):
+        indexes = [
+            # Reconciliation task scans PENDING payments by age — this index
+            # makes that query O(log n) instead of a full table scan.
+            models.Index(fields=['status', 'created_at'], name='op_status_created_idx'),
+        ]
 
     def __str__(self):
         return f"{self.razorpay_order_id} - {self.status}"
@@ -88,33 +96,47 @@ class OnlinePayment(BaseTenantModel):
 class PaymentAuditLog(BaseTenantModel):
     """
     Immutable audit log for all payment-related events.
+
+    RETENTION: on_delete=PROTECT prevents cascade-deletion of audit records
+    when an OnlinePayment is deleted. Financial audit trails must be retained
+    for regulatory compliance (GST, income tax) regardless of payment lifecycle.
+    If an OnlinePayment must be deleted, its audit logs must be archived first.
     """
     class EventType(models.TextChoices):
-        INITIATED = 'INITIATED', 'Payment Initiated'
-        WEBHOOK_RECEIVED = 'WEBHOOK_RECEIVED', 'Webhook Received'
-        STATUS_CHANGE = 'STATUS_CHANGE', 'Status Changed'
+        INITIATED           = 'INITIATED',           'Payment Initiated'
+        WEBHOOK_RECEIVED    = 'WEBHOOK_RECEIVED',    'Webhook Received'
+        STATUS_CHANGE       = 'STATUS_CHANGE',       'Status Changed'
         VERIFICATION_FAILED = 'VERIFICATION_FAILED', 'Verification Failed'
-        RECONCILIATION = 'RECONCILIATION', 'Reconciliation'
-        REFUND = 'REFUND', 'Refund Processed'
-        MANUAL_ACTION = 'MANUAL_ACTION', 'Manual Admin Action'
+        RECONCILIATION      = 'RECONCILIATION',      'Reconciliation'
+        REFUND              = 'REFUND',              'Refund Processed'
+        MANUAL_ACTION       = 'MANUAL_ACTION',       'Manual Admin Action'
 
-    online_payment = models.ForeignKey(OnlinePayment, on_delete=models.CASCADE, related_name='audit_logs')
+    # PROTECT instead of CASCADE — audit logs outlive the payment record.
+    online_payment = models.ForeignKey(
+        OnlinePayment,
+        on_delete=models.PROTECT,
+        related_name='audit_logs',
+    )
     event_type = models.CharField(max_length=50, choices=EventType.choices)
-    
+
     status_before = models.CharField(max_length=20, null=True, blank=True)
-    status_after = models.CharField(max_length=20, null=True, blank=True)
-    
-    payload = models.JSONField(null=True, blank=True, help_text="Original request/webhook payload")
-    message = models.TextField(null=True, blank=True)
-    
-    actor = models.CharField(max_length=100, null=True, blank=True, help_text="User or system process")
+    status_after  = models.CharField(max_length=20, null=True, blank=True)
+
+    # Payload is intentionally nullable — callers should omit raw webhook
+    # bodies that may contain card/UPI/bank details.
+    payload   = models.JSONField(null=True, blank=True, help_text="Sanitised event metadata only — no raw card data.")
+    message   = models.TextField(null=True, blank=True)
+    actor     = models.CharField(max_length=100, null=True, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
-    
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
         verbose_name = "Payment Audit Log"
+        indexes = [
+            models.Index(fields=['online_payment', 'created_at'], name='pay_audit_payment_idx'),
+        ]
 
     def __str__(self):
         return f"{self.online_payment.razorpay_order_id} - {self.event_type}"

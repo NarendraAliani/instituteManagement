@@ -1146,3 +1146,755 @@ body {
   background-color: #1a1a1a;
   border-top-color: #333;
 }
+
+/* ==========================================================================
+   DARK MODE — ALERT & COMPONENT VISIBILITY FIX
+   Replaces Bootstrap's light pastel alert backgrounds with dark-mode-safe
+   equivalents. Every alert variant, badge, and status component is covered.
+   ========================================================================== */
+
+/* ── Alerts ──────────────────────────────────────────────────────────────── */
+/* Bootstrap renders alerts with light backgrounds (#fff3cd for warning, etc.)
+   that are nearly invisible on a dark surface. Override all variants. */
+
+[data-theme="dark"] .alert {
+  border-width: 1px;
+  border-style: solid;
+}
+
+[data-theme="dark"] .alert-warning {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fcd34d !important;
+}
+[data-theme="dark"] .alert-warning .alert-heading,
+[data-theme="dark"] .alert-warning h1,
+[data-theme="dark"] .alert-warning h2,
+[data-theme="dark"] .alert-warning h3,
+[data-theme="dark"] .alert-warning h4,
+[data-theme="dark"] .alert-warning h5,
+[data-theme="dark"] .alert-warning h6 {
+  color: #fde68a !important;
+}
+[data-theme="dark"] .alert-warning p,
+[data-theme="dark"] .alert-warning span:not(.badge),
+[data-theme="dark"] .alert-warning small,
+[data-theme="dark"] .alert-warning .small {
+  color: #fcd34d !important;
+  opacity: 0.9;
+}
+[data-theme="dark"] .alert-warning i { color: #f59e0b !important; }
+[data-theme="dark"] .alert-warning .btn-close { filter: invert(1) opacity(0.7); }
+
+[data-theme="dark"] .alert-danger {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+}
+[data-theme="dark"] .alert-danger .alert-heading,
+[data-theme="dark"] .alert-danger h1,
+[data-theme="dark"] .alert-danger h2,
+[data-theme="dark"] .alert-danger h3,
+[data-theme="dark"] .alert-danger h4,
+[data-theme="dark"] .alert-danger h5,
+[data-theme="dark"] .alert-danger h6 {
+  color: #fecaca !important;
+}
+[data-theme="dark"] .alert-danger p,
+[data-theme="dark"] .alert-danger span:not(.badge),
+[data-theme="dark"] .alert-danger small,
+[data-theme="dark"] .alert-danger .small {
+  color: #fca5a5 !important;
+  opacity: 0.9;
+}
+[data-theme="dark"] .alert-danger i { color: #ef4444 !important; }
+[data-theme="dark"] .alert-danger .btn-close { filter: invert(1) opacity(0.7); }
+
+[data-theme="dark"] .alert-success {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  color: #6ee7b7 !important;
+}
+[data-theme="dark"] .alert-success .alert-heading,
+[data-theme="dark"] .alert-success h1,
+[data-theme="dark"] .alert-success h2,
+[data-theme="dark"] .alert-success h3,
+[data-theme="dark"] .alert-success h4,
+[data-theme="dark"] .alert-success h5,
+[data-theme="dark"] .alert-success h6 {
+  color: #a7f3d0 !important;
+}
+[data-theme="dark"] .alert-success p,
+[data-theme="dark"] .alert-success span:not(.badge),
+[data-theme="dark"] .alert-success small,
+[data-theme="dark"] .alert-success .small {
+  color: #6ee7b7 !important;
+  opacity: 0.9;
+}
+[data-theme="dark"] .alert-success i { color: #10b981 !important; }
+[data-theme="dark"] .alert-success .btn-close { filter: invert(1) opacity(0.7); }
+
+/* alert-info already had a partial override — replace it completely */
+[data-theme="dark"] .alert-info {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .alert-info .alert-heading,
+[data-theme="dark"] .alert-info h1,
+[data-theme="dark"] .alert-info h2,
+[data-theme="dark"] .alert-info h3,
+[data-theme="dark"] .alert-info h4,
+[data-theme="dark"] .alert-info h5,
+[data-theme="dark"] .alert-info h6 {
+  color: #bfdbfe !important;
+}
+[data-theme="dark"] .alert-info p,
+[data-theme="dark"] .alert-info span:not(.badge),
+[data-theme="dark"] .alert-info small,
+[data-theme="dark"] .alert-info .small {
+  color: #93c5fd !important;
+  opacity: 0.9;
+}
+[data-theme="dark"] .alert-info i { color: #3b82f6 !important; }
+[data-theme="dark"] .alert-info .btn-close { filter: invert(1) opacity(0.7); }
+
+[data-theme="dark"] .alert-secondary {
+  background-color: rgba(100, 116, 139, 0.15) !important;
+  border-color: rgba(100, 116, 139, 0.35) !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .alert-secondary p,
+[data-theme="dark"] .alert-secondary span:not(.badge),
+[data-theme="dark"] .alert-secondary .small { color: #cbd5e1 !important; }
+[data-theme="dark"] .alert-secondary .btn-close { filter: invert(1) opacity(0.7); }
+
+[data-theme="dark"] .alert-primary {
+  background-color: rgba(236, 72, 153, 0.12) !important;
+  border-color: rgba(236, 72, 153, 0.35) !important;
+  color: #f9a8d4 !important;
+}
+[data-theme="dark"] .alert-primary p,
+[data-theme="dark"] .alert-primary span:not(.badge),
+[data-theme="dark"] .alert-primary .small { color: #f9a8d4 !important; }
+[data-theme="dark"] .alert-primary .btn-close { filter: invert(1) opacity(0.7); }
+
+[data-theme="dark"] .alert-dark {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .alert-dark .btn-close { filter: invert(1) opacity(0.7); }
+
+[data-theme="dark"] .alert-light {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .alert-light .btn-close { filter: invert(1) opacity(0.7); }
+
+/* ── Badges ──────────────────────────────────────────────────────────────── */
+[data-theme="dark"] .badge.bg-warning,
+[data-theme="dark"] .badge.text-bg-warning {
+  background-color: rgba(245, 158, 11, 0.2) !important;
+  color: #fcd34d !important;
+}
+[data-theme="dark"] .badge.bg-danger,
+[data-theme="dark"] .badge.text-bg-danger {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  color: #fca5a5 !important;
+}
+[data-theme="dark"] .badge.bg-success,
+[data-theme="dark"] .badge.text-bg-success {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+}
+[data-theme="dark"] .badge.bg-info,
+[data-theme="dark"] .badge.text-bg-info {
+  background-color: rgba(59, 130, 246, 0.2) !important;
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .badge.bg-primary,
+[data-theme="dark"] .badge.text-bg-primary {
+  background-color: rgba(236, 72, 153, 0.2) !important;
+  color: #f9a8d4 !important;
+}
+[data-theme="dark"] .badge.bg-secondary,
+[data-theme="dark"] .badge.text-bg-secondary {
+  background-color: rgba(100, 116, 139, 0.25) !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .badge.bg-light,
+[data-theme="dark"] .badge.text-bg-light {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .badge.bg-dark,
+[data-theme="dark"] .badge.text-bg-dark {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Subtle badge variants (Bootstrap 5.3) */
+[data-theme="dark"] .badge.bg-warning-subtle { background-color: rgba(245, 158, 11, 0.15) !important; color: #fcd34d !important; }
+[data-theme="dark"] .badge.bg-danger-subtle  { background-color: rgba(239, 68, 68, 0.15) !important;  color: #fca5a5 !important; }
+[data-theme="dark"] .badge.bg-success-subtle { background-color: rgba(16, 185, 129, 0.15) !important; color: #6ee7b7 !important; }
+[data-theme="dark"] .badge.bg-info-subtle    { background-color: rgba(59, 130, 246, 0.15) !important;  color: #93c5fd !important; }
+[data-theme="dark"] .badge.bg-primary-subtle { background-color: rgba(236, 72, 153, 0.15) !important;  color: #f9a8d4 !important; }
+
+/* ── Text colour helpers ─────────────────────────────────────────────────── */
+[data-theme="dark"] .text-warning { color: #fcd34d !important; }
+[data-theme="dark"] .text-danger  { color: #fca5a5 !important; }
+[data-theme="dark"] .text-success { color: #6ee7b7 !important; }
+[data-theme="dark"] .text-info    { color: #93c5fd !important; }
+[data-theme="dark"] .text-primary { color: #f9a8d4 !important; }
+
+/* ── Progress bars ───────────────────────────────────────────────────────── */
+[data-theme="dark"] .progress {
+  background-color: #2d2d2d !important;
+}
+[data-theme="dark"] .progress-bar.bg-warning { background-color: #f59e0b !important; }
+[data-theme="dark"] .progress-bar.bg-danger  { background-color: #ef4444 !important; }
+[data-theme="dark"] .progress-bar.bg-success { background-color: #10b981 !important; }
+[data-theme="dark"] .progress-bar.bg-info    { background-color: #3b82f6 !important; }
+
+/* ── Inline style overrides for hardcoded light backgrounds ─────────────── */
+/* Some dashboard cards use inline style="background: linear-gradient(135deg, #eff6ff...)"
+   We can't override inline styles with CSS alone, but we can ensure the text
+   inside them is always readable by targeting the content children. */
+[data-theme="dark"] .alert[style] {
+  background-color: transparent !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .alert[style] p,
+[data-theme="dark"] .alert[style] span:not(.badge),
+[data-theme="dark"] .alert[style] small,
+[data-theme="dark"] .alert[style] .small,
+[data-theme="dark"] .alert[style] h6 {
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .alert[style] a { color: #bfdbfe !important; }
+[data-theme="dark"] .alert[style] .btn-close { filter: invert(1) opacity(0.7); }
+
+/* ── Input group text (icon prefix in forms) ─────────────────────────────── */
+[data-theme="dark"] .input-group-text {
+  background-color: #1f242c !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-muted) !important;
+}
+
+/* ── Select2 / native select ─────────────────────────────────────────────── */
+[data-theme="dark"] select.form-select,
+[data-theme="dark"] select.form-control {
+  background-color: #0d1117 !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+[data-theme="dark"] select.form-select option,
+[data-theme="dark"] select.form-control option {
+  background-color: #161b22;
+  color: var(--text-main);
+}
+
+/* ── Tooltip & Popover ───────────────────────────────────────────────────── */
+[data-theme="dark"] .tooltip-inner {
+  background-color: #2d333b;
+  color: #e6edf3;
+}
+[data-theme="dark"] .popover {
+  background-color: #161b22;
+  border-color: var(--border-color);
+}
+[data-theme="dark"] .popover-header {
+  background-color: #1f242c;
+  color: #e6edf3;
+  border-bottom-color: var(--border-color);
+}
+[data-theme="dark"] .popover-body { color: #b0b8c1; }
+
+/* ── Modal body ──────────────────────────────────────────────────────────── */
+[data-theme="dark"] .modal-body {
+  background-color: #1a1a1a !important;
+  color: var(--text-main);
+}
+[data-theme="dark"] .modal-content {
+  border-color: #333333 !important;
+}
+
+/* ── Breadcrumb ──────────────────────────────────────────────────────────── */
+[data-theme="dark"] .breadcrumb-item,
+[data-theme="dark"] .breadcrumb-item a {
+  color: #8b949e;
+}
+[data-theme="dark"] .breadcrumb-item.active { color: #e6edf3; }
+[data-theme="dark"] .breadcrumb-item + .breadcrumb-item::before { color: #484f58; }
+
+/* ── Nav tabs ────────────────────────────────────────────────────────────── */
+[data-theme="dark"] .nav-tabs {
+  border-bottom-color: var(--border-color);
+}
+[data-theme="dark"] .nav-tabs .nav-link {
+  color: var(--text-muted);
+  border-color: transparent;
+}
+[data-theme="dark"] .nav-tabs .nav-link:hover {
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+[data-theme="dark"] .nav-tabs .nav-link.active {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) var(--border-color) var(--bg-surface) !important;
+  color: #ec4899 !important;
+}
+
+/* ── Accordion (FAQ / settings panels) ──────────────────────────────────── */
+[data-theme="dark"] .accordion-item {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+}
+[data-theme="dark"] .accordion-button {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .accordion-button:not(.collapsed) {
+  background-color: rgba(236, 72, 153, 0.08) !important;
+  color: #f472b6 !important;
+}
+[data-theme="dark"] .accordion-button::after {
+  filter: invert(1) opacity(0.6);
+}
+[data-theme="dark"] .accordion-body {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-muted) !important;
+}
+
+/* ── Offcanvas ───────────────────────────────────────────────────────────── */
+[data-theme="dark"] .offcanvas {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-main);
+}
+[data-theme="dark"] .offcanvas-header { border-bottom-color: var(--border-color); }
+
+/* ── Spinner ─────────────────────────────────────────────────────────────── */
+[data-theme="dark"] .spinner-border,
+[data-theme="dark"] .spinner-grow {
+  color: #ec4899;
+}
+
+/* ── SweetAlert2 ─────────────────────────────────────────────────────────── */
+[data-theme="dark"] .swal2-popup {
+  background: #1a1a1a !important;
+  color: #e6edf3 !important;
+  border: 1px solid #333333;
+}
+[data-theme="dark"] .swal2-title { color: #ffffff !important; }
+[data-theme="dark"] .swal2-html-container { color: #b0b8c1 !important; }
+[data-theme="dark"] .swal2-icon.swal2-warning { border-color: #f59e0b !important; color: #f59e0b !important; }
+[data-theme="dark"] .swal2-icon.swal2-error   { border-color: #ef4444 !important; color: #ef4444 !important; }
+[data-theme="dark"] .swal2-icon.swal2-success { border-color: #10b981 !important; color: #10b981 !important; }
+[data-theme="dark"] .swal2-icon.swal2-info    { border-color: #3b82f6 !important; color: #3b82f6 !important; }
+[data-theme="dark"] .swal2-icon.swal2-question { border-color: #8b5cf6 !important; color: #8b5cf6 !important; }
+[data-theme="dark"] .swal2-confirm { background: linear-gradient(135deg, #ec4899, #8b5cf6) !important; }
+[data-theme="dark"] .swal2-cancel  { background: #2d2d2d !important; color: #e6edf3 !important; }
+[data-theme="dark"] .swal2-input,
+[data-theme="dark"] .swal2-textarea {
+  background: #252525 !important;
+  border-color: #444444 !important;
+  color: #e6edf3 !important;
+}
+
+/* ── DataTables info / length / filter text ──────────────────────────────── */
+[data-theme="dark"] .dataTables_info,
+[data-theme="dark"] .dataTables_length label,
+[data-theme="dark"] .dataTables_filter label {
+  color: #8b949e !important;
+}
+
+/* ── Subscription / trial banner (inline-styled alert in layouts/base.html) */
+/* The trial banner uses Bootstrap alert classes with conditional colours.
+   The rules above cover alert-warning / alert-danger / alert-info.
+   This rule handles the specific inline-gradient demo banner. */
+[data-theme="dark"] .alert.alert-info[style*="linear-gradient"] {
+  background: rgba(59, 130, 246, 0.12) !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .alert.alert-info[style*="linear-gradient"] * {
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .alert.alert-info[style*="linear-gradient"] a {
+  color: #bfdbfe !important;
+}
+
+/* ==========================================================================
+   DARK MODE — COMPREHENSIVE CONTRAST & READABILITY UPGRADE
+   Fixes every remaining visibility issue seen in the SuperAdmin Settings
+   screenshot and applies the same treatment across all app pages.
+   ========================================================================== */
+
+/* ── 1. Form labels — too dim in dark mode ───────────────────────────────── */
+[data-theme="dark"] .form-label,
+[data-theme="dark"] label.form-label {
+  color: #d1d5db !important;
+  font-weight: 500;
+}
+[data-theme="dark"] .fw-semibold.form-label,
+[data-theme="dark"] label.fw-semibold {
+  color: #e5e7eb !important;
+  font-weight: 600 !important;
+}
+
+/* ── 2. Form text / hints below inputs ───────────────────────────────────── */
+[data-theme="dark"] .form-text,
+[data-theme="dark"] .form-text small,
+[data-theme="dark"] .form-text code {
+  color: #9ca3af !important;
+}
+[data-theme="dark"] .form-text a,
+[data-theme="dark"] .form-text .alert-link {
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .form-text code {
+  background: rgba(255,255,255,0.08);
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  color: #f9a8d4 !important;
+}
+
+/* ── 3. Form controls — better contrast ─────────────────────────────────── */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] input.form-control,
+[data-theme="dark"] textarea.form-control {
+  background-color: #0d1117 !important;
+  border-color: #30363d !important;
+  color: #e6edf3 !important;
+}
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+  background-color: #161b22 !important;
+  border-color: #ec4899 !important;
+  color: #f0f6fc !important;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15) !important;
+}
+[data-theme="dark"] .form-control::placeholder {
+  color: #484f58 !important;
+}
+[data-theme="dark"] .form-control.font-monospace {
+  color: #79c0ff !important;
+}
+
+/* ── 4. Input group icons ────────────────────────────────────────────────── */
+[data-theme="dark"] .input-group-text {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+  color: #8b949e !important;
+}
+[data-theme="dark"] .input-group .form-control {
+  border-color: #30363d !important;
+}
+
+/* ── 5. Card backgrounds — unify the dark surface ───────────────────────── */
+[data-theme="dark"] .card {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .card-header {
+  background-color: #1c2128 !important;
+  border-bottom-color: #30363d !important;
+  color: #f0f6fc !important;
+}
+[data-theme="dark"] .card-body {
+  background-color: #161b22 !important;
+}
+[data-theme="dark"] .card-footer {
+  background-color: #1c2128 !important;
+  border-top-color: #30363d !important;
+}
+
+/* ── 6. Info box at bottom of SuperAdmin Settings ────────────────────────── */
+/* The "How to get credentials" box uses style="background: var(--bg-body)" */
+[data-theme="dark"] [style*="var(--bg-body)"],
+[data-theme="dark"] .rounded-3.border,
+[data-theme="dark"] .rounded-3.border p,
+[data-theme="dark"] .rounded-3.border li,
+[data-theme="dark"] .rounded-3.border ol {
+  color: #b0b8c1 !important;
+}
+[data-theme="dark"] .rounded-3.border {
+  background-color: #0d1117 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .rounded-3.border a {
+  color: #79c0ff !important;
+}
+[data-theme="dark"] .rounded-3.border code {
+  background: rgba(255,255,255,0.08);
+  color: #f9a8d4 !important;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+}
+
+/* ── 7. bg-light sections inside cards ──────────────────────────────────── */
+[data-theme="dark"] .card-header.bg-light,
+[data-theme="dark"] .bg-light.py-2,
+[data-theme="dark"] .bg-light.card-header {
+  background-color: #1c2128 !important;
+  color: #e6edf3 !important;
+}
+[data-theme="dark"] .bg-light.py-2 h6,
+[data-theme="dark"] .bg-light.card-header h6 {
+  color: #f0f6fc !important;
+}
+
+/* ── 8. Ordered / unordered lists in dark mode ───────────────────────────── */
+[data-theme="dark"] ol li,
+[data-theme="dark"] ul li {
+  color: #b0b8c1 !important;
+}
+[data-theme="dark"] ol li strong,
+[data-theme="dark"] ul li strong {
+  color: #e6edf3 !important;
+}
+[data-theme="dark"] ol li a,
+[data-theme="dark"] ul li a {
+  color: #79c0ff !important;
+}
+[data-theme="dark"] ol li code,
+[data-theme="dark"] ul li code {
+  background: rgba(255,255,255,0.08);
+  color: #f9a8d4 !important;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+}
+
+/* ── 9. Inline <code> and <pre> blocks ───────────────────────────────────── */
+[data-theme="dark"] code {
+  background: rgba(255,255,255,0.08) !important;
+  color: #f9a8d4 !important;
+  padding: 0.15em 0.45em;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+[data-theme="dark"] pre {
+  background: #0d1117 !important;
+  border: 1px solid #30363d;
+  color: #e6edf3 !important;
+  border-radius: 8px;
+  padding: 1rem;
+}
+[data-theme="dark"] pre code {
+  background: transparent !important;
+  color: #e6edf3 !important;
+  padding: 0;
+}
+
+/* ── 10. HR dividers ─────────────────────────────────────────────────────── */
+[data-theme="dark"] hr {
+  border-color: #30363d !important;
+  opacity: 1;
+}
+
+/* ── 11. Links in general content ────────────────────────────────────────── */
+[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):not(.footer-link):not(.badge) {
+  color: #79c0ff;
+}
+[data-theme="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item):not(.footer-link):not(.badge):hover {
+  color: #a5d6ff;
+}
+
+/* ── 12. Page header subtitle ("Overview of Latest Month") ──────────────── */
+[data-theme="dark"] .top-header small,
+[data-theme="dark"] .top-header .text-muted {
+  color: #6e7681 !important;
+}
+
+/* ── 13. Card header text ────────────────────────────────────────────────── */
+[data-theme="dark"] .card-header h5,
+[data-theme="dark"] .card-header h6,
+[data-theme="dark"] .card-header .fw-bold {
+  color: #f0f6fc !important;
+}
+[data-theme="dark"] .card-header .text-muted {
+  color: #8b949e !important;
+}
+
+/* ── 14. Subscription page — plan feature list ───────────────────────────── */
+[data-theme="dark"] .list-group-item {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+  color: #e6edf3 !important;
+}
+[data-theme="dark"] .list-group-flush .list-group-item {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* ── 15. Table light header ──────────────────────────────────────────────── */
+[data-theme="dark"] .table-light,
+[data-theme="dark"] thead.table-light,
+[data-theme="dark"] .table-light th,
+[data-theme="dark"] .table-light td {
+  background-color: #1c2128 !important;
+  color: #8b949e !important;
+  border-color: #30363d !important;
+}
+
+/* ── 16. Upgrade plan — plan cards ──────────────────────────────────────── */
+[data-theme="dark"] .plan-card {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .plan-card .text-muted {
+  color: #8b949e !important;
+}
+[data-theme="dark"] .plan-card .badge.bg-light {
+  background-color: rgba(255,255,255,0.1) !important;
+  color: #e6edf3 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .plan-radio:checked + .plan-card {
+  border-color: #ec4899 !important;
+  background: linear-gradient(135deg, #1a0d1a 0%, #161b22 100%) !important;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.4) !important;
+}
+[data-theme="dark"] .payment-method-card {
+  background-color: #161b22 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .payment-method-radio:checked + .payment-method-card {
+  border-color: #ec4899 !important;
+  background: #1a0d1a !important;
+}
+
+/* ── 17. Pricing breakdown box ───────────────────────────────────────────── */
+[data-theme="dark"] #pricingBreakdownBox,
+[data-theme="dark"] .bg-white.rounded.border {
+  background-color: #0d1117 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] #pricingBreakdownBox .text-muted,
+[data-theme="dark"] #pricingBreakdownBox span,
+[data-theme="dark"] #pricingBreakdownBox small {
+  color: #8b949e !important;
+}
+[data-theme="dark"] #pbTotal,
+[data-theme="dark"] #pricingBreakdownBox .fw-bold {
+  color: #f0f6fc !important;
+}
+[data-theme="dark"] #pbDiscount { color: #6ee7b7 !important; }
+
+/* ── 18. Order summary card (bg-light) ───────────────────────────────────── */
+[data-theme="dark"] .card.bg-light {
+  background-color: #0d1117 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .card.bg-light .text-muted { color: #8b949e !important; }
+[data-theme="dark"] .card.bg-light .fw-bold,
+[data-theme="dark"] .card.bg-light .fw-medium { color: #f0f6fc !important; }
+
+/* ── 19. Subscription page — billing history table ───────────────────────── */
+[data-theme="dark"] .badge.bg-secondary-subtle {
+  background-color: rgba(100, 116, 139, 0.2) !important;
+  color: #94a3b8 !important;
+}
+
+/* ── 20. Pending upgrade card (border-start border-warning) ─────────────── */
+[data-theme="dark"] .border-start.border-warning {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+}
+
+/* ── 21. Institute settings — form sections ──────────────────────────────── */
+[data-theme="dark"] .form-check-label {
+  color: #b0b8c1 !important;
+}
+[data-theme="dark"] .form-check-input {
+  background-color: #0d1117 !important;
+  border-color: #30363d !important;
+}
+[data-theme="dark"] .form-check-input:checked {
+  background-color: #ec4899 !important;
+  border-color: #ec4899 !important;
+}
+
+/* ── 22. Dropdown toggle arrow in dark mode ──────────────────────────────── */
+[data-theme="dark"] .dropdown-toggle::after {
+  border-top-color: #8b949e;
+}
+
+/* ── 23. Scrollbar styling for dark mode ─────────────────────────────────── */
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}
+
+/* ── 24. Sidebar nav hover in dark mode ──────────────────────────────────── */
+[data-theme="dark"] .nav-link:hover {
+  background-color: rgba(255,255,255,0.05) !important;
+  color: #f0f6fc !important;
+}
+[data-theme="dark"] .nav-link {
+  color: #8b949e !important;
+}
+
+/* ── 25. Top header background ───────────────────────────────────────────── */
+[data-theme="dark"] .top-header {
+  background-color: #161b22 !important;
+  border-bottom-color: #30363d !important;
+}
+
+/* ── 26. Page title in header ────────────────────────────────────────────── */
+[data-theme="dark"] .top-header .fw-bold.fs-5 {
+  color: #f0f6fc !important;
+}
+
+/* ── 27. Notification bell & theme icons in header ───────────────────────── */
+[data-theme="dark"] .theme-switch {
+  color: #8b949e !important;
+}
+[data-theme="dark"] .theme-switch:hover {
+  color: #f0f6fc !important;
+}
+
+/* ── 28. Footer in app ───────────────────────────────────────────────────── */
+[data-theme="dark"] footer.mt-auto {
+  border-top-color: #30363d !important;
+  color: #6e7681 !important;
+}
+[data-theme="dark"] footer.mt-auto small {
+  color: #6e7681 !important;
+}
+
+/* ── 29. Mobile bottom nav ───────────────────────────────────────────────── */
+[data-theme="dark"] .mobile-bottom-nav {
+  background-color: #161b22 !important;
+  border-top-color: #30363d !important;
+}
+[data-theme="dark"] .mobile-bottom-nav .nav-item {
+  color: #6e7681 !important;
+}
+[data-theme="dark"] .mobile-bottom-nav .nav-item:hover {
+  color: #ec4899 !important;
+}
+
+/* ── 30. Sidebar background ──────────────────────────────────────────────── */
+[data-theme="dark"] .sidebar {
+  background-color: #010409 !important;
+  border-right-color: #21262d !important;
+}
+[data-theme="dark"] .sidebar-nav {
+  background-color: #010409 !important;
+}

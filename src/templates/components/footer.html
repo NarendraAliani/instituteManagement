@@ -22,9 +22,9 @@
             </div>
             <div class="col-lg-2">
                 <h6 class="footer-title">Support</h6>
-                <a href="#contact" class="footer-link">Contact Us</a>
-                <a href="#" class="footer-link">Documentation</a>
-                <a href="#" class="footer-link">Help Center</a>
+                <a href="{% url 'public:home' %}#contact" class="footer-link">Contact Us</a>
+                <a href="{% url 'public:faq' %}" class="footer-link">Documentation</a>
+                <a href="{% url 'public:faq' %}" class="footer-link">Help Center</a>
             </div>
         </div>
         <hr class="my-5 opacity-25">
@@ -33,10 +33,10 @@
                 <p class="text-muted small mb-0">&copy; 2026 EduSuite IMS. Designed by Pragati Computers.</p>
             </div>
             <div class="col-md-6 text-center text-md-end">
-                <div class="d-flex gap-3 justify-content-center justify-content-md-end mt-3 mt-md-0">
-                    <a href="#" class="text-white opacity-50 hover-opacity-100 transition-all"><i class="fab fa-twitter"></i></a>
-                    <a href="#" class="text-white opacity-50 hover-opacity-100 transition-all"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#" class="text-white opacity-50 hover-opacity-100 transition-all"><i class="fab fa-facebook-f"></i></a>
+                <div class="d-flex gap-2 justify-content-center justify-content-md-end mt-3 mt-md-0">
+                    <a href="#" class="footer-social-link" aria-label="Follow us on Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="footer-social-link" aria-label="Follow us on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="footer-social-link" aria-label="Follow us on Facebook"><i class="fab fa-facebook-f"></i></a>
                 </div>
             </div>
         </div>

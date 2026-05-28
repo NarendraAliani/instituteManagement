@@ -1,0 +1,8 @@
+# EduSuite IMS — Security Contact (RFC 9116)
+# https://edusuite.io/.well-known/security.txt
+
+Contact: mailto:security@edusuite.io
+Preferred-Languages: en
+Canonical: https://edusuite.io/.well-known/security.txt
+Policy: https://edusuite.io/security-policy/
+Expires: 2027-01-01T00:00:00.000Z

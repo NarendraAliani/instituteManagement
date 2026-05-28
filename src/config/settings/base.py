@@ -109,6 +109,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',  # X-Frame-Options header
+    'core.security_headers.SecurityHeadersMiddleware',     # CSP, Permissions-Policy, X-XSS-Protection
     'core.middleware.CorrelationIdMiddleware',               # Correlation IDs + tracing
     'core.middleware.InstituteActiveMiddleware',            # Block suspended institutes
     'core.middleware.TenantMiddleware',                     # Multi-tenant data isolation

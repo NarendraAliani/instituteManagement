@@ -3,46 +3,510 @@
 
 {% block page_title %}SuperAdmin Settings{% endblock %}
 
+{% block extra_css %}
+<style>
+/* ── Page-level styles scoped to this view ─────────────────────────── */
+
+/* Hero header bar */
+.settings-hero {
+  background: linear-gradient(135deg, rgba(236,72,153,0.08) 0%, rgba(139,92,246,0.08) 100%);
+  border: 1px solid rgba(236,72,153,0.15);
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.settings-hero h4 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  margin: 0 0 0.2rem;
+}
+.settings-hero p { margin: 0; font-size: 0.875rem; }
+
+/* Active mode pill */
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.mode-pill.live  { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+.mode-pill.test  { background: rgba(245,158,11,0.15);  color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+.mode-pill .dot  { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* Switch button */
+.btn-switch {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.45rem 1.1rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-color);
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-switch:hover {
+  border-color: #ec4899;
+  color: #ec4899;
+  background: rgba(236,72,153,0.06);
+}
+
+/* Connection status banner */
+.conn-banner {
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 1px solid;
+}
+.conn-banner.ok      { background: rgba(16,185,129,0.1);  border-color: rgba(16,185,129,0.3);  color: #6ee7b7; }
+.conn-banner.failed  { background: rgba(239,68,68,0.1);   border-color: rgba(239,68,68,0.3);   color: #fca5a5; }
+.conn-banner.missing { background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.3);  color: #fcd34d; }
+.conn-banner .icon   { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+.conn-banner .title  { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.conn-banner .desc   { font-size: 0.825rem; opacity: 0.85; }
+.conn-banner a       { color: inherit; font-weight: 600; }
+
+/* Gateway card */
+.gateway-card {
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+/* Tab nav */
+.gateway-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 1.5rem;
+  background: var(--bg-surface);
+}
+.gateway-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: -1px;
+}
+.gateway-tab-btn:hover { color: var(--text-main); }
+.gateway-tab-btn.active { color: #ec4899; border-bottom-color: #ec4899; }
+.gateway-tab-btn .tab-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2em 0.6em;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.gateway-tab-btn .tab-badge.configured { background: rgba(16,185,129,0.15); color: #10b981; }
+.gateway-tab-btn .tab-badge.not-set    { background: rgba(100,116,139,0.15); color: #64748b; }
+
+/* Tab pane */
+.gateway-tab-pane { display: none; padding: 2rem 1.75rem; }
+.gateway-tab-pane.active { display: block; }
+
+/* Mode strip inside pane */
+.mode-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1.75rem;
+  font-size: 0.85rem;
+}
+.mode-strip.live { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); }
+.mode-strip.test { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+.mode-strip code { font-size: 0.8rem; }
+
+/* Form field groups */
+.field-group { margin-bottom: 1.5rem; }
+.field-group label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+.field-group .input-group-text {
+  min-width: 42px;
+  justify-content: center;
+}
+.field-group .form-text {
+  font-size: 0.78rem;
+  margin-top: 0.4rem;
+  color: var(--text-muted);
+}
+.field-group code {
+  font-size: 0.78rem;
+}
+
+/* Webhook URL display */
+.webhook-url-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  word-break: break-all;
+  margin-top: 0.5rem;
+}
+.webhook-url-box i { color: #ec4899; flex-shrink: 0; }
+
+/* Action buttons row */
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-color);
+  margin-top: 1.75rem;
+}
+
+/* Info section */
+.info-section {
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.info-section-header {
+  padding: 1.25rem 1.75rem;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+@media (max-width: 767px) { .info-grid { grid-template-columns: 1fr; } }
+.info-col {
+  padding: 1.5rem 1.75rem;
+}
+.info-col:first-child { border-right: 1px solid var(--border-color); }
+.info-col-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.info-col-header .mode-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25em 0.75em;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.info-col-header .mode-label.live { background: rgba(16,185,129,0.15); color: #10b981; }
+.info-col-header .mode-label.test { background: rgba(245,158,11,0.15);  color: #f59e0b; }
+.info-col-header .mode-desc { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.info-col ol { padding-left: 1.1rem; margin: 0; }
+.info-col ol li {
+  font-size: 0.825rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+.info-col ol li:last-child { margin-bottom: 0; }
+.info-col ol li strong { color: var(--text-main); }
+.info-col ol li a { color: #79c0ff; }
+.info-col ol li code {
+  background: rgba(255,255,255,0.08);
+  color: #f9a8d4;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  font-size: 0.78rem;
+}
+.info-footer {
+  padding: 1.25rem 1.75rem;
+  border-top: 1px solid var(--border-color);
+  background: rgba(59,130,246,0.06);
+  font-size: 0.825rem;
+  color: var(--text-muted);
+}
+.info-footer strong { color: var(--text-main); }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid">
-  <div class="card border-0 shadow-sm">
-    <div class="card-body">
-      <h5 class="mb-3"><i class="fas fa-credit-card me-2 text-success"></i>SaaS Billing Gateway (Razorpay)</h5>
-      <p class="text-muted small mb-4">Global Razorpay configuration used for SaaS subscriptions (SuperAdmin scope).</p>
+<div class="container-fluid" style="max-width: 960px;">
 
-      <form method="post">
+  {# ── Hero header ─────────────────────────────────────────────────────── #}
+  <div class="settings-hero">
+    <div>
+      <h4>
+        <i class="fas fa-credit-card me-2" style="color:#ec4899;"></i>SaaS Billing Gateway
+      </h4>
+      <p class="text-muted">Razorpay credentials used when institutes pay for subscriptions.</p>
+    </div>
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      {% if active_mode == 'live' %}
+        <div class="mode-pill live"><span class="dot"></span>Live Mode Active</div>
+      {% else %}
+        <div class="mode-pill test"><i class="fas fa-flask" style="font-size:0.7rem;"></i>Test Mode Active</div>
+      {% endif %}
+
+      <form method="post" id="switchModeForm" class="mb-0">
         {% csrf_token %}
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Razorpay Key ID</label>
-            <input type="text" name="razorpay_key_id" class="form-control" value="{{ gateway_cfg.key_id|default:'' }}" placeholder="rzp_live_...">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Razorpay Key Secret</label>
-            <input type="password" name="razorpay_key_secret" class="form-control" value="{{ gateway_cfg.key_secret|default:'' }}" placeholder="••••••••••••">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Razorpay Webhook Secret</label>
-            <input type="password" name="razorpay_webhook_secret" class="form-control" value="{{ gateway_cfg.webhook_secret|default:'' }}" placeholder="••••••••••••">
-          </div>
-        </div>
-
-        <div class="mt-4">
-          <button type="submit" class="btn btn-primary-custom">
-            <i class="fas fa-save me-2"></i>Save Settings
-          </button>
-        </div>
+        <input type="hidden" name="action" value="switch_mode">
+        <input type="hidden" name="new_mode" id="switchModeValue"
+               value="{% if active_mode == 'live' %}test{% else %}live{% endif %}">
+        <button type="submit" class="btn-switch" id="switchModeBtn">
+          <i class="fas fa-exchange-alt me-1"></i>
+          Switch to {% if active_mode == 'live' %}Test{% else %}Live{% endif %} Mode
+        </button>
       </form>
+    </div>
+  </div>
 
-      <hr class="my-4">
-      <div class="alert alert-info border-0">
-        <div class="fw-bold mb-1">Note</div>
-        <div class="small opacity-75">
-          Institute-level Razorpay credentials are configured by each Institute Admin in Institute Settings.
+  {# ── Connection status ───────────────────────────────────────────────── #}
+  {% if connection_status == 'ok' %}
+    <div class="conn-banner ok">
+      <i class="fas fa-check-circle icon"></i>
+      <div>
+        <div class="title">{% if active_mode == 'live' %}Live{% else %}Test{% endif %} Mode — connection verified</div>
+        <div class="desc">Credentials are valid and the Razorpay API is reachable. Payments are active.</div>
+      </div>
+    </div>
+  {% elif connection_status == 'failed' %}
+    <div class="conn-banner failed">
+      <i class="fas fa-times-circle icon"></i>
+      <div>
+        <div class="title">Authentication failed — credentials are invalid</div>
+        <div class="desc">
+          Enter the correct Key ID and Key Secret from your
+          <a href="https://dashboard.razorpay.com/app/keys" target="_blank" rel="noopener">
+            Razorpay Dashboard → Settings → API Keys</a>.
         </div>
       </div>
     </div>
-  </div>
-</div>
-{% endblock %}
+  {% elif connection_status == 'missing' %}
+    <div class="conn-banner missing">
+      <i class="fas fa-exclamation-triangle icon"></i>
+      <div>
+        <div class="title">No credentials configured for the active mode</div>
+        <div class="desc">Fill in the credentials in the tab below and click Save.</div>
+      </div>
+    </div>
+  {% endif %}
 
+  {# ── Gateway card with tabs ──────────────────────────────────────────── #}
+  <div class="gateway-card">
+
+    {# Tab nav #}
+    <div class="gateway-tabs" role="tablist">
+      <button class="gateway-tab-btn {% if active_mode == 'live' %}active{% endif %}"
+              id="tab-live" role="tab" aria-controls="pane-live"
+              aria-selected="{% if active_mode == 'live' %}true{% else %}false{% endif %}"
+              onclick="switchTab('live')">
+        <i class="fas fa-circle" style="font-size:0.5rem;color:#10b981;"></i>
+        Live Mode
+        {% if live_cfg and live_cfg.key_id and live_cfg.key_id|slice:":8" == "rzp_live" %}
+          <span class="tab-badge configured">Configured</span>
+        {% else %}
+          <span class="tab-badge not-set">Not set</span>
+        {% endif %}
+      </button>
+      <button class="gateway-tab-btn {% if active_mode == 'test' %}active{% endif %}"
+              id="tab-test" role="tab" aria-controls="pane-test"
+              aria-selected="{% if active_mode == 'test' %}true{% else %}false{% endif %}"
+              onclick="switchTab('test')">
+        <i class="fas fa-flask" style="font-size:0.65rem;color:#f59e0b;"></i>
+        Test Mode
+        {% if test_cfg and test_cfg.key_id and test_cfg.key_id|slice:":8" == "rzp_test" %}
+          <span class="tab-badge configured">Configured</span>
+        {% else %}
+          <span class="tab-badge not-set">Not set</span>
+        {% endif %}
+      </button>
+    </div>
+
+    {# Live pane #}
+    <div class="gateway-tab-pane {% if active_mode == 'live' %}active{% endif %}"
+         id="pane-live" role="tabpanel" aria-labelledby="tab-live">
+      <div class="mode-strip live">
+        <i class="fas fa-circle" style="font-size:0.5rem;color:#10b981;"></i>
+        <strong style="color:#10b981;">Live Mode</strong>
+        <span class="text-muted">— Real money. Use <code>rzp_live_</code> keys from Razorpay Dashboard.</span>
+      </div>
+      {% include "components/razorpay_credential_form.html" with mode="live" cfg=live_cfg form_id="liveForm" %}
+    </div>
+
+    {# Test pane #}
+    <div class="gateway-tab-pane {% if active_mode == 'test' %}active{% endif %}"
+         id="pane-test" role="tabpanel" aria-labelledby="tab-test">
+      <div class="mode-strip test">
+        <i class="fas fa-flask" style="font-size:0.65rem;color:#f59e0b;"></i>
+        <strong style="color:#f59e0b;">Test Mode</strong>
+        <span class="text-muted">— No real money. Use <code>rzp_test_</code> keys. Safe for development.</span>
+      </div>
+      {% include "components/razorpay_credential_form.html" with mode="test" cfg=test_cfg form_id="testForm" %}
+    </div>
+
+  </div>{# /gateway-card #}
+
+  {# ── How to configure ────────────────────────────────────────────────── #}
+  <div class="info-section">
+    <div class="info-section-header">
+      <i class="fas fa-info-circle text-primary"></i>
+      How to configure both modes
+    </div>
+    <div class="info-grid">
+      <div class="info-col">
+        <div class="info-col-header">
+          <span class="mode-label live">Live Mode</span>
+          <span class="mode-desc">Production — real payments</span>
+        </div>
+        <ol>
+          <li>Log in to <a href="https://dashboard.razorpay.com" target="_blank" rel="noopener">dashboard.razorpay.com</a></li>
+          <li>Make sure you are in <strong>Live Mode</strong> (toggle top-left)</li>
+          <li>Go to <strong>Settings → API Keys → Generate Key</strong></li>
+          <li>Copy <strong>Key ID</strong> (<code>rzp_live_...</code>) and <strong>Key Secret</strong></li>
+          <li>Go to <strong>Settings → Webhooks → Add New Webhook</strong></li>
+          <li>Set URL to <code>{{ request.scheme }}://{{ request.get_host }}/api/v1/payment/webhook/</code> and copy the secret</li>
+        </ol>
+      </div>
+      <div class="info-col">
+        <div class="info-col-header">
+          <span class="mode-label test">Test Mode</span>
+          <span class="mode-desc">Development — no real money</span>
+        </div>
+        <ol>
+          <li>Log in to <a href="https://dashboard.razorpay.com" target="_blank" rel="noopener">dashboard.razorpay.com</a></li>
+          <li>Switch to <strong>Test Mode</strong> (toggle top-left)</li>
+          <li>Go to <strong>Settings → API Keys → Generate Key</strong></li>
+          <li>Copy <strong>Key ID</strong> (<code>rzp_test_...</code>) and <strong>Key Secret</strong></li>
+          <li>Add a test webhook with the same URL above</li>
+          <li>Test card: <code>4111 1111 1111 1111</code>, any future date, any CVV</li>
+        </ol>
+      </div>
+    </div>
+    <div class="info-footer">
+      <i class="fas fa-building me-2 text-primary"></i>
+      <strong>Institute-level keys:</strong>
+      Each institute can configure their own Razorpay keys in
+      <strong>Institute Settings → Payment Gateway</strong> for collecting student fees.
+      Institute-level keys take priority over this global config.
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Custom tab switcher (replaces Bootstrap tabs) ─────────────────────
+function switchTab(mode) {
+  ['live', 'test'].forEach(m => {
+    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+    document.getElementById('pane-' + m).classList.toggle('active', m === mode);
+  });
+}
+
+// ── Confirm before switching active mode ──────────────────────────────
+const switchBtn = document.getElementById('switchModeBtn');
+if (switchBtn) {
+  const newMode = document.getElementById('switchModeValue').value;
+  const modeLabel = newMode === 'test' ? 'Test' : 'Live';
+  switchBtn.addEventListener('click', function(e) {
+    if (!confirm('Switch to ' + modeLabel + ' Mode?\n\nAll new payments will use ' + modeLabel.toLowerCase() + ' credentials.')) {
+      e.preventDefault();
+    }
+  });
+}
+
+// ── Test Connection buttons ───────────────────────────────────────────
+document.querySelectorAll('.testConnectionBtn').forEach(btn => {
+  btn.addEventListener('click', async function() {
+    const mode = this.dataset.mode;
+    const keyId = document.getElementById('key_id_' + mode).value.trim();
+    const keySecret = document.getElementById('key_secret_' + mode).value.trim();
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    if (!keyId) { alert('Enter a Key ID first.'); return; }
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Testing...';
+    const originalHTML = '<i class="fas fa-plug me-2"></i>Test Connection';
+    const originalClass = this.className;
+
+    try {
+      const resp = await fetch('/api/v1/payment/test-credentials/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ key_id: keyId, key_secret: keySecret || null, mode: mode }),
+      });
+      const data = await resp.json();
+      if (data.status === 'ok') {
+        this.innerHTML = '<i class="fas fa-check-circle me-2"></i>Connection OK';
+        this.className = 'btn btn-sm btn-outline-success testConnectionBtn';
+      } else {
+        this.innerHTML = '<i class="fas fa-times-circle me-2"></i>Failed';
+        this.className = 'btn btn-sm btn-outline-danger testConnectionBtn';
+      }
+    } catch (e) {
+      this.innerHTML = '<i class="fas fa-times-circle me-2"></i>Network error';
+      this.className = 'btn btn-sm btn-outline-danger testConnectionBtn';
+    }
+
+    const self = this;
+    setTimeout(() => {
+      self.disabled = false;
+      self.innerHTML = originalHTML;
+      self.className = originalClass;
+    }, 5000);
+  });
+});
+
+// ── Toggle secret visibility ──────────────────────────────────────────
+document.querySelectorAll('.toggleSecretBtn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const mode = this.dataset.mode;
+    const input = document.getElementById('key_secret_' + mode);
+    const icon = this.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.className = 'fas fa-eye-slash';
+    } else {
+      input.type = 'password';
+      icon.className = 'fas fa-eye';
+    }
+  });
+});
+</script>
+{% endblock %}

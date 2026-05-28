@@ -1,485 +1,618 @@
 {% extends 'layouts/base.html' %}
 
 {% block title %}Upgrade Plan | EduSuite IMS{% endblock %}
-{% block page_title %}Upgrade Plan{% endblock %}
+{% block page_title %}Upgrade Your Plan{% endblock %}
 {% block nav_subscription %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .plan-card {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        height: 100%;
+    }
+    .plan-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+    }
+    .plan-card.current-plan {
+        border-color: #0d6efd;
+        background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    }
+    .plan-card.recommended {
+        border-color: #198754;
+        position: relative;
+    }
+    .recommended-badge {
+        position: absolute;
+        top: -12px;
+        right: 20px;
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        box-shadow: 0 2px 10px rgba(25, 135, 84, 0.3);
+    }
+    .price-tag {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #0d6efd;
+    }
+    .price-tag small {
+        font-size: 1rem;
+        color: #6c757d;
+        font-weight: 400;
+    }
+    .feature-list {
+        list-style: none;
+        padding: 0;
+    }
+    .feature-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .feature-list li:last-child {
+        border-bottom: none;
+    }
+    .feature-list i {
+        width: 20px;
+    }
+    .limit-badge {
+        background: #e7f3ff;
+        color: #0d6efd;
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-block;
+        margin: 5px 0;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
-    <div class="card border-0 shadow-sm">
-        <div class="card-header py-3 border-0">
-            <h5 class="mb-0">Choose Your Plan</h5>
+    <!-- Current Plan Info -->
+    {% if current_subscription %}
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-info-circle fa-2x me-3"></i>
+            <div>
+                <h6 class="mb-1">Your Current Plan: <strong>{{ current_subscription.get_plan_name_display }}</strong></h6>
+                <small class="text-muted">
+                    Status: <span class="badge {% if current_subscription.status == 'ACTIVE' %}bg-success{% elif current_subscription.status == 'TRIAL' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                        {{ current_subscription.get_status_display }}
+                    </span>
+                    {% if current_subscription.end_date %}
+                    | Valid until: {{ current_subscription.end_date|date:"d M Y" }}
+                    {% endif %}
+                </small>
+            </div>
         </div>
-        <div class="card-body">
-            <form method="POST" action="{% url 'upgrade_plan' %}" id="upgradePlanForm">
-                {% csrf_token %}
-                <div class="row g-4 mb-4">
-                    {% for plan, info in plan_config.items %}
-                    <div class="col-md-4">
-                        <label class="w-100 plan-card-label" style="cursor: pointer;">
-                            <input type="radio" name="plan_name" value="{{ plan }}" class="d-none plan-radio"
-                                   {% if current_subscription and current_subscription.plan_name == plan %}checked{% elif forloop.first %}checked{% endif %}>
-                            <div class="card border h-100 plan-card position-relative overflow-hidden transition-all">
-                                {% if current_subscription and current_subscription.plan_name == plan %}
-                                <span class="position-absolute top-0 end-0 badge bg-success rounded-0 rounded-bottom-start px-3 py-2" style="font-size: 0.7rem;">
-                                    <i class="fas fa-check me-1"></i>Current
-                                </span>
-                                {% endif %}
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="mb-0 fw-bold">{{ plan }}</h6>
-                                        <span class="badge bg-light text-dark border">Rs. {{ info.monthly_price }}/mo</span>
-                                    </div>
-                                    <div class="small text-muted mb-2">Limits</div>
-                                    <div class="small mb-3">Students: {{ info.limits.students }} | Users: {{ info.limits.users }}</div>
-                                    <ul class="small ps-3 mb-0">
-                                        {% for feature in info.features %}
-                                        <li>{{ feature }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                            </div>
-                        </label>
-                    </div>
-                    {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Plans Grid -->
+    <div class="row g-4 mb-4">
+        {% for plan_key, plan_data in plan_config.items %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card plan-card border-0 shadow-sm {% if current_subscription.plan_name == plan_key %}current-plan{% endif %} {% if plan_key == 'PRO' %}recommended{% endif %}">
+                {% if plan_key == 'PRO' %}
+                <div class="recommended-badge">
+                    <i class="fas fa-star me-1"></i>RECOMMENDED
                 </div>
+                {% endif %}
                 
-                <!-- Payment Method Selection -->
-                <div class="card border mb-4">
-                    <div class="card-header bg-light py-2">
-                        <h6 class="mb-0"><i class="fas fa-credit-card me-2 text-primary"></i>Payment Method</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-12">
-                                <div class="d-flex gap-3 flex-wrap">
-                                    {% if razorpay_key_id %}
-                                    <label class="flex-fill">
-                                        <input type="radio" name="payment_method" value="razorpay" class="d-none payment-method-radio" checked>
-                                        <div class="card border h-100 payment-method-card p-3 text-center" style="cursor: pointer;">
-                                            <i class="fas fa-bolt fa-2x mb-2 text-primary"></i>
-                                            <div class="fw-medium">Pay Online</div>
-                                            <div class="text-muted small">Razorpay (UPI, Cards, Netbanking)</div>
-                                        </div>
-                                    </label>
-                                    {% endif %}
-                                    <label class="flex-fill">
-                                        <input type="radio" name="payment_method" value="manual" class="d-none payment-method-radio"
-                                               {% if not razorpay_key_id %}checked{% endif %}>
-                                        <div class="card border h-100 payment-method-card p-3 text-center" style="cursor: pointer;">
-                                            <i class="fas fa-file-invoice fa-2x mb-2 text-success"></i>
-                                            <div class="fw-medium">Manual / Offline</div>
-                                            <div class="text-muted small">Bank Transfer, Cheque, Cash</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
+                <div class="card-body p-4">
+                    <!-- Plan Header -->
+                    <div class="text-center mb-4">
+                        <h3 class="mb-3">
+                            {% if plan_key == 'BASIC' %}
+                            <i class="fas fa-rocket text-primary"></i> Basic
+                            {% elif plan_key == 'PRO' %}
+                            <i class="fas fa-crown text-warning"></i> Pro
+                            {% elif plan_key == 'ENTERPRISE' %}
+                            <i class="fas fa-building text-success"></i> Enterprise
+                            {% endif %}
+                        </h3>
                         
-                        <!-- Manual Payment Fields (shown when manual is selected) -->
-                        <div id="manualPaymentFields" class="row g-3 mt-2" style="display: none;">
-                            <div class="col-md-4">
-                                <label class="form-label">Payment Gateway / Mode</label>
-                                <select name="payment_gateway" class="form-select">
-                                    <option value="bank_transfer">Bank Transfer (NEFT/IMPS)</option>
-                                    <option value="upi_manual">UPI (Manual)</option>
-                                    <option value="cheque">Cheque / DD</option>
-                                    <option value="cash">Cash</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </div>
-                            <div class="col-md-8">
-                                <label class="form-label">Transaction Reference / Receipt No.</label>
-                                <input type="text" name="payment_reference" class="form-control" 
-                                       placeholder="e.g. UTR number, Cheque No., Receipt ID"
-                                       id="manualRefInput">
-                            </div>
+                        {% if current_subscription.plan_name == plan_key %}
+                        <span class="badge bg-primary mb-3">Current Plan</span>
+                        {% endif %}
+                        
+                        <div class="price-tag">
+                            ₹{{ plan_data.monthly_price|floatformat:0 }}
+                            <small>/month</small>
                         </div>
+                    </div>
+
+                    <!-- Limits -->
+                    <div class="text-center mb-4">
+                        <div class="limit-badge">
+                            <i class="fas fa-users me-1"></i>
+                            Up to {{ plan_data.limits.students }} Students
+                        </div>
+                        <div class="limit-badge">
+                            <i class="fas fa-user-tie me-1"></i>
+                            {{ plan_data.limits.users }} Users
+                        </div>
+                    </div>
+
+                    <!-- Features -->
+                    <ul class="feature-list mb-4">
+                        {% for feature in plan_data.features %}
+                        <li>
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            {{ feature }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <!-- Action Button -->
+                    <div class="d-grid">
+                        {% if current_subscription.plan_name == plan_key %}
+                        <button class="btn btn-outline-primary" disabled>
+                            <i class="fas fa-check me-2"></i>Current Plan
+                        </button>
+                        {% else %}
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#upgradeModal" 
+                                data-plan="{{ plan_key }}" 
+                                data-plan-name="{% if plan_key == 'BASIC' %}Basic{% elif plan_key == 'PRO' %}Pro{% else %}Enterprise{% endif %}"
+                                data-price="{{ plan_data.monthly_price }}">
+                            <i class="fas fa-arrow-up me-2"></i>
+                            {% if current_subscription %}
+                                {% if plan_data.monthly_price > current_subscription.monthly_price %}
+                                Upgrade to {{ plan_key|title }}
+                                {% else %}
+                                Switch to {{ plan_key|title }}
+                                {% endif %}
+                            {% else %}
+                            Select {{ plan_key|title }}
+                            {% endif %}
+                        </button>
+                        {% endif %}
                     </div>
                 </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
 
-                <!-- Coupon Box (SaaS Billing) -->
-                <div class="card border mb-4">
-                    <div class="card-header bg-light py-2 d-flex align-items-center justify-content-between">
-                        <h6 class="mb-0"><i class="fas fa-tags me-2 text-primary"></i>Coupon / Promo Code</h6>
-                        <span class="small text-muted">Optional</span>
+    <!-- Feature Comparison Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0"><i class="fas fa-table me-2 text-primary"></i>Detailed Feature Comparison</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 40%;">Feature</th>
+                            <th class="text-center">Basic</th>
+                            <th class="text-center">Pro</th>
+                            <th class="text-center">Enterprise</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Student Management</strong></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Attendance Tracking</strong></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fee Receipts</strong></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Certificates</strong></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Advanced Reports</strong></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>API Access</strong></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Priority Support</strong></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Custom Integrations</strong></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-times text-danger fa-lg"></i></td>
+                            <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                        </tr>
+                        <tr class="table-light">
+                            <td><strong>Max Students</strong></td>
+                            <td class="text-center"><strong>300</strong></td>
+                            <td class="text-center"><strong>2,000</strong></td>
+                            <td class="text-center"><strong>100,000</strong></td>
+                        </tr>
+                        <tr class="table-light">
+                            <td><strong>Max Users</strong></td>
+                            <td class="text-center"><strong>5</strong></td>
+                            <td class="text-center"><strong>25</strong></td>
+                            <td class="text-center"><strong>500</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upgrade Modal -->
+<div class="modal fade" id="upgradeModal" tabindex="-1" aria-labelledby="upgradeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" id="upgradeForm">
+                {% csrf_token %}
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="upgradeModalLabel">
+                        <i class="fas fa-arrow-up text-primary me-2"></i>Upgrade Plan
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info border-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are upgrading to <strong id="selectedPlanName"></strong> plan at 
+                        <strong>₹<span id="selectedPlanPrice"></span>/month</strong>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3 align-items-end">
-                            <div class="col-12 col-md-7">
-                                <label class="form-label fw-semibold">Enter code</label>
-                                <input type="text" class="form-control text-uppercase" id="promoCodeInput" placeholder="e.g. LAUNCH25" maxlength="32" autocomplete="off">
-                                <div class="form-text">Applies to SaaS subscription only. Final discount is validated server-side.</div>
-                            </div>
-                            <div class="col-12 col-md-5 d-flex gap-2">
-                                <button type="button" class="btn btn-outline-primary flex-fill" id="applyPromoBtn">
-                                    <span class="promo-btn-label"><i class="fas fa-check me-2"></i>Apply</span>
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary d-none" id="removePromoBtn">
-                                    <i class="fas fa-xmark me-2"></i>Remove
-                                </button>
-                            </div>
-                        </div>
-                        <div class="mt-3 d-none" id="promoFeedback"></div>
 
-                        <div class="mt-4 p-3 rounded border bg-white" id="pricingBreakdownBox">
-                            <div class="d-flex justify-content-between small text-muted">
-                                <span>Original</span>
-                                <span id="pbOriginal">Rs. 0</span>
-                            </div>
-                            <div class="d-flex justify-content-between small text-muted mt-2">
-                                <span>Discount <span class="text-muted" id="pbCouponTag"></span></span>
-                                <span class="text-success" id="pbDiscount">- Rs. 0</span>
-                            </div>
-                            <div class="d-flex justify-content-between small text-muted mt-2">
-                                <span>Subtotal</span>
-                                <span id="pbSubtotal">Rs. 0</span>
-                            </div>
-                            <div class="d-flex justify-content-between small text-muted mt-2">
-                                <span>GST (est. <span id="pbGstRate">18</span>%)</span>
-                                <span id="pbGstAmount">Rs. 0</span>
-                            </div>
-                            <hr class="my-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <div class="fw-bold">Payable (est.)</div>
-                                    <div class="small text-muted" id="pbSavings"></div>
+                    <input type="hidden" name="plan_name" id="planNameInput">
+
+                    <!-- Coupon Code Section -->
+                    <div class="mb-4">
+                        <label for="couponCode" class="form-label fw-bold">
+                            <i class="fas fa-tag text-success me-2"></i>Have a Coupon Code?
+                        </label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="couponCode" name="coupon_code" 
+                                   placeholder="Enter coupon code" style="text-transform: uppercase;">
+                            <button class="btn btn-outline-success" type="button" id="validateCouponBtn">
+                                <i class="fas fa-check me-1"></i>Apply
+                            </button>
+                        </div>
+                        <div id="couponFeedback" class="mt-2" style="display: none;"></div>
+                        <div id="couponDiscount" class="mt-2" style="display: none;">
+                            <div class="alert alert-success border-0 py-2 px-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <strong>Coupon Applied!</strong>
+                                        <span id="discountText"></span>
+                                    </span>
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" id="removeCouponBtn">
+                                        <i class="fas fa-times"></i> Remove
+                                    </button>
                                 </div>
-                                <div class="fw-bold fs-5" id="pbTotal">Rs. 0</div>
-                            </div>
-                            <div class="small text-muted mt-2">
-                                Note: Razorpay order amount is computed on the server; GST shown here is informational unless billing/tax is enabled server-side.
+                                <div class="mt-2">
+                                    <small class="text-muted">Original: ₹<span id="originalPrice"></span></small><br>
+                                    <strong class="text-success">Final Amount: ₹<span id="finalPrice"></span></strong>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Order Summary -->
-                <div class="card border bg-light mb-4">
-                    <div class="card-body py-3">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-medium">Selected Plan:</span>
-                                <span id="selectedPlanDisplay" class="badge bg-primary ms-2">—</span>
-                            </div>
-                            <div>
-                                <span class="text-muted">Amount:</span>
-                                <span class="fw-bold fs-5 ms-2" id="selectedAmountDisplay">Rs. 0</span>
-                            </div>
+                    <!-- Payment Method Selection -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Payment Method</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_gateway" id="razorpayOption" value="razorpay" {% if razorpay_key_id %}checked{% else %}disabled{% endif %}>
+                            <label class="form-check-label" for="razorpayOption">
+                                <i class="fas fa-credit-card text-primary me-2"></i>Online Payment (Razorpay)
+                                {% if not razorpay_key_id %}
+                                <span class="badge bg-secondary ms-2">Not Configured</span>
+                                {% endif %}
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment_gateway" id="manualOption" value="manual" {% if not razorpay_key_id %}checked{% endif %}>
+                            <label class="form-check-label" for="manualOption">
+                                <i class="fas fa-file-invoice text-success me-2"></i>Manual Payment (Bank Transfer/UPI)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Manual Payment Reference -->
+                    <div id="manualPaymentSection" style="display: none;">
+                        <div class="alert alert-warning border-0 small">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            For manual payment, please transfer the amount and enter the transaction reference below. 
+                            Your plan will be activated after admin verification.
+                        </div>
+                        <div class="mb-3">
+                            <label for="paymentReference" class="form-label">Transaction Reference / UTR Number</label>
+                            <input type="text" class="form-control" id="paymentReference" name="payment_reference" 
+                                   placeholder="Enter transaction ID or reference number">
+                            <small class="text-muted">Optional: Helps in faster verification</small>
+                        </div>
+                    </div>
+
+                    <!-- Razorpay Payment Section -->
+                    <div id="razorpayPaymentSection" style="display: none;">
+                        <div class="alert alert-success border-0 small">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Secure online payment via Razorpay. Your plan will be activated immediately after successful payment.
                         </div>
                     </div>
                 </div>
-                
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-primary px-4" id="proceedPaymentBtn">
-                        <i class="fas fa-lock me-2"></i>Proceed to Payment
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
                     </button>
-                    <a href="{% url 'subscription' %}" class="btn btn-outline-secondary">Back</a>
+                    <button type="submit" class="btn btn-primary" id="submitUpgradeBtn">
+                        <i class="fas fa-check me-2"></i>Confirm Upgrade
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-
-<style>
-    .plan-card { transition: all 0.2s ease; }
-    .plan-radio:checked + .plan-card {
-        border-color: #4f46e5 !important;
-        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
-        background: linear-gradient(135deg, #f0f0ff 0%, #fff 100%);
-    }
-    .payment-method-card { transition: all 0.2s ease; }
-    .payment-method-radio:checked + .payment-method-card {
-        border-color: #4f46e5 !important;
-        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.3);
-        background: #f8f7ff;
-    }
-</style>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-const planPrices = {
-    {% for plan, info in plan_config.items %}
-    "{{ plan }}": {{ info.monthly_price }},
-    {% endfor %}
-};
+document.addEventListener('DOMContentLoaded', function() {
+    const upgradeModal = document.getElementById('upgradeModal');
+    const upgradeForm = document.getElementById('upgradeForm');
+    const razorpayOption = document.getElementById('razorpayOption');
+    const manualOption = document.getElementById('manualOption');
+    const manualPaymentSection = document.getElementById('manualPaymentSection');
+    const razorpayPaymentSection = document.getElementById('razorpayPaymentSection');
+    const razorpayKeyId = "{{ razorpay_key_id }}";
+    
+    // Coupon state
+    let appliedCoupon = null;
+    let discountedAmount = null;
 
-const razorpayKeyId = "{{ razorpay_key_id|default:'' }}";
-const gstRatePercent = 18;
+    // Handle modal open
+    upgradeModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+        const planKey = button.getAttribute('data-plan');
+        const planName = button.getAttribute('data-plan-name');
+        const planPrice = button.getAttribute('data-price');
 
-const promoStateKey = () => {
-    const plan = document.querySelector('input[name=\"plan_name\"]:checked')?.value || 'UNKNOWN';
-    return `ims_promo_state_${plan}`;
-};
+        document.getElementById('selectedPlanName').textContent = planName;
+        document.getElementById('selectedPlanPrice').textContent = parseInt(planPrice).toLocaleString('en-IN');
+        document.getElementById('planNameInput').value = planKey;
+        
+        // Reset coupon state when modal opens
+        appliedCoupon = null;
+        discountedAmount = null;
+        document.getElementById('couponCode').value = '';
+        document.getElementById('couponFeedback').style.display = 'none';
+        document.getElementById('couponDiscount').style.display = 'none';
+    });
 
-function moneyINR(n) {
-    const v = Number(n || 0);
-    return 'Rs. ' + v.toLocaleString('en-IN', {maximumFractionDigits: 2});
-}
-
-function renderPricingBreakdown({planName, original, discount, subtotal}) {
-    const gst = (subtotal * (gstRatePercent / 100));
-    const total = subtotal + gst;
-    document.getElementById('pbOriginal').textContent = moneyINR(original);
-    document.getElementById('pbDiscount').textContent = '- ' + moneyINR(discount);
-    document.getElementById('pbSubtotal').textContent = moneyINR(subtotal);
-    document.getElementById('pbGstRate').textContent = String(gstRatePercent);
-    document.getElementById('pbGstAmount').textContent = moneyINR(gst);
-    document.getElementById('pbTotal').textContent = moneyINR(total);
-    document.getElementById('pbSavings').textContent = discount > 0 ? `You save ${moneyINR(discount)} on ${planName}` : '';
-}
-
-function setPromoFeedback(html, kind='info') {
-    const el = document.getElementById('promoFeedback');
-    el.className = `mt-3 alert alert-${kind} border-0 d-block`;
-    el.innerHTML = html;
-    el.classList.remove('d-none');
-}
-
-function clearPromoFeedback() {
-    const el = document.getElementById('promoFeedback');
-    el.classList.add('d-none');
-    el.innerHTML = '';
-}
-
-function getSelectedPlan() {
-    return document.querySelector('input[name=\"plan_name\"]:checked')?.value || '';
-}
-
-function getOriginalPrice(plan) {
-    return Number(planPrices[plan] || 0);
-}
-
-function loadPromoState() {
-    try { return JSON.parse(sessionStorage.getItem(promoStateKey()) || 'null'); } catch { return null; }
-}
-
-function savePromoState(state) {
-    sessionStorage.setItem(promoStateKey(), JSON.stringify(state));
-}
-
-function clearPromoState() {
-    sessionStorage.removeItem(promoStateKey());
-}
-
-async function trackPromo(event, promoCode, detail) {
-    const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-    try {
-        await fetch('/api/v1/billing/coupons/track/', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
-            body: JSON.stringify({event, promo_code: promoCode || '', detail: detail || {}}),
-        });
-    } catch (e) {}
-}
-
-function updateSummary() {
-    const selected = document.querySelector('input[name="plan_name"]:checked');
-    if (selected) {
-        const planName = selected.value;
-        const price = planPrices[planName] || 0;
-        document.getElementById('selectedPlanDisplay').textContent = planName;
-        document.getElementById('selectedAmountDisplay').textContent = 'Rs. ' + price.toLocaleString('en-IN');
-
-        // Pricing breakdown uses server-authoritative discount state (cached).
-        const st = loadPromoState();
-        const original = getOriginalPrice(planName);
-        const discount = st && st.code ? Number(st.discount_rupees || 0) : 0;
-        const subtotal = Math.max(0, original - discount);
-        document.getElementById('pbCouponTag').textContent = st && st.code ? `(${st.code})` : '';
-        renderPricingBreakdown({planName, original, discount, subtotal});
-    }
-}
-
-function updatePaymentFields() {
-    const method = document.querySelector('input[name="payment_method"]:checked')?.value;
-    const manualFields = document.getElementById('manualPaymentFields');
-    if (method === 'manual') {
-        manualFields.style.display = 'flex';
-    } else {
-        manualFields.style.display = 'none';
-    }
-}
-
-document.querySelectorAll('.plan-radio').forEach(r => r.addEventListener('change', updateSummary));
-document.querySelectorAll('.payment-method-radio').forEach(r => r.addEventListener('change', updatePaymentFields));
-
-updateSummary();
-updatePaymentFields();
-
-// Coupon flow
-const promoInput = document.getElementById('promoCodeInput');
-const applyBtn = document.getElementById('applyPromoBtn');
-const removeBtn = document.getElementById('removePromoBtn');
-
-function hydratePromoUIFromState() {
-    const st = loadPromoState();
-    if (st && st.code) {
-        promoInput.value = st.code;
-        removeBtn.classList.remove('d-none');
-        setPromoFeedback(`<div class="d-flex align-items-center"><i class="fas fa-circle-check me-2"></i><div><div class="fw-semibold">Coupon applied: <span class="font-monospace">${st.code}</span></div><div class="small opacity-75">Discount: Rs. ${Number(st.discount_rupees || 0).toLocaleString('en-IN')}</div></div></div>`, 'success');
-        document.getElementById('pbCouponTag').textContent = `(${st.code})`;
-    } else {
-        removeBtn.classList.add('d-none');
-        clearPromoFeedback();
-        document.getElementById('pbCouponTag').textContent = '';
-    }
-    updateSummary();
-}
-
-hydratePromoUIFromState();
-
-applyBtn.addEventListener('click', async () => {
-    const plan = getSelectedPlan();
-    const code = (promoInput.value || '').trim().toUpperCase();
-    const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-    if (!plan) return;
-    if (!code) {
-        setPromoFeedback('Enter a coupon code to apply.', 'warning');
-        return;
-    }
-
-    applyBtn.disabled = true;
-    applyBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Validating...';
-    clearPromoFeedback();
-
-    try {
-        const resp = await fetch('/api/v1/billing/coupons/apply/', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
-            body: JSON.stringify({code, plan_name: plan}),
-        });
-        const data = await resp.json();
-        if (!resp.ok || data.status !== 'ok') {
-            await trackPromo('COUPON_VALIDATE_FAIL', code, {plan_name: plan, api: data});
-            setPromoFeedback(data.message || 'Invalid coupon code.', 'danger');
-            applyBtn.disabled = false;
-            applyBtn.innerHTML = '<span class="promo-btn-label"><i class="fas fa-check me-2"></i>Apply</span>';
+    // Coupon validation
+    document.getElementById('validateCouponBtn').addEventListener('click', function() {
+        const couponCode = document.getElementById('couponCode').value.trim().toUpperCase();
+        const planName = document.getElementById('planNameInput').value;
+        const validateBtn = this;
+        
+        if (!couponCode) {
+            showCouponFeedback('Please enter a coupon code', 'danger');
             return;
         }
-
-        savePromoState({code: data.code, discount_rupees: data.discount_amount, applied_at: Date.now()});
-        await trackPromo('COUPON_APPLIED', data.code, {plan_name: plan, discount_rupees: data.discount_amount});
-        applyBtn.innerHTML = '<i class="fas fa-check me-2"></i>Applied';
-        removeBtn.classList.remove('d-none');
-        setPromoFeedback(`<div class="d-flex align-items-center"><i class="fas fa-circle-check me-2"></i><div><div class="fw-semibold">Coupon applied</div><div class="small opacity-75">You saved Rs. ${Number(data.discount_amount || 0).toLocaleString('en-IN')}</div></div></div>`, 'success');
-        hydratePromoUIFromState();
-    } catch (e) {
-        setPromoFeedback('Validation failed. Please retry.', 'danger');
-    } finally {
-        applyBtn.disabled = false;
-        applyBtn.innerHTML = '<span class="promo-btn-label"><i class="fas fa-check me-2"></i>Apply</span>';
-    }
-});
-
-removeBtn.addEventListener('click', async () => {
-    const plan = getSelectedPlan();
-    const st = loadPromoState();
-    clearPromoState();
-    promoInput.value = '';
-    removeBtn.classList.add('d-none');
-    clearPromoFeedback();
-    document.getElementById('pbCouponTag').textContent = '';
-    updateSummary();
-    if (st && st.code) {
-        await trackPromo('COUPON_REMOVED', st.code, {plan_name: plan});
-    }
-});
-
-document.getElementById('proceedPaymentBtn').addEventListener('click', async function() {
-    const btn = this;
-    const form = document.getElementById('upgradePlanForm');
-    const plan = document.querySelector('input[name="plan_name"]:checked')?.value;
-    const method = document.querySelector('input[name="payment_method"]:checked')?.value;
-    const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-
-    if (!plan) {
-        alert('Please select a plan before proceeding.');
-        return;
-    }
-
-    if (method === 'razorpay' && razorpayKeyId) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Initializing...';
-
-        try {
-            const st = loadPromoState();
-            const promo_code = st && st.code ? st.code : null;
-            const response = await fetch('/api/v1/payment/create-order/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
-                body: JSON.stringify({ plan_name: plan, promo_code }),
-            });
-            const data = await response.json();
-
-            if (!response.ok || data.status !== 'ok') {
-                alert(data.message || 'Unable to initialize payment.');
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-lock me-2"></i>Proceed to Payment';
-                return;
+        
+        validateBtn.disabled = true;
+        validateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        
+        fetch('/api/v1/billing/coupons/validate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                code: couponCode,
+                plan_name: planName
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            validateBtn.disabled = false;
+            validateBtn.innerHTML = '<i class="fas fa-check me-1"></i>Apply';
+            
+            if (data.status === 'ok') {
+                appliedCoupon = data;
+                discountedAmount = parseFloat(data.amount_after);
+                
+                // Show discount info
+                document.getElementById('originalPrice').textContent = parseFloat(data.amount_before).toLocaleString('en-IN');
+                document.getElementById('finalPrice').textContent = parseFloat(data.amount_after).toLocaleString('en-IN');
+                
+                let discountMsg = '';
+                if (data.discount_type === 'PERCENT') {
+                    discountMsg = `Discount: ₹${parseFloat(data.discount_amount).toLocaleString('en-IN')}`;
+                } else if (data.discount_type === 'FLAT') {
+                    discountMsg = `Flat Discount: ₹${parseFloat(data.discount_amount).toLocaleString('en-IN')}`;
+                } else if (data.discount_type === 'TRIAL_EXTEND_DAYS' && data.trial_extend_days > 0) {
+                    discountMsg = `Free Trial Extension: ${data.trial_extend_days} days`;
+                }
+                document.getElementById('discountText').textContent = discountMsg;
+                
+                document.getElementById('couponFeedback').style.display = 'none';
+                document.getElementById('couponDiscount').style.display = 'block';
+                document.getElementById('couponCode').disabled = true;
+                validateBtn.style.display = 'none';
+            } else {
+                showCouponFeedback(data.message || 'Invalid coupon code', 'danger');
             }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            validateBtn.disabled = false;
+            validateBtn.innerHTML = '<i class="fas fa-check me-1"></i>Apply';
+            showCouponFeedback('Error validating coupon. Please try again.', 'danger');
+        });
+    });
+    
+    // Remove coupon
+    document.getElementById('removeCouponBtn').addEventListener('click', function() {
+        appliedCoupon = null;
+        discountedAmount = null;
+        document.getElementById('couponCode').value = '';
+        document.getElementById('couponCode').disabled = false;
+        document.getElementById('couponDiscount').style.display = 'none';
+        document.getElementById('validateCouponBtn').style.display = 'inline-block';
+    });
+    
+    function showCouponFeedback(message, type) {
+        const feedback = document.getElementById('couponFeedback');
+        feedback.className = `alert alert-${type} border-0 py-2 px-3 mt-2`;
+        feedback.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle me-2"></i>${message}`;
+        feedback.style.display = 'block';
+    }
 
-            const options = {
-                key: razorpayKeyId,
-                amount: data.amount,
-                currency: data.currency || "INR",
-                name: "EduSuite IMS",
-                description: "Subscription: " + plan + " Plan",
-                order_id: data.order_id,
-                handler: function(paymentResponse) {
-                    let refInput = form.querySelector('input[name="payment_reference"]');
-                    if (!refInput) {
-                        refInput = document.createElement('input');
-                        refInput.type = 'hidden';
-                        refInput.name = 'payment_reference';
-                        form.appendChild(refInput);
-                    }
-                    refInput.value = paymentResponse.razorpay_payment_id || paymentResponse.razorpay_order_id;
-
-                    let gwInput = form.querySelector('select[name="payment_gateway"]');
-                    if (!gwInput) {
-                        gwInput = document.createElement('input');
-                        gwInput.type = 'hidden';
-                        gwInput.name = 'payment_gateway';
-                        form.appendChild(gwInput);
-                    }
-                    gwInput.value = 'razorpay';
-                    form.submit();
-                },
-                modal: {
-                    ondismiss: function() {
-                        const st2 = loadPromoState();
-                        trackPromo('CHECKOUT_ABANDONED', st2 && st2.code ? st2.code : '', {plan_name: plan, stage: 'razorpay_modal_dismiss'});
-                        alert('Payment cancelled. No changes were made.');
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="fas fa-lock me-2"></i>Proceed to Payment';
-                    }
-                },
-                prefill: {},
-                theme: { color: "#4f46e5" }
-            };
-
-            const rzp = new Razorpay(options);
-            rzp.open();
-        } catch (err) {
-            alert('Payment initialization failed. Please try again.');
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-lock me-2"></i>Proceed to Payment';
+    // Allow Enter key to validate coupon
+    document.getElementById('couponCode').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('validateCouponBtn').click();
         }
+    });
 
-    } else {
-        const refInput = document.getElementById('manualRefInput');
-        const ref = refInput ? refInput.value.trim() : '';
-        const price = (planPrices[plan] || 0).toLocaleString('en-IN');
-        const msg = ref
-            ? "Activate " + plan + " plan at Rs. " + price + "/mo?\n\nReference: " + ref
-            : "Activate " + plan + " plan at Rs. " + price + "/mo?\n\nNo payment reference provided. Admin can verify later.";
-
-        if (confirm(msg)) {
-            form.submit();
+    // Toggle payment sections
+    function togglePaymentSections() {
+        if (razorpayOption && razorpayOption.checked) {
+            manualPaymentSection.style.display = 'none';
+            razorpayPaymentSection.style.display = 'block';
+        } else {
+            manualPaymentSection.style.display = 'block';
+            razorpayPaymentSection.style.display = 'none';
         }
+    }
+
+    if (razorpayOption) {
+        razorpayOption.addEventListener('change', togglePaymentSections);
+    }
+    if (manualOption) {
+        manualOption.addEventListener('change', togglePaymentSections);
+    }
+    togglePaymentSections();
+
+    // Handle form submission
+    upgradeForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(upgradeForm);
+        const paymentGateway = formData.get('payment_gateway');
+        
+        if (paymentGateway === 'razorpay' && razorpayKeyId) {
+            // Initiate Razorpay payment
+            initiateRazorpayPayment(formData);
+        } else {
+            // Submit manual payment form
+            upgradeForm.submit();
+        }
+    });
+
+    function initiateRazorpayPayment(formData) {
+        const planName = formData.get('plan_name');
+        const planPrice = document.getElementById('selectedPlanPrice').textContent.replace(/,/g, '');
+        const submitBtn = document.getElementById('submitUpgradeBtn');
+        
+        // Disable button to prevent double submission
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        
+        // Prepare request body with coupon if applied
+        const requestBody = {
+            plan_name: planName
+        };
+        
+        if (appliedCoupon && appliedCoupon.code) {
+            requestBody.promo_code = appliedCoupon.code;
+        }
+        
+        // Create Razorpay order via API
+        fetch('/api/v1/payment/create-order/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+            },
+            body: JSON.stringify(requestBody)
+        })
+        .then(response => response.json())
+        .then(data => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Confirm Upgrade';
+            
+            if (data.status === 'ok' || data.order_id) {
+                const options = {
+                    key: razorpayKeyId,
+                    amount: data.amount,
+                    currency: 'INR',
+                    name: 'EduSuite IMS',
+                    description: 'Plan Upgrade - ' + planName,
+                    order_id: data.order_id,
+                    handler: function(response) {
+                        // Payment successful, submit form with payment details
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = 'payment_reference';
+                        hiddenInput.value = response.razorpay_payment_id;
+                        upgradeForm.appendChild(hiddenInput);
+                        
+                        // Show processing message
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Activating plan...';
+                        
+                        upgradeForm.submit();
+                    },
+                    prefill: {
+                        name: '{{ request.user.get_full_name }}',
+                        email: '{{ request.user.email }}'
+                    },
+                    theme: {
+                        color: '#0d6efd'
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Confirm Upgrade';
+                        }
+                    }
+                };
+                const rzp = new Razorpay(options);
+                rzp.open();
+            } else {
+                alert('Error creating payment order: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Confirm Upgrade';
+            alert('An error occurred while processing payment. Please try again.');
+        });
     }
 });
 </script>

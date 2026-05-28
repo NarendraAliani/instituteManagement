@@ -3,6 +3,9 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, include
 from django.views.generic import TemplateView
 from django.shortcuts import redirect
+from django.views.static import serve
+from django.conf import settings as django_settings
+import os
 
 from core.views import (
     DashboardView, GenericEditView, GenericDeleteView, NotificationView, 
@@ -51,6 +54,16 @@ urlpatterns = [
     path('health/readyz', readiness_check, name='readyz'),
     path('health/livez', liveness_check, name='livez'),
     path('admin/', admin.site.urls),
+
+    # ── Well-known / crawl files ─────────────────────────────────────────
+    path('robots.txt', serve, {
+        'path': 'robots.txt',
+        'document_root': os.path.join(django_settings.BASE_DIR, 'static'),
+    }, name='robots_txt'),
+    path('.well-known/security.txt', serve, {
+        'path': 'security.txt',
+        'document_root': os.path.join(django_settings.BASE_DIR, 'static'),
+    }, name='security_txt'),
     
     # Auth
     path('login/', auth_views.LoginView.as_view(template_name='accounts/login.html', redirect_authenticated_user=True), name='login'),

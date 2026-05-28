@@ -5,94 +5,328 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | EduSuite IMS</title>
-    
+
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <!-- Public Theme CSS -->
     <link rel="stylesheet" href="{% static 'public/css/style.css' %}">
-    
+
     <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            --primary-color: #ec4899;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.05), transparent),
-                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent);
+            font-family: 'Inter', sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+            background: #0f172a;
         }
+
+        /* Animated gradient background */
+        .login-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1040 50%, #0f172a 100%);
+            overflow: hidden;
+        }
+        .login-bg::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.18) 0%, transparent 65%);
+            animation: bgFloat1 8s ease-in-out infinite;
+        }
+        .login-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -15%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 65%);
+            animation: bgFloat2 10s ease-in-out infinite;
+        }
+        @keyframes bgFloat1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%       { transform: translate(-30px, 40px) scale(1.1); }
+        }
+        @keyframes bgFloat2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%       { transform: translate(40px, -30px) scale(1.08); }
+        }
+
+        /* Navbar */
+        .login-nav {
+            position: relative;
+            z-index: 10;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .login-nav .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #ffffff !important;
+            letter-spacing: -0.5px;
+        }
+        .login-nav .navbar-brand i {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .login-nav .nav-link {
+            color: rgba(255,255,255,0.7) !important;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .login-nav .nav-link:hover { color: #ffffff !important; }
+        .login-nav .btn-back {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #ffffff !important;
+            padding: 0.45rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.25s ease;
+        }
+        .login-nav .btn-back:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-1px);
+        }
+
+        /* Login container */
         .login-container {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 120px 0 60px;
+            padding: 3rem 1rem;
+            position: relative;
+            z-index: 5;
         }
+
+        /* Glass card */
         .login-card {
             width: 100%;
-            max-width: 450px;
-            border: none;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
-            border-radius: 24px;
-            background: #ffffff;
+            max-width: 460px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 3rem 2.5rem;
+            box-shadow:
+                0 32px 80px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: cardIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
         }
-        .login-header {
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Header */
+        .login-icon-wrap {
+            width: 72px;
+            height: 72px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 12px 30px rgba(236, 72, 153, 0.4);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 12px 30px rgba(236, 72, 153, 0.4); }
+            50%       { box-shadow: 0 12px 40px rgba(236, 72, 153, 0.65); }
+        }
+        .login-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #ffffff;
             text-align: center;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.5px;
+        }
+        .login-subtitle {
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            font-size: 0.9rem;
             margin-bottom: 2rem;
         }
-        .login-header i {
-            font-size: 3.5rem;
+
+        /* Form elements */
+        .login-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .login-input-group {
+            position: relative;
+            margin-bottom: 1.25rem;
+        }
+        .login-input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.35);
+            font-size: 0.9rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .login-input {
+            width: 100%;
+            background: rgba(255,255,255,0.07);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+        .login-input::placeholder { color: rgba(255,255,255,0.25); }
+        .login-input:focus {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(236, 72, 153, 0.6);
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.12);
+        }
+
+        /* Forgot link */
+        .forgot-link {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: rgba(236, 72, 153, 0.8);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .forgot-link:hover { color: #ec4899; }
+
+        /* Submit button */
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
             background: var(--primary-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.4);
+            letter-spacing: 0.3px;
+            margin-top: 0.5rem;
         }
-        .navbar {
-            background: #ffffff !important;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 36px rgba(236, 72, 153, 0.5);
+            filter: brightness(1.08);
         }
+        .login-btn:active { transform: translateY(-1px); }
+
+        /* Alert overrides for dark bg */
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            border-radius: 12px;
+        }
+        .alert-success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+            border-radius: 12px;
+        }
+        .btn-close { filter: invert(1) opacity(0.6); }
+
+        /* Footer */
+        .login-footer {
+            position: relative;
+            z-index: 5;
+            padding: 1.25rem 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+        }
+        .login-footer p { color: rgba(255,255,255,0.3); font-size: 0.8rem; margin: 0; }
+
+        /* Divider */
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+        .login-divider span { color: rgba(255,255,255,0.3); font-size: 0.8rem; white-space: nowrap; }
     </style>
 </head>
 <body>
+    <div class="login-bg"></div>
 
-    <!-- Shared Public Navbar -->
-    <nav class="navbar navbar-expand-lg fixed-top">
-        <div class="container">
+    <!-- Navbar -->
+    <nav class="login-nav">
+        <div class="container d-flex align-items-center justify-content-between">
             <a class="navbar-brand" href="{% url 'public:home' %}">
                 <i class="fa-solid fa-graduation-cap me-2"></i>EduSuite IMS
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-center">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}#features">Features</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}#faq">FAQ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}#contact">Contact</a></li>
-                    <li class="nav-item ms-lg-3">
-                        <a class="btn btn-primary text-white px-4" href="{% url 'public:home' %}">Back to Home</a>
-                    </li>
-                </ul>
+            <div class="d-flex align-items-center gap-3">
+                <a class="nav-link d-none d-md-block" href="{% url 'public:home' %}#features">Features</a>
+                <a class="nav-link d-none d-md-block" href="{% url 'public:faq' %}">FAQ</a>
+                <a class="btn-back" href="{% url 'public:home' %}">
+                    <i class="fas fa-arrow-left me-1"></i> Home
+                </a>
             </div>
         </div>
     </nav>
 
+    <!-- Login Form -->
     <div class="login-container">
-        <div class="card login-card p-4 p-md-5">
-            <div class="login-header">
+        <div class="login-card">
+            <div class="login-icon-wrap">
                 <i class="fa-solid fa-graduation-cap"></i>
-                <h2 class="fw-bold mb-1">Welcome Back</h2>
-                <p class="text-muted">Sign in to your IMS dashboard</p>
             </div>
+            <h1 class="login-title">Welcome Back</h1>
+            <p class="login-subtitle">Sign in to your IMS dashboard</p>
 
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-3" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -100,54 +334,51 @@
             {% endif %}
 
             {% if form.errors %}
-                <div class="alert alert-danger shadow-sm border-0 d-flex align-items-center p-3 mb-4" role="alert">
-                    <div class="me-3">
-                        <i class="fas fa-user-lock fs-4"></i>
-                    </div>
+                <div class="alert alert-danger d-flex align-items-center mb-3" role="alert">
+                    <i class="fas fa-user-lock me-3 fs-5"></i>
                     <div>
                         <div class="fw-bold small">Access Denied</div>
-                        <div class="small">Invalid username or password.</div>
+                        <div class="small opacity-75">Invalid username or password.</div>
                     </div>
                 </div>
             {% endif %}
 
             <form method="POST" action="{% url 'login' %}">
                 {% csrf_token %}
-                <div class="mb-3">
-                    <label class="form-label fw-bold small">Username / Email</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0"><i class="fas fa-user text-muted"></i></span>
-                        <input type="text" name="username" class="form-control border-start-0 ps-0" placeholder="admin@institute.com" required autofocus>
-                    </div>
+
+                <div class="mb-1">
+                    <label class="login-label" for="id_username">Username / Email</label>
                 </div>
-                
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <label class="form-label fw-bold small mb-0">Password</label>
-                        <a href="#" class="small text-decoration-none text-primary fw-bold">Forgot?</a>
-                    </div>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0"><i class="fas fa-lock text-muted"></i></span>
-                        <input type="password" name="password" class="form-control border-start-0 ps-0" placeholder="••••••••" required>
-                    </div>
+                <div class="login-input-group">
+                    <i class="fas fa-user login-input-icon"></i>
+                    <input type="text" id="id_username" name="username" class="login-input" placeholder="admin@institute.com" required autofocus autocomplete="username">
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-lg mb-4">
-                    Sign In to Portal
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="login-label mb-0" for="id_password">Password</label>
+                    <a href="#" class="forgot-link" aria-label="Forgot password">Forgot?</a>
+                </div>
+                <div class="login-input-group">
+                    <i class="fas fa-lock login-input-icon"></i>
+                    <input type="password" id="id_password" name="password" class="login-input" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In to Portal
                 </button>
-
-                <div class="text-center">
-                    <p class="small text-muted">Don't have an account? <a href="{% url 'public:home' %}#contact" class="text-primary fw-bold text-decoration-none">Request Access</a></p>
-                </div>
             </form>
+
+            <div class="login-divider"><span>or</span></div>
+
+            <p class="text-center mb-0" style="color: rgba(255,255,255,0.45); font-size: 0.875rem;">
+                Don't have an account?
+                <a href="{% url 'public:home' %}#contact" class="forgot-link ms-1" style="font-size: 0.875rem;">Request Access</a>
+            </p>
         </div>
     </div>
 
-    <!-- Simple Footer for Login Page -->
-    <footer class="py-4 bg-white border-top">
-        <div class="container text-center">
-            <p class="text-muted small mb-0">&copy; 2026 EduSuite IMS. All rights reserved.</p>
-        </div>
+    <footer class="login-footer">
+        <p>&copy; 2026 EduSuite IMS. All rights reserved.</p>
     </footer>
 
     <!-- Bootstrap 5 JS -->

@@ -28,6 +28,19 @@ app.conf.beat_schedule = {
         "task": "core.tasks.metrics.generate_daily_metrics",
         "schedule": crontab(hour=23, minute=55),
     },
+    # ── Payment reconciliation ────────────────────────────────────────────
+    # Recovers PENDING payments whose webhook was missed or delayed.
+    # Runs every 30 minutes; only touches payments older than 1 hour.
+    "reconcile-stale-payments": {
+        "task": "finance.tasks.reconcile_stale_payments",
+        "schedule": crontab(minute="*/30"),
+    },
+    # Archives very old PENDING orders (>7 days) to keep the reconciler
+    # query fast. Runs once daily at 04:00.
+    "cleanup-expired-orders": {
+        "task": "finance.tasks.cleanup_expired_orders",
+        "schedule": crontab(hour=4, minute=0),
+    },
 }
 
 class TenantAwareTask(Task):

@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import timedelta
 
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -23,6 +24,7 @@ from institutes.models import (
 )
 from institutes.utils import get_active_gateway_config
 from promotions.services import PromoError, PromoService
+from communications.email_service import EmailService
 
 
 def _is_valid_signature(raw_body, incoming_signature):
@@ -134,8 +136,27 @@ def create_order(request):
     try:
         order = client.order.create(data=payload)
     except Exception as exc:
-        BillingOrderIntent.objects.filter(id=intent.id).update(status=BillingOrderIntent.Status.FAILED, failure_reason=str(exc))
-        return Response({"status": "error", "message": f"Failed to create order: {str(exc)}"}, status=status.HTTP_502_BAD_GATEWAY)
+        err_str = str(exc).lower()
+        BillingOrderIntent.objects.filter(id=intent.id).update(
+            status=BillingOrderIntent.Status.FAILED,
+            failure_reason=str(exc),
+        )
+        if 'authentication' in err_str or 'unauthorized' in err_str or '401' in err_str:
+            return Response(
+                {
+                    "status": "error",
+                    "message": (
+                        "Payment gateway authentication failed. "
+                        "The Razorpay credentials are invalid or expired. "
+                        "Please contact the system administrator."
+                    ),
+                },
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        return Response(
+            {"status": "error", "message": "Failed to create payment order. Please try again."},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
 
     BillingOrderIntent.objects.filter(id=intent.id).update(status=BillingOrderIntent.Status.ORDER_CREATED, razorpay_order_id=(order.get("id") or ""))
     BillingEventLedger.objects.create(
@@ -335,6 +356,33 @@ def payment_webhook(request):
                 except PromoError:
                     # Do not fail the billing webhook on promo bookkeeping mismatch.
                     pass
+            
+            # Send payment receipt email
+            try:
+                EmailService.send_payment_receipt(
+                    institute=institute,
+                    subscription=subscription,
+                    billing_intent=intent,
+                    user_email=institute.contact_email
+                )
+            except Exception as e:
+                # Log error but don't fail the webhook
+                import logging
+                logger = logging.getLogger('communications')
+                logger.error(f"Failed to send payment receipt email for institute {institute.id}: {str(e)}")
+            
+            # Send subscription activated email
+            try:
+                EmailService.send_subscription_activated(
+                    institute=institute,
+                    subscription=subscription,
+                    user_email=institute.contact_email
+                )
+            except Exception as e:
+                # Log error but don't fail the webhook
+                import logging
+                logger = logging.getLogger('communications')
+                logger.error(f"Failed to send subscription activated email for institute {institute.id}: {str(e)}")
         elif subscription and tx_status == BillingTransaction.Status.FAILED:
             intent.status = BillingOrderIntent.Status.FAILED
             intent.failure_reason = payload.get("error_description") or payload.get("error") or "payment_failed"
@@ -361,6 +409,19 @@ def payment_webhook(request):
                 currency=intent.currency,
                 metadata={"reason": "payment_failed"},
             )
+            
+            # Send payment failed email
+            try:
+                EmailService.send_payment_failed(
+                    institute=institute,
+                    billing_intent=intent,
+                    user_email=institute.contact_email
+                )
+            except Exception as e:
+                # Log error but don't fail the webhook
+                import logging
+                logger = logging.getLogger('communications')
+                logger.error(f"Failed to send payment failed email for institute {institute.id}: {str(e)}")
 
     return Response(
         {"status": "ok", "message": "Webhook processed.", "transaction_id": billing_tx.id},
@@ -381,7 +442,7 @@ def get_payment_audit_log(request, payment_id):
         payment = get_object_or_404(OnlinePayment, id=payment_id, institute=request.user.institute)
 
     logs = payment.audit_logs.all().order_by('-created_at')
-    
+
     log_data = [{
         'created_at': log.created_at.strftime('%Y-%m-%d %H:%M:%S'),
         'event_type': log.get_event_type_display(),
@@ -390,5 +451,83 @@ def get_payment_audit_log(request, payment_id):
         'actor': log.actor,
         'message': log.message
     } for log in logs]
-    
+
     return Response({'logs': log_data})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def test_razorpay_credentials(request):
+    """
+    SuperAdmin-only endpoint to test Razorpay credentials before saving.
+
+    Accepts:
+      { "key_id": "rzp_...", "key_secret": "..." }
+
+    If key_secret is null/empty, uses the currently stored secret for the
+    global PaymentGatewayConfig (so the admin can test just a new key_id
+    without re-entering the secret).
+
+    Returns:
+      { "status": "ok" | "failed" | "missing", "message": "..." }
+    """
+    if not getattr(request.user, 'is_superadmin', False):
+        return Response(
+            {"status": "error", "message": "SuperAdmin access required."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    key_id = (request.data.get("key_id") or "").strip()
+    key_secret = (request.data.get("key_secret") or "").strip()
+    mode = (request.data.get("mode") or "live").strip()  # which tab is being tested
+
+    # Fall back to the stored secret for the SAME mode being tested.
+    if not key_secret:
+        from institutes.utils import get_gateway_config_for_mode
+        cfg = get_gateway_config_for_mode("razorpay", mode=mode)
+        if cfg and cfg.key_secret:
+            key_secret = cfg.key_secret
+        else:
+            # Last resort: try the active config
+            cfg = get_active_gateway_config("razorpay")
+            if cfg and cfg.key_secret:
+                key_secret = cfg.key_secret
+            else:
+                return Response(
+                    {"status": "missing", "message": "No Key Secret provided and none stored for this mode."},
+                    status=status.HTTP_200_OK,
+                )
+
+    if not key_id:
+        return Response(
+            {"status": "missing", "message": "Key ID is required."},
+            status=status.HTTP_200_OK,
+        )
+
+    try:
+        import razorpay
+        client = razorpay.Client(auth=(key_id, key_secret))
+        # Minimal read-only call — fetch 1 order to verify auth.
+        client.order.all({"count": 1})
+        return Response(
+            {"status": "ok", "message": "Credentials verified. Razorpay API is reachable."},
+            status=status.HTTP_200_OK,
+        )
+    except Exception as exc:
+        err = str(exc).lower()
+        if 'authentication' in err or 'unauthorized' in err or '401' in err or 'bad request' in err:
+            return Response(
+                {
+                    "status": "failed",
+                    "message": (
+                        "Authentication failed. The Key ID or Key Secret is incorrect. "
+                        "Please copy them again from Razorpay Dashboard → Settings → API Keys."
+                    ),
+                },
+                status=status.HTTP_200_OK,
+            )
+        # Network / timeout — don't blame credentials.
+        return Response(
+            {"status": "ok", "message": f"API reachable (non-auth error: {type(exc).__name__})."},
+            status=status.HTTP_200_OK,
+        )

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #0d6efd;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #0d6efd;
+            margin: 0;
+            font-size: 28px;
+        }
+        .header p {
+            color: #666;
+            margin: 5px 0 0 0;
+        }
+        .receipt-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid #198754;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .receipt-info h2 {
+            color: #198754;
+            margin: 0 0 10px 0;
+            font-size: 20px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .info-value {
+            color: #333;
+        }
+        .amount-section {
+            background-color: #e7f3ff;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .amount-section .total {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0d6efd;
+            margin: 10px 0;
+        }
+        .discount-badge {
+            background-color: #198754;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 14px;
+        }
+        .button {
+            display: inline-block;
+            background-color: #0d6efd;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .success-icon {
+            font-size: 48px;
+            color: #198754;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="success-icon">✓</div>
+            <h1>Payment Successful!</h1>
+            <p>Thank you for your payment</p>
+        </div>
+
+        <div class="receipt-info">
+            <h2>Receipt Details</h2>
+            <div class="info-row">
+                <span class="info-label">Institute:</span>
+                <span class="info-value">{{ institute.name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Plan:</span>
+                <span class="info-value">{{ plan_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Payment Date:</span>
+                <span class="info-value">{{ payment_date|date:"d M Y, h:i A" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Payment ID:</span>
+                <span class="info-value">{{ payment_id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Order ID:</span>
+                <span class="info-value">{{ order_id }}</span>
+            </div>
+        </div>
+
+        <div class="amount-section">
+            {% if discount > 0 %}
+                <p style="margin: 0; color: #666;">Original Amount: <span style="text-decoration: line-through;">₹{{ base_amount }}</span></p>
+                {% if promo_code %}
+                    <div class="discount-badge">
+                        🎉 Coupon Applied: {{ promo_code }}
+                    </div>
+                {% endif %}
+                <p style="margin: 5px 0; color: #198754; font-weight: bold;">Discount: -₹{{ discount }}</p>
+            {% endif %}
+            <p style="margin: 5px 0; color: #666;">Amount Paid</p>
+            <div class="total">₹{{ amount }}</div>
+        </div>
+
+        <div class="receipt-info">
+            <h2>Subscription Details</h2>
+            <div class="info-row">
+                <span class="info-label">Valid From:</span>
+                <span class="info-value">{{ valid_from|date:"d M Y" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Valid Until:</span>
+                <span class="info-value">{{ valid_until|date:"d M Y" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status:</span>
+                <span class="info-value" style="color: #198754; font-weight: bold;">ACTIVE</span>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <p style="color: #666; margin: 20px 0;">Your subscription has been activated and is ready to use!</p>
+        </div>
+
+        <div class="footer">
+            <p><strong>{{ institute.name }}</strong></p>
+            <p>{{ institute.contact_email }} | {{ institute.contact_phone }}</p>
+            <p style="margin-top: 15px; font-size: 12px; color: #999;">
+                This is an automated email. Please do not reply to this message.<br>
+                If you have any questions, please contact our support team.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

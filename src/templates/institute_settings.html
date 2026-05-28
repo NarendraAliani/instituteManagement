@@ -126,30 +126,134 @@
         <!-- Razorpay Payments -->
         <div class="col-12">
             <div class="card shadow-sm mb-4">
-                <div class="card-header py-3 border-0">
+                <div class="card-header py-3 border-0 d-flex align-items-center justify-content-between">
                     <h5 class="mb-0"><i class="fas fa-credit-card me-2 text-success"></i>Online Payment Gateway (Razorpay)</h5>
+                    {# Active mode badge #}
+                    {% if institute.razorpay_key_id %}
+                      {% if institute.razorpay_key_id|slice:":8" == "rzp_live" %}
+                        <span class="badge bg-success px-3 py-2"><i class="fas fa-circle me-1" style="font-size:0.55rem;"></i>Live Mode Active</span>
+                      {% elif institute.razorpay_key_id|slice:":8" == "rzp_test" %}
+                        <span class="badge bg-warning text-dark px-3 py-2"><i class="fas fa-flask me-1"></i>Test Mode Active</span>
+                      {% endif %}
+                    {% else %}
+                      <span class="badge bg-secondary px-3 py-2">Not Configured</span>
+                    {% endif %}
                 </div>
                 <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Razorpay Key ID</label>
-                            <input type="text" name="razorpay_key_id" class="form-control" value="{{ institute.razorpay_key_id|default:'' }}" placeholder="rzp_test_...">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Razorpay Key Secret</label>
-                            <input type="password" name="razorpay_key_secret" class="form-control" value="{{ institute.razorpay_key_secret|default:'' }}" placeholder="••••••••••••">
 
-                            <label class="form-label fw-semibold mt-3">Razorpay Webhook Secret</label>
-                            <input type="password" name="razorpay_webhook_secret" class="form-control" value="{{ institute.razorpay_webhook_secret|default:'' }}" placeholder="••••••••••••">
-                            <div class="form-text">Encrypted at rest. Leave empty to keep current secret.</div>
-                        </div>
-                        <div class="col-12">
-                            <div class="form-check form-switch mt-2">
-                                <input class="form-check-input" type="checkbox" name="is_online_payment_enabled" id="paymentEnabled" {% if institute.is_online_payment_enabled %}checked{% endif %}>
-                                <label class="form-check-label fw-bold" for="paymentEnabled">Enable Online Fee Payments for Students</label>
+                    {# ── Mode tabs ──────────────────────────────────────── #}
+                    <ul class="nav nav-tabs mb-4" id="instGatewayTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link {% if not institute.razorpay_key_id or institute.razorpay_key_id|slice:":8" == "rzp_live" %}active{% endif %} d-flex align-items-center gap-2"
+                                    id="inst-live-tab" data-bs-toggle="tab" data-bs-target="#inst-live-pane"
+                                    type="button" role="tab">
+                                <i class="fas fa-circle text-success" style="font-size:0.55rem;"></i>
+                                Live Mode
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link {% if institute.razorpay_key_id and institute.razorpay_key_id|slice:":8" == "rzp_test" %}active{% endif %} d-flex align-items-center gap-2"
+                                    id="inst-test-tab" data-bs-toggle="tab" data-bs-target="#inst-test-pane"
+                                    type="button" role="tab">
+                                <i class="fas fa-flask text-warning" style="font-size:0.7rem;"></i>
+                                Test Mode
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="instGatewayTabsContent">
+
+                        {# ── Live tab ─────────────────────────────────── #}
+                        <div class="tab-pane fade {% if not institute.razorpay_key_id or institute.razorpay_key_id|slice:":8" == "rzp_live" %}show active{% endif %}"
+                             id="inst-live-pane" role="tabpanel">
+                            <div class="alert alert-success border-0 py-2 mb-3 d-flex align-items-center gap-2">
+                                <i class="fas fa-circle text-success" style="font-size:0.6rem;"></i>
+                                <span class="small">Real payments — use <code>rzp_live_</code> keys. Students will be charged real money.</span>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Razorpay Key ID</label>
+                                    <input type="text" name="razorpay_key_id" class="form-control font-monospace"
+                                           value="{% if institute.razorpay_key_id and institute.razorpay_key_id|slice:':8' == 'rzp_live' %}{{ institute.razorpay_key_id }}{% endif %}"
+                                           placeholder="rzp_live_xxxxxxxxxxxx"
+                                           id="inst_live_key_id">
+                                    <div class="form-text">Starts with <code>rzp_live_</code></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Razorpay Key Secret</label>
+                                    <div class="input-group">
+                                        <input type="password" name="razorpay_key_secret" class="form-control"
+                                               placeholder="{% if institute.razorpay_key_secret %}•••••••• (leave blank to keep){% else %}Enter Key Secret{% endif %}"
+                                               id="inst_live_secret">
+                                        <button class="btn btn-outline-secondary" type="button"
+                                                onclick="togglePwd('inst_live_secret', this)" aria-label="Show/hide">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Webhook Secret</label>
+                                    <input type="password" name="razorpay_webhook_secret" class="form-control"
+                                           placeholder="{% if institute.razorpay_webhook_secret %}•••••••• (leave blank to keep){% else %}Enter Webhook Secret{% endif %}">
+                                    <div class="form-text">
+                                        Webhook URL: <code>{{ request.scheme }}://{{ request.get_host }}/finance/razorpay/webhook/</code>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        {# ── Test tab ─────────────────────────────────── #}
+                        <div class="tab-pane fade {% if institute.razorpay_key_id and institute.razorpay_key_id|slice:':8' == 'rzp_test' %}show active{% endif %}"
+                             id="inst-test-pane" role="tabpanel">
+                            <div class="alert alert-warning border-0 py-2 mb-3 d-flex align-items-center gap-2">
+                                <i class="fas fa-flask text-warning"></i>
+                                <span class="small">Test mode — no real money. Use <code>rzp_test_</code> keys. Test card: <code>4111 1111 1111 1111</code></span>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Razorpay Key ID</label>
+                                    <input type="text" name="razorpay_key_id" class="form-control font-monospace"
+                                           value="{% if institute.razorpay_key_id and institute.razorpay_key_id|slice:':8' == 'rzp_test' %}{{ institute.razorpay_key_id }}{% endif %}"
+                                           placeholder="rzp_test_xxxxxxxxxxxx"
+                                           id="inst_test_key_id">
+                                    <div class="form-text">Starts with <code>rzp_test_</code></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Razorpay Key Secret</label>
+                                    <div class="input-group">
+                                        <input type="password" name="razorpay_key_secret" class="form-control"
+                                               placeholder="{% if institute.razorpay_key_secret %}•••••••• (leave blank to keep){% else %}Enter Key Secret{% endif %}"
+                                               id="inst_test_secret">
+                                        <button class="btn btn-outline-secondary" type="button"
+                                                onclick="togglePwd('inst_test_secret', this)" aria-label="Show/hide">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Webhook Secret</label>
+                                    <input type="password" name="razorpay_webhook_secret" class="form-control"
+                                           placeholder="{% if institute.razorpay_webhook_secret %}•••••••• (leave blank to keep){% else %}Enter Webhook Secret{% endif %}">
+                                    <div class="form-text">
+                                        Webhook URL: <code>{{ request.scheme }}://{{ request.get_host }}/finance/razorpay/webhook/</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>{# /tab-content #}
+
+                    {# ── Enable toggle ──────────────────────────────────── #}
+                    <hr class="my-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="is_online_payment_enabled"
+                               id="paymentEnabled" {% if institute.is_online_payment_enabled %}checked{% endif %}>
+                        <label class="form-check-label fw-bold" for="paymentEnabled">
+                            Enable Online Fee Payments for Students
+                        </label>
+                        <div class="form-text">When enabled, students can pay fees online via Razorpay checkout.</div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -163,4 +267,18 @@
 
     </div>
 </form>
+
+<script>
+function togglePwd(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+</script>
 {% endblock %}

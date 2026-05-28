@@ -1,0 +1,26 @@
+User-agent: *
+# Block sensitive application paths from crawlers
+Disallow: /admin/
+Disallow: /api/
+Disallow: /dashboard.html
+Disallow: /students.html
+Disallow: /enrollments.html
+Disallow: /fees.html
+Disallow: /receipts.html
+Disallow: /attendance.html
+Disallow: /audit_logs.html
+Disallow: /data_management.html
+Disallow: /import/
+Disallow: /export/
+Disallow: /finance/
+Disallow: /action/
+Disallow: /health/
+
+# Allow public marketing pages
+Allow: /
+Allow: /faq/
+Allow: /privacy/
+Allow: /terms/
+Allow: /cookies/
+
+Sitemap: https://edusuite.io/sitemap.xml
