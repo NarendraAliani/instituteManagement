@@ -1,4 +1,5 @@
 from django.apps import apps
+from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from django.views.generic import TemplateView, UpdateView, DeleteView, ListView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -14,6 +15,7 @@ from django.db.models import Sum
 from django.http import HttpResponse, JsonResponse
 from core.permissions import role_required
 import time
+from django.contrib.auth import authenticate, login as auth_login
 
 from students.models import Student, Enquiry, Enrollment, Certificate, EnquiryFollowUp, Attendance
 from academics.models import Batch, Course, Faculty
@@ -34,6 +36,8 @@ from institutes.models import PaymentGatewayConfig
 from institutes.utils import get_active_gateway_config
 from core.config_governance import check_env_governance
 from core.env_validation import validate_environment
+from core.permissions import RoleRequiredMixin, PermissionRequiredMixin
+from core.rbac import P
 
 @ratelimit(key='ip', rate='10/m', block=True)
 def login(request):
@@ -387,7 +391,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 'db_status': 'OK' if db_latency < 100 else 'Slow',
                 'redis_status': 'Connected' if redis_ok else 'Disconnected',
                 'redis_ok': redis_ok,
-                'uptime': '99.9%' # Mocked for now
+                'uptime': None
             }
 
             # ─── SYSTEM ALERTS ───
@@ -428,24 +432,22 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             dashboard_data['growth_trends'] = json.dumps(metrics[::-1]) # Chronological order
 
             # ─── INSTITUTE OVERVIEW ───
-            institutes = Institute.objects.all().order_by('-created_at')[:10]
+            from django.db.models import Count
+            institutes = Institute.objects.annotate(
+                _student_count=Count('student_records', distinct=True),
+                total_revenue=Sum('feereceipt_records__amount'),
+            ).order_by('-created_at')[:10]
             summary = []
             for inst in institutes:
-                # Optimized sub-queries
-                inst_studs = Student.objects.filter(institute=inst).count()
-                inst_rev = FeeReceipt.objects.filter(institute=inst).aggregate(Sum('amount'))['amount__sum'] or 0
-                
-                # Risk Level calculation
                 risk = 'Low'
                 if inst.valid_upto:
                     days_left = (inst.valid_upto - now.date()).days
                     if days_left < 7: risk = 'Critical'
                     elif days_left < 30: risk = 'Medium'
-
                 summary.append({
                     'name': inst.name,
-                    'students': inst_studs,
-                    'revenue': float(inst_rev),
+                    'students': inst._student_count,
+                    'revenue': float(inst.total_revenue or 0),
                     'is_active': inst.is_active,
                     'risk_level': risk,
                     'id': inst.id
@@ -483,9 +485,12 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             dashboard_data['chart_labels'] = json.dumps(chart_labels)
             dashboard_data['chart_data'] = json.dumps(admission_stats)
             
-            all_enrollments = Enrollment.objects.filter(institute=inst)
-            total_expected = sum(enr.net_fee for enr in all_enrollments)
-            total_collected = sum(enr.total_paid for enr in all_enrollments)
+            total_expected = Enrollment.objects.filter(institute=inst).aggregate(
+                s=Sum('net_fee')
+            )['s'] or 0
+            total_collected = FeeReceipt.objects.filter(institute=inst).aggregate(
+                s=Sum('amount')
+            )['s'] or 0
             dashboard_data['fees_collected'] = int(total_collected)
             dashboard_data['fees_pending'] = int(total_expected - total_collected)
             
@@ -572,7 +577,7 @@ class NotificationView(LoginRequiredMixin, TemplateView):
                     else:
                         error_msgs.append(f"Batch '{batch.batch_name if batch else 'Unknown'}' does not have a Telegram Group ID configured.")
                 else:
-                    error_msgs.append("Telegram broadcast logic for selected audience not yet implemented.")
+                    error_msgs.append("Unsupported audience type for Telegram broadcast.")
                 
                 # Dispatch messages
                 for chat_id in target_chat_ids:
@@ -617,10 +622,42 @@ def get_dynamic_form_class(model_class):
                     })
     return DynamicForm
 
+# Models accessible via GenericEditView / GenericDeleteView.
+# Anything outside this set gets PermissionDenied so that URL-crafting
+# cannot reach auth, contenttypes, or other sensitive models.
+_TENANT_GENERIC_MODELS = frozenset([
+    ('students', 'student'),
+    ('students', 'enquiry'),
+    ('students', 'enrollment'),
+    ('students', 'attendance'),
+    ('students', 'enquiryfollowup'),
+    ('students', 'certificate'),
+    ('academics', 'course'),
+    ('academics', 'batch'),
+    ('academics', 'faculty'),
+    ('finance', 'feereceipt'),
+    ('finance', 'expense'),
+    ('finance', 'expensecategory'),
+    ('accounts', 'user'),
+])
+
+# Models that have no institute FK — only super admins may access them.
+_SUPERADMIN_ONLY_GENERIC_MODELS = frozenset([
+    ('institutes', 'institute'),
+])
+
+ALLOWED_GENERIC_MODELS = _TENANT_GENERIC_MODELS | _SUPERADMIN_ONLY_GENERIC_MODELS
+
+
 class GenericEditView(LoginRequiredMixin, UpdateView):
     template_name = 'core/generic_edit.html'
 
     def get_model(self):
+        key = (self.kwargs['app_label'], self.kwargs['model_name'])
+        if key not in ALLOWED_GENERIC_MODELS:
+            raise PermissionDenied
+        if key in _SUPERADMIN_ONLY_GENERIC_MODELS and not self.request.user.is_superadmin:
+            raise PermissionDenied
         return apps.get_model(self.kwargs['app_label'], self.kwargs['model_name'])
 
     def get_queryset(self):
@@ -659,6 +696,11 @@ class GenericDeleteView(LoginRequiredMixin, DeleteView):
     template_name = 'core/generic_delete.html'
 
     def get_model(self):
+        key = (self.kwargs['app_label'], self.kwargs['model_name'])
+        if key not in ALLOWED_GENERIC_MODELS:
+            raise PermissionDenied
+        if key in _SUPERADMIN_ONLY_GENERIC_MODELS and not self.request.user.is_superadmin:
+            raise PermissionDenied
         return apps.get_model(self.kwargs['app_label'], self.kwargs['model_name'])
 
     def get_queryset(self):
@@ -693,17 +735,24 @@ class AuditLogListView(LoginRequiredMixin, ListView):
     template_name = 'audit_logs.html'
     context_object_name = 'logs'
     ordering = ['-created_at']
-    
+
     def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_superadmin:
-            messages.error(request, "Access Denied: Only Super Admin can view audit logs.")
+        from core.rbac import has_perm, P
+        if not has_perm(request.user, P.AUDIT_LOGS_VIEW):
+            messages.error(request, "You do not have permission to view audit logs.")
             return redirect('dashboard')
         return super().dispatch(request, *args, **kwargs)
 
     def get_queryset(self):
-        return AuditLog.objects.all().order_by('-created_at')
+        if self.request.user.is_superadmin:
+            return AuditLog.objects.all().order_by('-created_at')
+        # Institute admins see only their own institute's logs
+        return AuditLog.objects.filter(
+            institute=self.request.user.institute
+        ).order_by('-created_at')
 
-class DataManagementView(LoginRequiredMixin, TemplateView):
+class DataManagementView(RoleRequiredMixin, TemplateView):
+    allowed_roles = ['INSTITUTE_ADMIN']
     template_name = 'data_management.html'
     
     def post(self, request, *args, **kwargs):
@@ -755,31 +804,69 @@ class DataManagementView(LoginRequiredMixin, TemplateView):
             if 'backup_file' not in request.FILES:
                 messages.error(request, 'No backup file provided.')
                 return redirect('data_management')
-                
+
             backup_file = request.FILES['backup_file']
+
+            # 10 MB hard cap
+            if backup_file.size > 10 * 1024 * 1024:
+                messages.error(request, 'Backup file exceeds the 10 MB limit.')
+                return redirect('data_management')
+
+            # Only models produced by the backup action are accepted.
+            _RESTORE_ALLOWED_MODELS = frozenset([
+                'students.student', 'students.enquiry', 'students.enrollment',
+                'students.attendance', 'students.enquiryfollowup', 'students.certificate',
+                'academics.course', 'academics.batch', 'academics.faculty',
+                'finance.feereceipt', 'finance.expense', 'finance.expensecategory',
+            ])
+
+            from django.core.serializers import deserialize
+            from django.db import transaction
+
             try:
-                from django.core.serializers import deserialize
-                data = json.loads(backup_file.read())
-                
-                # Overwrite implies we wipe first
-                Student.objects.filter(institute=institute).delete()
-                Enquiry.objects.filter(institute=institute).delete()
-                Enrollment.objects.filter(institute=institute).delete()
-                FeeReceipt.objects.filter(institute=institute).delete()
-                Expense.objects.filter(institute=institute).delete()
-                ExpenseCategory.objects.filter(institute=institute).delete()
-                Batch.objects.filter(institute=institute).delete()
-                Course.objects.filter(institute=institute).delete()
-                Faculty.objects.filter(institute=institute).delete()
-                Attendance.objects.filter(institute=institute).delete()
-                Certificate.objects.filter(institute=institute).delete()
-                EnquiryFollowUp.objects.filter(institute=institute).delete()
-                
+                raw = backup_file.read().decode('utf-8')
+                data = json.loads(raw)
+            except (UnicodeDecodeError, json.JSONDecodeError) as e:
+                messages.error(request, f'Invalid backup file: {e}')
+                return redirect('data_management')
+
+            # Validate model types BEFORE touching the database.
+            disallowed = {item.get('model', '') for item in data
+                         if item.get('model', '') not in _RESTORE_ALLOWED_MODELS}
+            if disallowed:
+                messages.error(request, f'Backup contains disallowed model types: {", ".join(sorted(disallowed))}')
+                return redirect('data_management')
+
+            # Deserialize all objects first so any format errors surface before wiping.
+            try:
+                pending = []
                 for obj in deserialize('json', json.dumps(data)):
-                    # Force institute assignment to ensure data doesn't leak into other institutes on restore
-                    obj.object.institute = institute
-                    obj.save()
-                    
+                    obj.object.pk = None           # Force INSERT; prevents overwriting other tenants' rows by PK
+                    obj.object.institute = institute  # Bind to the requesting user's institute
+                    pending.append(obj)
+            except Exception as e:
+                messages.error(request, f'Could not parse backup: {e}')
+                return redirect('data_management')
+
+            try:
+                with transaction.atomic():
+                    # Wipe existing data for this institute only.
+                    Student.objects.filter(institute=institute).delete()
+                    Enquiry.objects.filter(institute=institute).delete()
+                    Enrollment.objects.filter(institute=institute).delete()
+                    FeeReceipt.objects.filter(institute=institute).delete()
+                    Expense.objects.filter(institute=institute).delete()
+                    ExpenseCategory.objects.filter(institute=institute).delete()
+                    Batch.objects.filter(institute=institute).delete()
+                    Course.objects.filter(institute=institute).delete()
+                    Faculty.objects.filter(institute=institute).delete()
+                    Attendance.objects.filter(institute=institute).delete()
+                    Certificate.objects.filter(institute=institute).delete()
+                    EnquiryFollowUp.objects.filter(institute=institute).delete()
+
+                    for obj in pending:
+                        obj.save()
+
                 messages.success(request, 'Data successfully restored from backup.')
                 log_activity(request, 'Data Management', 'IMPORT', 'Restored system backup')
             except Exception as e:

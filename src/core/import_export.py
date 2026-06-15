@@ -34,10 +34,6 @@ def _csv_response(filename: str, headers: list, rows: list = None) -> HttpRespon
     return response
 
 
-def _get_institute():
-    return Institute.objects.first()
-
-
 def _parse_date(value: str):
     """Try common date formats and return a date object or None."""
     if not value or not value.strip():
@@ -97,9 +93,9 @@ class StudentExportView(LoginRequiredMixin, View):
         return _csv_response(f'students_export_{date.today()}.csv', STUDENT_HEADERS, rows)
 
 
-class StudentImportView(View):
+class StudentImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('students')
@@ -214,9 +210,9 @@ class EnquiryExportView(LoginRequiredMixin, View):
         return _csv_response(f'enquiries_export_{date.today()}.csv', ENQUIRY_HEADERS, rows)
 
 
-class EnquiryImportView(View):
+class EnquiryImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('enquiries')
@@ -317,9 +313,9 @@ class CourseExportView(LoginRequiredMixin, View):
         return _csv_response(f'courses_export_{date.today()}.csv', COURSE_HEADERS, rows)
 
 
-class CourseImportView(View):
+class CourseImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('courses')
@@ -421,9 +417,9 @@ class BatchExportView(LoginRequiredMixin, View):
         return _csv_response(f'batches_export_{date.today()}.csv', BATCH_HEADERS, rows)
 
 
-class BatchImportView(View):
+class BatchImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('batches')
@@ -532,9 +528,9 @@ class EnrollmentExportView(LoginRequiredMixin, View):
         return _csv_response(f'enrollments_export_{date.today()}.csv', ENROLLMENT_HEADERS, rows)
 
 
-class EnrollmentImportView(View):
+class EnrollmentImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('enrollments')
@@ -650,9 +646,9 @@ class FeesExportView(LoginRequiredMixin, View):
         return _csv_response(f'fees_export_{date.today()}.csv', FEES_HEADERS, rows)
 
 
-class FeesImportView(View):
+class FeesImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('fees')
@@ -772,9 +768,9 @@ class ExpenditureExportView(LoginRequiredMixin, View):
         return _csv_response(f'expenditure_export_{date.today()}.csv', EXPENDITURE_HEADERS, rows)
 
 
-class ExpenditureImportView(View):
+class ExpenditureImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('expenses')
@@ -881,9 +877,9 @@ class AttendanceExportView(LoginRequiredMixin, View):
         return _csv_response(f'attendance_export_{date.today()}.csv', ATTENDANCE_HEADERS, rows)
 
 
-class AttendanceImportView(View):
+class AttendanceImportView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
-        institute = _get_institute()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured.')
             return redirect('attendance')

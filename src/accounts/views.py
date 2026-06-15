@@ -5,17 +5,15 @@ from django.shortcuts import redirect
 from django.contrib.auth.hashers import make_password
 from .models import User
 from institutes.models import Institute
+from core.permissions import PermissionRequiredMixin
+from core.rbac import P
 
-class UserListView(LoginRequiredMixin, ListView):
+
+class UserListView(PermissionRequiredMixin, ListView):
     model = User
     template_name = 'users.html'
     context_object_name = 'users'
-    
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_superadmin:
-            messages.error(request, "Access Denied: Only Super Admin can manage users and roles.")
-            return redirect('dashboard')
-        return super().dispatch(request, *args, **kwargs)
+    required_permission = P.USERS_VIEW
 
     def get_queryset(self):
         if self.request.user.is_superadmin:

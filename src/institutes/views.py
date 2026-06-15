@@ -6,6 +6,8 @@ from django.utils import timezone
 from django.db.models import Count
 from .models import Institute, Subscription, BillingTransaction
 from .utils import get_active_gateway_config
+from core.permissions import PermissionRequiredMixin
+from core.rbac import P
 
 class SuperAdminRequiredMixin(UserPassesTestMixin):
     def test_func(self):
@@ -138,9 +140,10 @@ class ApproveSubscriptionView(SuperAdminRequiredMixin, View):
         )
         return redirect(request.META.get('HTTP_REFERER', 'institutes'))
 
-class InstituteSettingsView(LoginRequiredMixin, View):
+class InstituteSettingsView(PermissionRequiredMixin, View):
     """Allows Institute Admins to update their own institute branding and settings."""
     template_name = 'institute_settings.html'
+    required_permission = P.INSTITUTE_SETTINGS_VIEW
 
     def get(self, request):
         if request.user.is_superadmin:
@@ -190,8 +193,9 @@ class InstituteSettingsView(LoginRequiredMixin, View):
         return redirect('institute_settings')
 
 
-class SubscriptionView(LoginRequiredMixin, TemplateView):
+class SubscriptionView(PermissionRequiredMixin, TemplateView):
     template_name = 'subscription.html'
+    required_permission = P.SUBSCRIPTION_VIEW
 
     def get(self, request, *args, **kwargs):
         if request.user.is_superadmin:
@@ -217,8 +221,9 @@ class SubscriptionView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class UpgradePlanView(LoginRequiredMixin, View):
+class UpgradePlanView(PermissionRequiredMixin, View):
     template_name = 'upgrade_plan.html'
+    required_permission = P.SUBSCRIPTION_CHANGE
 
     def get(self, request, *args, **kwargs):
         if request.user.is_superadmin:

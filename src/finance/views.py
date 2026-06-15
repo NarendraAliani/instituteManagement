@@ -10,8 +10,12 @@ from institutes.models import Institute
 from django.template.loader import render_to_string
 from django.utils import timezone
 import uuid
+from core.permissions import PermissionRequiredMixin
+from core.rbac import P
 
-class EnrollmentFeeView(LoginRequiredMixin, ListView):
+
+class EnrollmentFeeView(PermissionRequiredMixin, ListView):
+    required_permission = P.FEES_VIEW
     model = Enrollment
     template_name = 'fees.html'
     context_object_name = 'enrollments'
@@ -22,10 +26,14 @@ class EnrollmentFeeView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         inst = self.request.user.institute
-        enrollments = Enrollment.objects.filter(institute=inst)
-        total_expected = sum(enr.net_fee for enr in enrollments)
-        total_collected = sum(enr.total_paid for enr in enrollments)
-        
+        totals = Enrollment.objects.filter(institute=inst).aggregate(
+            total_expected=Sum('net_fee')
+        )
+        total_expected = totals['total_expected'] or 0
+        total_collected = FeeReceipt.objects.filter(institute=inst).aggregate(
+            total=Sum('amount')
+        )['total'] or 0
+
         context['total_expected'] = total_expected
         context['total_collected'] = total_collected
         context['total_pending'] = total_expected - total_collected
@@ -81,20 +89,23 @@ class EnrollmentFeeView(LoginRequiredMixin, ListView):
                 enrollment.save()
         return redirect('fees')
 
-class ReceiptListView(LoginRequiredMixin, ListView):
+class ReceiptListView(PermissionRequiredMixin, ListView):
+    required_permission = P.RECEIPTS_VIEW
     model = FeeReceipt
     template_name = 'receipts.html'
     context_object_name = 'receipts'
-    
+
     def get_queryset(self):
         return FeeReceipt.objects.filter(institute=self.request.user.institute)
 
-class ReceiptPDFView(LoginRequiredMixin, View):
+class ReceiptPDFView(PermissionRequiredMixin, View):
+    required_permission = P.RECEIPTS_PDF
     def get(self, request, pk):
         receipt = get_object_or_404(FeeReceipt, pk=pk, institute=request.user.institute)
         return render(request, 'finance/receipt_print_view.html', {'receipt': receipt})
 
-class ExpenseListView(LoginRequiredMixin, ListView):
+class ExpenseListView(PermissionRequiredMixin, ListView):
+    required_permission = P.EXPENSES_VIEW
     model = Expense
     template_name = 'expenses.html'
     context_object_name = 'expenses'
@@ -134,7 +145,8 @@ class ExpenseListView(LoginRequiredMixin, ListView):
         )
         return redirect('expenses')
 
-class ExpenseCategoryListView(LoginRequiredMixin, ListView):
+class ExpenseCategoryListView(PermissionRequiredMixin, ListView):
+    required_permission = P.EXPENSE_CATEGORIES_VIEW
     model = ExpenseCategory
     template_name = 'expense_categories.html'
     context_object_name = 'categories'
@@ -156,7 +168,8 @@ class ExpenseCategoryListView(LoginRequiredMixin, ListView):
 from .models import FeeReceipt, Expense, ExpenseCategory, OnlinePayment, PaymentAuditLog, FailedWebhookLog
 from django.contrib import messages
 
-class PaymentDashboardView(LoginRequiredMixin, ListView):
+class PaymentDashboardView(PermissionRequiredMixin, ListView):
+    required_permission = P.PAYMENT_DASHBOARD_VIEW
     """
     Unified payment dashboard for SuperAdmins (platform-wide) and 
     Institute Admins (tenant-specific).

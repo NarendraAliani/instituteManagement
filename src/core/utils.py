@@ -19,18 +19,16 @@ def log_activity(request, module, action, description):
     Utility to create an AuditLog record.
     """
     from core.models import AuditLog
-    from institutes.models import Institute
-    
+
     try:
-        # Default to first institute in a single-tenant or default-tenant setup
-        institute = Institute.objects.first()
+        user = getattr(request, 'user', None)
+        institute = getattr(user, 'institute', None) if user and getattr(user, 'is_authenticated', False) else None
         if not institute:
             return
-        
-        user = request.user if request.user.is_authenticated else None
+
         ip_address = get_client_ip(request)
         correlation_id = getattr(request, "correlation_id", None)
-        
+
         AuditLog.objects.create(
             institute=institute,
             user=user,

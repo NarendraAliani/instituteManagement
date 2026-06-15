@@ -121,6 +121,7 @@ def _expire_payment(payment):
     an audit log entry. Skips if the payment is already in a terminal state.
     """
     locked = OnlinePayment.objects.select_for_update().get(pk=payment.pk)
+    status_before = locked.status
 
     # Guard: don't overwrite a SUCCESS that arrived between the query and now.
     if locked.status not in (OnlinePayment.Status.PENDING, OnlinePayment.Status.AUTHORIZED):
@@ -136,7 +137,7 @@ def _expire_payment(payment):
     PaymentService.record_audit(
         payment=locked,
         event_type=PaymentAuditLog.EventType.RECONCILIATION,
-        status_before=payment.status,
+        status_before=status_before,
         status_after=OnlinePayment.Status.EXPIRED,
         payload=None,
         message="Marked EXPIRED by reconciliation engine (attempted >24h, no capture).",

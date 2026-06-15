@@ -79,6 +79,7 @@ class PromoApiTests(TestCase):
             email="u2@example.com",
             password="pass12345",
             institute=self.institute,
+            role=User.Role.INSTITUTE_ADMIN,
         )
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)

@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
+from core.rbac import P, has_perm
 from core.throttling import BurstThrottle
 from institutes.models import Subscription
 from promotions.services import PromoError, PromoService
@@ -14,9 +15,8 @@ from promotions.services import PromoError, PromoService
 @permission_classes([IsAuthenticated])
 @throttle_classes([BurstThrottle])
 def validate_coupon(request):
-    """
-    Validates a promo code for SaaS subscription purchase/upgrade for the current institute.
-    """
+    if not has_perm(request.user, P.SUBSCRIPTION_VIEW):
+        return Response({"status": "error", "message": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
     institute = getattr(request.user, "institute", None)
     if not institute:
         return Response({"status": "error", "message": "No institute linked to user."}, status=status.HTTP_400_BAD_REQUEST)
@@ -60,9 +60,8 @@ def validate_coupon(request):
 @permission_classes([IsAuthenticated])
 @throttle_classes([BurstThrottle])
 def apply_coupon(request):
-    """
-    Applies a promo code for pre-checkout tracking. Final amount validation must still be server-side at order creation.
-    """
+    if not has_perm(request.user, P.SUBSCRIPTION_CHANGE):
+        return Response({"status": "error", "message": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
     institute = getattr(request.user, "institute", None)
     if not institute:
         return Response({"status": "error", "message": "No institute linked to user."}, status=status.HTTP_400_BAD_REQUEST)

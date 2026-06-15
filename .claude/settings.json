@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(cd d:\\\\IMS; \\(Get-Content test_authz_adversarial.py -Encoding utf8\\) -replace '──', '--' | Set-Content test_authz_adversarial.py -Encoding utf8)"
+    ]
+  }
+}

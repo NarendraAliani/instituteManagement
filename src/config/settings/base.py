@@ -144,12 +144,17 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # ─── Database ────────────────────────────────────────────────────────────────
 # Default: SQLite for local development. Overridden in prod.py for PostgreSQL.
 # WHY SQLite default: Zero-config for new developers running setup.bat.
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+_DATABASE_URL = env("DATABASE_URL", default="")
+if _DATABASE_URL:
+    # CI / production: parse a postgres://... URL.
+    DATABASES = {"default": env.db_url("DATABASE_URL")}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
 
 # ─── Password Validation ────────────────────────────────────────────────────
 # WHY: Enforces password complexity rules to prevent brute-force attacks.

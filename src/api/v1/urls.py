@@ -4,6 +4,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from .auth import CustomTokenView
 from .views import StudentViewSet, FeeReceiptViewSet
 from .health_views import superadmin_health
+from .docs_views import api_documentation
 from .payment_views import payment_webhook, create_order, get_payment_audit_log, test_razorpay_credentials
 from .promo_views import validate_coupon, apply_coupon
 from .promo_admin_views import coupon_analytics
@@ -14,6 +15,7 @@ router.register(r'students', StudentViewSet, basename='student')
 router.register(r'fees', FeeReceiptViewSet, basename='fee')
 
 urlpatterns = [
+    path('docs/', api_documentation, name='api_documentation'),
     path('', include(router.urls)),
     path('health/', superadmin_health, name='api_health'),
     path('payment/create-order/', create_order, name='payment_create_order'),

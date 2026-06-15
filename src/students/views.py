@@ -11,8 +11,12 @@ from .models import Student, Enrollment, Attendance, Certificate, CertificateTem
 from academics.models import Course, Batch
 from institutes.models import Institute
 from django.template.loader import render_to_string
+from core.permissions import PermissionRequiredMixin
+from core.rbac import P
 
-class StudentListView(LoginRequiredMixin, ListView):
+
+class StudentListView(PermissionRequiredMixin, ListView):
+    required_permission = P.STUDENTS_VIEW
     model = Student
     template_name = 'students.html'
     context_object_name = 'students'
@@ -48,7 +52,8 @@ class StudentListView(LoginRequiredMixin, ListView):
         return redirect('students')
 
 
-class EnrollmentListView(LoginRequiredMixin, ListView):
+class EnrollmentListView(PermissionRequiredMixin, ListView):
+    required_permission = P.ENROLLMENTS_VIEW
     model = Enrollment
     template_name = 'enrollments.html'
     context_object_name = 'enrollments'
@@ -87,7 +92,8 @@ class EnrollmentListView(LoginRequiredMixin, ListView):
         return redirect('enrollments')
 
 
-class AttendanceListView(ListView):
+class AttendanceListView(PermissionRequiredMixin, ListView):
+    required_permission = P.ATTENDANCE_VIEW
     model = Attendance
     template_name = 'attendance.html'
     context_object_name = 'attendance_records'
@@ -184,7 +190,7 @@ class AttendanceListView(ListView):
         return context
         
     def post(self, request, *args, **kwargs):
-        institute = Institute.objects.first()
+        institute = request.user.institute
         if not institute: return redirect('attendance')
         
         batch_id = request.POST.get('batch_id')
@@ -213,22 +219,29 @@ class AttendanceListView(ListView):
         messages.success(request, f'Attendance saved for {saved_count} student(s) in {batch.batch_name} on {date}.')
         return redirect(f'/attendance.html?batch_id={batch_id}&date={date}')
 
-class IDCardListView(ListView):
+class IDCardListView(PermissionRequiredMixin, ListView):
+    required_permission = P.IDCARDS_VIEW
     model = Student
     template_name = 'idcards.html'
     context_object_name = 'students'
-    
+
+    def get_queryset(self):
+        return Student.objects.filter(institute=self.request.user.institute)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['batches'] = Batch.objects.all()
+        context['batches'] = Batch.objects.filter(institute=self.request.user.institute)
         return context
 
-class IDCardPDFView(View):
+class IDCardPDFView(PermissionRequiredMixin, View):
+    required_permission = P.IDCARDS_VIEW
+
     def get(self, request, pk):
-        student = get_object_or_404(Student, pk=pk)
+        student = get_object_or_404(Student, pk=pk, institute=request.user.institute)
         return render(request, 'students/idcard_print_view.html', {'student': student})
 
-class CertificateListView(LoginRequiredMixin, ListView):
+class CertificateListView(PermissionRequiredMixin, ListView):
+    required_permission = P.CERTIFICATES_VIEW
     model = Certificate
     template_name = 'certificates.html'
     context_object_name = 'certificates'
@@ -305,7 +318,8 @@ class CertificateListView(LoginRequiredMixin, ListView):
                 
         return redirect('certificates')
 
-class CertificatePreviewView(LoginRequiredMixin, View):
+class CertificatePreviewView(PermissionRequiredMixin, View):
+    required_permission = P.CERTIFICATES_ADD
     def post(self, request):
         institute = request.user.institute
         template_id = request.POST.get('template_id')
@@ -359,33 +373,37 @@ class CertificatePreviewView(LoginRequiredMixin, View):
             'institute_name': institute.name,
         })
 
-class CertificatePDFView(LoginRequiredMixin, View):
+class CertificatePDFView(PermissionRequiredMixin, View):
+    required_permission = P.CERTIFICATES_VIEW
     def get(self, request, pk):
         cert = get_object_or_404(Certificate, pk=pk, institute=request.user.institute)
         return render(request, 'students/certificate_print_view.html', {'cert': cert})
 
 
-class EnquiryListView(ListView):
+class EnquiryListView(PermissionRequiredMixin, ListView):
+    required_permission = P.ENQUIRIES_VIEW
     model = Enquiry
     template_name = 'enquiries.html'
     context_object_name = 'enquiries'
-    
+
     def get_queryset(self):
-        qs = Enquiry.objects.all().select_related('course_interest', 'assigned_to', 'converted_student')
+        qs = Enquiry.objects.filter(institute=self.request.user.institute).select_related(
+            'course_interest', 'assigned_to', 'converted_student'
+        )
         status_filter = self.request.GET.get('status', '')
         if status_filter:
             qs = qs.filter(status=status_filter)
         return qs
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['courses'] = Course.objects.filter(is_active=True)
+        inst = self.request.user.institute
+        context['courses'] = Course.objects.filter(institute=inst, is_active=True)
         context['status_choices'] = Enquiry.Status.choices
         context['source_choices'] = Enquiry.Source.choices
         context['selected_status'] = self.request.GET.get('status', '')
-        
-        # Counts for the status pipeline cards
-        all_enquiries = Enquiry.objects.all()
+
+        all_enquiries = Enquiry.objects.filter(institute=inst)
         context['count_new'] = all_enquiries.filter(status='NEW').count()
         context['count_contacted'] = all_enquiries.filter(status='CONTACTED').count()
         context['count_followup'] = all_enquiries.filter(status='FOLLOWUP').count()
@@ -393,28 +411,25 @@ class EnquiryListView(ListView):
         context['count_converted'] = all_enquiries.filter(status='CONVERTED').count()
         context['count_lost'] = all_enquiries.filter(status='LOST').count()
         context['count_total'] = all_enquiries.count()
-        
-        # Today's follow-ups due
+
         today = timezone.now().date()
         context['followups_today'] = all_enquiries.filter(
             next_followup_date=today
         ).exclude(status__in=['CONVERTED', 'LOST']).count()
-        
-        # Google Form webhook info
-        institute = Institute.objects.first()
-        if institute and institute.google_form_webhook_secret:
+
+        if inst and inst.google_form_webhook_secret:
             context['webhook_url'] = self.request.build_absolute_uri(
-                f'/api/enquiry/webhook/{institute.google_form_webhook_secret}/'
+                f'/api/enquiry/webhook/{inst.google_form_webhook_secret}/'
             )
         else:
             context['webhook_url'] = None
-        
+
         context['today'] = today
         return context
-    
+
     def post(self, request, *args, **kwargs):
         action = request.POST.get('action', 'add_enquiry')
-        institute = Institute.objects.first()
+        institute = request.user.institute
         if not institute:
             messages.error(request, 'No institute configured. Please add an institute first.')
             return redirect('enquiries')

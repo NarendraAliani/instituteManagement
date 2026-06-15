@@ -5,11 +5,21 @@ from students.models import Student
 from finance.models import FeeReceipt
 from .serializers import StudentSerializer, FeeReceiptSerializer
 from core.api_response import success
+from core.permissions import HasPermission, ActionHasPermission
+from core.rbac import P
 from core.throttling import BurstThrottle
 
 class StudentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ActionHasPermission]
+    action_permissions = {
+        'list':           P.STUDENTS_VIEW,
+        'retrieve':       P.STUDENTS_VIEW,
+        'create':         P.STUDENTS_ADD,
+        'update':         P.STUDENTS_CHANGE,
+        'partial_update': P.STUDENTS_CHANGE,
+        'destroy':        P.STUDENTS_DELETE,
+    }
     throttle_classes = [BurstThrottle]
     
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -43,7 +53,8 @@ class FeeReceiptViewSet(viewsets.ReadOnlyModelViewSet):
     Read-only API for fees to prevent tampering outside the main UI flow.
     """
     serializer_class = FeeReceiptSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasPermission]
+    required_permission = P.FEES_VIEW  # STAFF/IA only; STUDENT gets 403 at permission gate
 
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['payment_mode']
@@ -55,7 +66,6 @@ class FeeReceiptViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['date']
 
     def get_queryset(self):
-        # TenantManager handles isolation
         return FeeReceipt.objects.select_related(
             'institute',
             'enrollment',

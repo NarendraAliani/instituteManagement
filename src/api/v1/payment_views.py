@@ -12,6 +12,7 @@ from rest_framework.decorators import api_view, permission_classes, authenticati
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+from core.rbac import P, has_perm
 
 from core.tenant import set_db_tenant_context
 from institutes.models import (
@@ -43,6 +44,8 @@ def _event_key_from_body(raw_body):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def create_order(request):
+    if not has_perm(request.user, P.SUBSCRIPTION_CHANGE):
+        return Response({"status": "error", "message": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
     institute = getattr(request.user, 'institute', None)
     if not institute:
         return Response({"status": "error", "message": "No institute linked to user."}, status=status.HTTP_400_BAD_REQUEST)
@@ -432,10 +435,8 @@ from finance.models import OnlinePayment, PaymentAuditLog
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def get_payment_audit_log(request, payment_id):
-    """
-    Returns the audit trail for a specific payment.
-    Enforces tenant isolation for non-superadmins.
-    """
+    if not has_perm(request.user, P.PAYMENT_DASHBOARD_VIEW):
+        return Response({"status": "error", "message": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
     if request.user.is_superadmin:
         payment = get_object_or_404(OnlinePayment, id=payment_id)
     else:

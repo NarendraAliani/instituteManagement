@@ -5,6 +5,8 @@ from django.contrib.auth.decorators import login_required
 from finance.models import OnlinePayment, FeeReceipt
 from finance.utils import get_razorpay_client, verify_razorpay_signature
 from students.models import Enrollment
+from core.permissions import permission_required
+from core.rbac import P
 from django.db import transaction
 import json
 import logging
@@ -12,7 +14,7 @@ import time
 
 logger = logging.getLogger(__name__)
 
-@login_required
+@permission_required(P.FEES_ADD)
 def create_razorpay_order(request, enrollment_id):
     """
     Creates a Razorpay order and returns the order_id for the frontend checkout.
@@ -73,7 +75,7 @@ def create_razorpay_order(request, enrollment_id):
         return JsonResponse({'error': 'Payment gateway error. Please try again later.'}, status=500)
 
 @csrf_exempt
-@login_required
+@permission_required(P.FEES_ADD)
 def verify_razorpay_payment(request):
     """
     Verifies the Razorpay payment signature after successful checkout.

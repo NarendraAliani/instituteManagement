@@ -3,8 +3,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from .models import Course, Faculty, Batch
 from institutes.models import Institute
+from core.permissions import PermissionRequiredMixin
+from core.rbac import P
 
-class CourseListView(LoginRequiredMixin, ListView):
+
+class CourseListView(PermissionRequiredMixin, ListView):
+    required_permission = P.COURSES_VIEW
     model = Course
     template_name = 'courses.html'
     context_object_name = 'courses'
@@ -41,7 +45,8 @@ class CourseListView(LoginRequiredMixin, ListView):
         return redirect('courses')
 
 
-class FacultyListView(LoginRequiredMixin, ListView):
+class FacultyListView(PermissionRequiredMixin, ListView):
+    required_permission = P.FACULTY_VIEW
     model = Faculty
     template_name = 'faculty.html'
     context_object_name = 'faculty_list'
@@ -67,7 +72,8 @@ class FacultyListView(LoginRequiredMixin, ListView):
         return redirect('faculty')
 
 
-class BatchListView(LoginRequiredMixin, ListView):
+class BatchListView(PermissionRequiredMixin, ListView):
+    required_permission = P.BATCHES_VIEW
     model = Batch
     template_name = 'batches.html'
     context_object_name = 'batches'

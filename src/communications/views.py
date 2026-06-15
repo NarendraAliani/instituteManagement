@@ -1,9 +1,12 @@
 from django.views.generic import ListView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
+from core.permissions import PermissionRequiredMixin
+from core.rbac import P
 from .models import CommunicationLog, CommunicationTemplate, WhatsAppProvider
 
-class CommunicationDashboardView(LoginRequiredMixin, ListView):
+class CommunicationDashboardView(PermissionRequiredMixin, LoginRequiredMixin, ListView):
+    required_permission = P.COMMUNICATIONS_VIEW
     """
     Dashboard for monitoring WhatsApp communications, templates, and provider settings.
     """
