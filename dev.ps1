@@ -5,6 +5,16 @@ Param(
 
 $ErrorActionPreference = "Stop"
 
+if (Test-Path ".env") {
+  Get-Content ".env" | ForEach-Object {
+    if ($_ -match '^\s*PORT\s*=\s*(.+)\s*$') {
+      $env:PORT = $Matches[1].Trim()
+    }
+  }
+}
+
+$Port = if ($env:PORT) { $env:PORT } else { "8080" }
+
 Write-Host "==========================================="
 Write-Host "EduSuite IMS - Developer Runner (Windows)"
 Write-Host "==========================================="
@@ -33,6 +43,6 @@ if ($NoRun) {
   exit 0
 }
 
-Write-Host "Starting server at http://127.0.0.1:8080/ (CTRL+C to stop)"
-& .\venv\Scripts\python.exe src\manage.py runserver 0.0.0.0:8080
-
+Write-Host "Using PORT=$Port"
+Write-Host "Starting server at http://127.0.0.1:$Port/ (CTRL+C to stop)"
+& .\venv\Scripts\python.exe src\manage.py runserver "0.0.0.0:$Port"

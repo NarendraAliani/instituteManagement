@@ -31,12 +31,16 @@ echo ===============================================
 echo ALL SYSTEMS GO! Starting the IMS Engine...
 echo ===============================================
 echo.
+set "ROOT=%~dp0"
+for /f "usebackq tokens=1,* delims==" %%A in ("%ROOT%.env") do if /I "%%A"=="PORT" set PORT=%%B
+if not defined PORT set PORT=8080
+echo Using PORT=%PORT%
 echo 1. TO USE ON THIS COMPUTER:
-echo    Open: http://127.0.0.1:8080
+echo    Open: http://127.0.0.1:%PORT%
 echo.
 echo 2. TO USE ON OTHER DEVICES (LAN):
 echo    Find your computer's IP address (e.g., 192.168.1.5)
-echo    and open: http://[YOUR-IP]:8080
+echo    and open: http://[YOUR-IP]:%PORT%
 echo.
 echo 3. TO EXPOSE PUBLICLY (NGROK):
 echo    This script will start an ngrok tunnel and print the public URL.
@@ -45,10 +49,10 @@ echo (Do NOT close this command window. Press CTRL+C to stop the server)
 echo.
 
 echo Starting IMS server in a new window...
-start "EduSuite IMS Server" cmd /k "cd /d %~dp0src && ..\\venv\\Scripts\\python.exe manage.py runserver 0.0.0.0:8080"
+start "EduSuite IMS Server" cmd /k "cd /d %~dp0src && ..\\venv\\Scripts\\python.exe manage.py runserver 0.0.0.0:%PORT%"
 
 echo.
-echo Starting ngrok tunnel for port 8080...
+echo Starting ngrok tunnel for port %PORT%...
 echo.
 
 REM Kill any existing ngrok process to avoid ERR_NGROK_334 (tunnel already online).
@@ -71,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 
 REM Launch ngrok in background and print the public URL from the local ngrok API.
 REM If your ngrok account isn't verified or token is invalid, ngrok will exit with ERR_NGROK_4018.
-start "ngrok tunnel" /b cmd /c "ngrok http 8080 --log=stdout --log-format=logfmt"
+start "ngrok tunnel" /b cmd /c "ngrok http %PORT% --log=stdout --log-format=logfmt"
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$url='';" ^

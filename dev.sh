@@ -1,9 +1,23 @@
 #!/bin/bash
 set -euo pipefail
 
+if [ -f ".env" ]; then
+  while IFS= read -r line; do
+    case "$line" in
+      PORT=*)
+        PORT="${line#PORT=}"
+        export PORT
+        ;;
+    esac
+  done < .env
+fi
+
+PORT="${PORT:-8080}"
+
 echo "==========================================="
 echo "EduSuite IMS - Developer Runner (Linux/macOS)"
 echo "==========================================="
+echo "Using PORT=${PORT}"
 
 if [ ! -d "venv" ]; then
   echo "[1/5] Creating virtualenv..."
@@ -24,6 +38,5 @@ echo "[4/5] Pre-flight checks..."
 echo "[5/5] Applying migrations..."
 (cd src && ../venv/bin/python manage.py migrate --noinput)
 
-echo "Starting server at http://127.0.0.1:8080/ (CTRL+C to stop)"
-(cd src && ../venv/bin/python manage.py runserver 0.0.0.0:8080)
-
+echo "Starting server at http://127.0.0.1:${PORT}/ (CTRL+C to stop)"
+(cd src && ../venv/bin/python manage.py runserver "0.0.0.0:${PORT}")

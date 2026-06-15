@@ -6,6 +6,19 @@ echo "==========================================="
 
 set -euo pipefail
 
+if [ -f ".env" ]; then
+  while IFS= read -r line; do
+    case "$line" in
+      PORT=*)
+        PORT="${line#PORT=}"
+        export PORT
+        ;;
+    esac
+  done < .env
+fi
+
+PORT="${PORT:-8080}"
+
 echo "1. Creating / reusing Virtual Environment..."
 if [ ! -d "venv" ]; then
   python3 -m venv venv
@@ -29,7 +42,8 @@ echo "==============================================="
 echo "ALL SYSTEMS GO! Starting the IMS Engine..."
 echo "==============================================="
 echo
-echo "Open: http://127.0.0.1:8080/"
+echo "Using PORT=${PORT}"
+echo "Open: http://127.0.0.1:${PORT}/"
 echo "(Press CTRL+C to stop the server)"
 echo
-python manage.py runserver 0.0.0.0:8080
+python manage.py runserver "0.0.0.0:${PORT}"
